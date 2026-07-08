@@ -31,6 +31,7 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
   const [errorClinic, setErrorClinic] = useState(false);
   const [errorFirstName, setErrorFirstName] = useState(false);
   const [errorLastName, setErrorLastName] = useState(false);
+  const [errorRegion, setErrorRegion] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const regionOptions = useMemo(() => {
@@ -131,13 +132,13 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
     }
 
     if (formFields.type === USER_GROUPS.COUNTRY_ADMIN) {
-      if (formFields.country_id === '') {
+      if (formFields.country_id === '' || formFields.country_id === null) {
         canSave = false;
         setErrorCountry(true);
         setErrorCountryMessage(translate('error.country'));
       } else if (users.length) {
         const user = users.find(user => user.country_id === formFields.country_id);
-        if (user && user.enabled === 1 && editId !== user.id) {
+        if (user && (user.enabled === 1 || (user.enabled === 0 && !user.last_login)) && editId !== user.id) {
           canSave = false;
           setErrorCountry(true);
           setErrorCountryMessage(translate('error.country.in_used'));
@@ -151,11 +152,20 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
       setErrorCountry(false);
     }
 
-    if (formFields.type === USER_GROUPS.CLINIC_ADMIN && formFields.clinic_id === '') {
-      canSave = false;
-      setErrorClinic(true);
-    } else {
-      setErrorClinic(false);
+    if (formFields.type === USER_GROUPS.CLINIC_ADMIN) {
+      if (formFields.clinic_id === '') {
+        canSave = false;
+        setErrorClinic(true);
+      } else {
+        setErrorClinic(false);
+      }
+
+      if (formFields.region_id === '') {
+        canSave = false;
+        setErrorRegion(true);
+      } else {
+        setErrorRegion(false);
+      }
     }
 
     if (formFields.first_name === '') {
@@ -336,6 +346,8 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
               value={regionOptions.find(option => option.value === parseInt(formFields.region_id))}
               onChange={(e) => handleSingleSelectChange('region_id', e ? e.value : '')}
               styles={customSelectStyles}
+              classNamePrefix="filter"
+              className={errorRegion ? 'is-invalid' : ''}
               aria-label="Region"
             />
             <Form.Control.Feedback type="invalid">

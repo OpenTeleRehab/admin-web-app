@@ -157,7 +157,6 @@ const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
           label={t('common.region')}
           placeholder={t('placeholder.region')}
           rules={{
-            required: true,
             validate: (value) => (Array.isArray(value) && value.length > 0) || t('region.required'),
           }}
         />
