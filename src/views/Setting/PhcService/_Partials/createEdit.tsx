@@ -153,6 +153,7 @@ const CreateEditPhcService = ({ phcService }: { phcService: IPHCService }) => {
               options={regionOptions}
               label={t('common.region')}
               placeholder={t('placeholder.region')}
+              rules={{ required: t('region.required') }}
             />
           </Col>
         </Row>

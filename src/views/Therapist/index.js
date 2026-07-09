@@ -65,6 +65,8 @@ const Therapist = ({ translate }) => {
     { name: 'total_patient', title: translate('common.total_patient') },
     { name: 'on_going_treatment', title: translate('common.ongoing_treatment_plan') },
     { name: 'limit_patient', title: translate('common.on_going.treatment_let') },
+    { name: 'status', title: translate('common.status') },
+    { name: 'last_login', title: translate('common.last_login') },
     { name: 'action', title: translate('common.action') }
   ];
 

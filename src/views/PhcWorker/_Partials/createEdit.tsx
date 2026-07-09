@@ -103,8 +103,13 @@ const CreateEditPhcWorker = ({ phcWorker } : {phcWorker?: IPhcWorker}) => {
           });
           closeDialog();
         },
-        onError: () => {
+        onError: async (error: any) => {
           dispatch(showSpinner(false));
+          showToast({
+            title: t('phc_worker.new'),
+            message: t(error?.response?.data?.message),
+            color: 'danger'
+          });
         }
       });
     });

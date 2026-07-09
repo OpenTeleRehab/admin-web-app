@@ -150,8 +150,7 @@ const CreateOrEditProvince = ({ provinceData }: CreateOrEditProvinceProps) => {
               label={t('common.region')}
               placeholder={t('placeholder.region')}
               rules={{
-                required: true,
-                validate: (value) => value !== 0 || t('region.required'),
+                required: t('region.required')
               }}
             />
           </Col>
