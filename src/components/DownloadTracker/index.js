@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { getTranslate, Translate } from 'react-localize-redux';
 import { BsCloudDownload, BsFileBreak, BsFillTrashFill } from 'react-icons/bs';
-import { clearDownloadTrackers, getDownloadTrackers, removeDownloadPending } from '../../store/downloadTracker/actions';
+import { clearDownloadTrackers, removeDownloadPending } from '../../store/downloadTracker/actions';
 import { downloadFile } from '../../utils/file';
 import Spinner from 'react-bootstrap/Spinner';
 import { ExportStatus } from '../../variables/exportStatus';
@@ -17,36 +17,13 @@ const DownloadTracker = ({ showDownloadTrackers, setShowDownloadTrackers }) => {
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
   const { hasAnyRole } = useRole();
-  const { downloadPendings, downloadTrackers } = useSelector((state) => state.downloadTracker);
+  const { downloadTrackers } = useSelector((state) => state.downloadTracker);
   const translate = getTranslate(localize);
 
   const handleDownload = useCallback((downloadTracker) => {
     downloadFile(downloadTracker.file_path, downloadTracker.type);
     dispatch(removeDownloadPending(downloadTracker.job_id));
   }, [dispatch]);
-
-  useEffect(() => {
-    if (!hasAnyRole([USER_ROLES.MANAGE_DOWNLOAD_TRACKER])) return;
-
-    dispatch(getDownloadTrackers());
-
-    const interval = setInterval(() => {
-      dispatch(getDownloadTrackers());
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [dispatch, showDownloadTrackers]);
-
-  useEffect(() => {
-    if (downloadTrackers && downloadTrackers.length && downloadPendings.length) {
-      const downloadables = downloadTrackers.filter(
-        downloadTracker =>
-          downloadTracker.status === ExportStatus.SUCCESS &&
-          downloadPendings.includes(downloadTracker.job_id)
-      );
-      downloadables.forEach(downloadable => handleDownload(downloadable));
-    }
-  }, [downloadTrackers, downloadPendings, handleDownload]);
 
   const handleClearHistory = async () => {
     dispatch(clearDownloadTrackers())
