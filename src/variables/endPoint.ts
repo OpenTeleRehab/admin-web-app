@@ -15,6 +15,7 @@ export const END_POINTS = {
   PROVINCES_LIMITATION: 'provinces-limitation',
   COUNT_THERAPIST_BY_CLINIC: 'clinic/therapist/count/by-clinic',
   CLINIC: 'clinic',
+  CLINIC_BY_PROVINCE: 'clinic-by-province',
   PROFESSIONS: 'profession',
   PROFESSION_LIST: 'profession/list',
   PHC_SERVICES_BY_PROVINCE: 'phc-services-by-province',

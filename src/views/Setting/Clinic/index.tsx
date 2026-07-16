@@ -76,6 +76,7 @@ const Clinic = () => {
                   onSuccess: async (res: any) => {
                     dispatch(showSpinner(false));
                     invalidate(END_POINTS.CLINIC);
+                    invalidate(END_POINTS.CLINIC_BY_PROVINCE);
                     closeDialog();
                     closeDialog();
                     showToast({

@@ -22,7 +22,6 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
   const translate = getTranslate(localize);
   const users = useSelector(state => state.user.users);
   const { data: { data: countries = [] } = {} } = useList(END_POINTS.COUNTRY);
-  const clinics = useSelector(state => state.clinic.clinics);
   const [hintMessage, setHintMessage] = useState('');
   const { profile } = useSelector((state) => state.auth);
   const [errorEmail, setErrorEmail] = useState(false);
@@ -32,7 +31,22 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
   const [errorFirstName, setErrorFirstName] = useState(false);
   const [errorLastName, setErrorLastName] = useState(false);
   const [errorRegion, setErrorRegion] = useState(false);
+  const [errorProvince, setErrorProvince] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  const [formFields, setFormFields] = useState({
+    type: type,
+    email: '',
+    first_name: '',
+    last_name: '',
+    country_id: '',
+    clinic_id: '',
+    region_id: '',
+    province_id: ''
+  });
+
+  const { data: provinces } = useList(END_POINTS.PROVINCE_BY_REGION);
+  const { data: clinics } = useList(END_POINTS.CLINIC_BY_PROVINCE, { province_id: formFields.province_id }, { enabled: !!formFields.province_id && formFields.type === USER_GROUPS.CLINIC_ADMIN });
 
   const regionOptions = useMemo(() => {
     if (profile?.regions?.length > 0) {
@@ -54,15 +68,22 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
     return [];
   }, [profile]);
 
-  const [formFields, setFormFields] = useState({
-    type: type,
-    email: '',
-    first_name: '',
-    last_name: '',
-    country_id: '',
-    clinic_id: '',
-    region_id: ''
-  });
+  const provinceOptions = useMemo(() => {
+    const provinceData = provinces?.data || [];
+    const selectedRegionId = formFields.region_id;
+    if (selectedRegionId) {
+      return provinceData
+        .filter((province) => province.region_id === parseInt(selectedRegionId))
+        .map((province) => ({
+          label: province.name,
+          value: province.id,
+        }));
+    }
+    return provinceData.map((province) => ({
+      label: province.name,
+      value: province.id,
+    }));
+  }, [provinces, formFields.region_id]);
 
   useEffect(() => {
     if (editId && users.length) {
@@ -74,7 +95,8 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
         last_name: editingData.last_name || '',
         country_id: editingData.country_id || '',
         clinic_id: editingData.clinic_id || '',
-        region_id: editingData.region_id || ''
+        region_id: editingData.region_id || '',
+        province_id: editingData.province_id || ''
       });
     }
   }, [editId, users]);
@@ -94,7 +116,8 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
         last_name: '',
         country_id: profile.country_id,
         clinic_id: '',
-        region_id: ''
+        region_id: '',
+        province_id: ''
       });
     }
 
@@ -115,7 +138,7 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
 
   const handleSingleSelectChange = (key, value) => {
     if (key === 'region_id') {
-      setFormFields({ ...formFields, [key]: value, clinic_id: '' });
+      setFormFields({ ...formFields, [key]: value, clinic_id: '', province_id: '' });
     } else {
       setFormFields({ ...formFields, [key]: value });
     }
@@ -165,6 +188,13 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
         setErrorRegion(true);
       } else {
         setErrorRegion(false);
+      }
+
+      if (formFields.province_id === '') {
+        canSave = false;
+        setErrorProvince(true);
+      } else {
+        setErrorProvince(false);
       }
     }
 
@@ -223,16 +253,6 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
       handleConfirm();
     }
   };
-
-  const clinicOptions = useMemo(() => {
-    if (formFields.region_id) {
-      return clinics.filter(clinic => {
-        const clinicRegionId = clinic.region_id || clinic.region?.id;
-        return parseInt(clinicRegionId) === parseInt(formFields.region_id);
-      });
-    }
-    return clinics;
-  }, [clinics, formFields.region_id]);
 
   return (
     <Dialog
@@ -337,23 +357,43 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
           </Form.Group>
         )}
         {(formFields.type === USER_GROUPS.CLINIC_ADMIN) && (
-          <Form.Group controlId="formRegion">
-            <Form.Label>{translate('common.region')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
-            <Select
-              placeholder={translate('placeholder.region')}
-              options={regionOptions}
-              value={regionOptions.find(option => option.value === parseInt(formFields.region_id))}
-              onChange={(e) => handleSingleSelectChange('region_id', e ? e.value : '')}
-              styles={customSelectStyles}
-              classNamePrefix="filter"
-              className={errorRegion ? 'is-invalid' : ''}
-              aria-label="Region"
-            />
-            <Form.Control.Feedback type="invalid">
-              { translate('error.region') }
-            </Form.Control.Feedback>
-          </Form.Group>
+          <>
+            <Form.Group controlId="formRegion">
+              <Form.Label>{translate('common.region')}</Form.Label>
+              <span className="text-dark ml-1">*</span>
+              <Select
+                placeholder={translate('placeholder.region')}
+                options={regionOptions}
+                value={regionOptions.find(option => option.value === parseInt(formFields.region_id))}
+                onChange={(e) => handleSingleSelectChange('region_id', e ? e.value : '')}
+                styles={customSelectStyles}
+                classNamePrefix="filter"
+                className={errorRegion ? 'is-invalid' : ''}
+                aria-label="Region"
+              />
+              <Form.Control.Feedback type="invalid">
+                { translate('error.region') }
+              </Form.Control.Feedback>
+            </Form.Group>
+            <Form.Group controlId="formProvince">
+              <Form.Label>{translate('common.province')}</Form.Label>
+              <span className="text-dark ml-1">*</span>
+              <Select
+                placeholder={translate('placeholder.province')}
+                options={provinceOptions}
+                value={provinceOptions.find(option => option.value === parseInt(formFields.province_id)) || null}
+                onChange={(e) => handleSingleSelectChange('province_id', e ? e.value : '')}
+                styles={customSelectStyles}
+                classNamePrefix="filter"
+                className={errorProvince ? 'is-invalid' : ''}
+                aria-label="Province"
+                isDisabled={!formFields.region_id}
+              />
+              <Form.Control.Feedback type="invalid">
+                { translate('province.required') }
+              </Form.Control.Feedback>
+            </Form.Group>
+          </>
         )}
         {formFields.type === USER_GROUPS.CLINIC_ADMIN && (
           <Form.Group controlId="formClinic">
@@ -363,13 +403,14 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
               placeholder={translate('placeholder.clinic')}
               classNamePrefix="filter"
               className={errorClinic ? 'is-invalid' : ''}
-              value={clinics.find(option => option.id === parseInt(formFields.clinic_id)) || null}
+              value={(clinics?.data || []).find(option => option.id === parseInt(formFields.clinic_id)) || null}
               getOptionLabel={option => option.name}
               getOptionValue={option => option.id}
-              options={clinicOptions}
+              options={clinics?.data || []}
               onChange={(e) => handleSingleSelectChange('clinic_id', e ? e.id : '')}
               styles={customSelectStyles}
               aria-label="Clinic"
+              isDisabled={!formFields.province_id}
             />
             <Form.Control.Feedback type="invalid">
               {translate('error.clinic')}
