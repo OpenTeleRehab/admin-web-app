@@ -20,7 +20,7 @@ const DeleteClinicConfirmation = ({ clinicId, onConfirm }: DeleteClinicConfirmat
   const mappedContent = [
     { label: t('clinic_admin'), value: clinicEntitiesCount?.rehab_service_admin_count },
     { label: t('common.therapist'), value: clinicEntitiesCount?.therapist_count },
-    { label: t('common.patient'), value: clinicEntitiesCount?.patient_count },
+    { label: t('common.patient'), value: (`${clinicEntitiesCount?.patient_count} (${t('clinic.exclude.referral.patient')})`) },
   ];
 
   return (
