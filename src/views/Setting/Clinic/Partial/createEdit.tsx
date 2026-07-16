@@ -105,6 +105,7 @@ const CreateEditClinic = ({ clinic }: { clinic: any }) => {
         onSuccess: async (res) => {
           dispatch(showSpinner(false));
           invalidate(END_POINTS.PROVINCE_LIMITATION);
+          invalidate(END_POINTS.CLINIC_BY_PROVINCE);
           showToast({
             title: t('toast_title.edit_clinic'),
             message: t(res?.message),
@@ -126,6 +127,7 @@ const CreateEditClinic = ({ clinic }: { clinic: any }) => {
       onSuccess: async (res) => {
         dispatch(showSpinner(false));
         invalidate(END_POINTS.PROVINCE_LIMITATION);
+        invalidate(END_POINTS.CLINIC_BY_PROVINCE);
         showToast({
           title: t('toast_title.new_clinic'),
           message: t(res?.message),
