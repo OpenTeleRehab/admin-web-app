@@ -61,7 +61,7 @@ const CreateTermAndCondition = ({ show, editId = null, handleClose }) => {
   useEffect(() => {
     if (editId && termAndCondition.id) {
       setFormFields({
-        version: termAndCondition.version
+        version: termAndCondition.version ?? ''
       });
       setContent(termAndCondition.content);
     }
@@ -147,7 +147,7 @@ const CreateTermAndCondition = ({ show, editId = null, handleClose }) => {
       disabled={editId && isPublished && !isAutoTranslated && !isEditableLanguage}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.show_language.version')} {language}</Form.Label>
           <Select
             isDisabled={!editId}
@@ -157,14 +157,14 @@ const CreateTermAndCondition = ({ show, editId = null, handleClose }) => {
             options={languages}
             onChange={(e) => setLanguage(e.id)}
             styles={customSelectStyles}
-            aria-label="Language"
+            aria-label={translate('common.language')}
           />
         </Form.Group>
-        <Form.Group>
+        <Form.Group className="mb-3">
           <Form.Label>{translate('term_and_condition.version')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
-            aria-label="Version"
+            aria-label={translate('term_and_condition.version')}
             name="version"
             onChange={handleChange}
             type="text"
@@ -178,9 +178,9 @@ const CreateTermAndCondition = ({ show, editId = null, handleClose }) => {
             {translate('error.term_and_condition.version')}
           </Form.Control.Feedback>
         </Form.Group>
-        <Form.Group controlId="version">
-          <Form.Label>Content</Form.Label>
-          <span className="text-dark ml-1">*</span>
+        <Form.Group controlId="version" className="mb-3">
+          <Form.Label>{translate('term_and_condition.content')}</Form.Label>
+          <span className="text-dark ms-1">*</span>
           <Editor
             key={language}
             apiKey={process.env.REACT_APP_TYNIMCE_API_KEY}
@@ -221,7 +221,8 @@ const CreateTermAndCondition = ({ show, editId = null, handleClose }) => {
               height: settings.tinymce.height,
               plugins: settings.tinymce.plugins,
               content_style: settings.tinymce.contentStyle,
-              toolbar: settings.tinymce.toolbar
+              toolbar: settings.tinymce.toolbar,
+              promotion: false
             }}
             disabled={!isEditableLanguage}
             onEditorChange={handleEditorChange}

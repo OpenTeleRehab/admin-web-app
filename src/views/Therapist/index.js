@@ -245,7 +245,7 @@ const Therapist = ({ translate }) => {
         {(!keycloak.hasRealmRole(USER_ROLES.MANAGE_ORGANIZATION_ADMIN) && isTherapistLimit) &&
           <div className="btn-toolbar mb-2 mb-md-0">
             <Button variant="primary" onClick={handleShow}>
-              <BsPlus size={20} className="mr-1" />
+              <BsPlus size={20} className="me-1" />
               {translate('therapist.new')}
             </Button>
           </div>
@@ -275,7 +275,7 @@ const Therapist = ({ translate }) => {
                     : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1)} disabled={!!getPatient(user.id, patients) || !user.last_login} />
                   }
                   <EditAction onClick={() => handleEdit(user.id)} />
-                  <DeleteAction className="ml-1" onClick={() => handleDelete(user.id)} />
+                  <DeleteAction className="ms-1" onClick={() => handleDelete(user.id)} />
                   {!isFederatedUser && (
                     <ResetUserOTPAction onClick={() => handleResetUserOTP(user.id)} />
                   )}
@@ -283,7 +283,7 @@ const Therapist = ({ translate }) => {
                 </>
               )}
               {keycloak.hasRealmRole(USER_ROLES.DELETE_THERAPIST) && !keycloak.hasRealmRole(USER_ROLES.MANAGE_THERAPIST) && (
-                <DeleteAction className="ml-1" onClick={() => handleDelete(user.id)} />
+                <DeleteAction className="ms-1" onClick={() => handleDelete(user.id)} />
               )}
             </div>
           );

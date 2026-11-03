@@ -86,12 +86,12 @@ const ScreeningQuestionnaire = ({ translate, handleRowEdit }) => {
   ]);
 
   return (
-    <div className="card">
+    <>
       {screeningQuestionnaires && (
         <BasicTable
           rows={screeningQuestionnaires.map((item, index) => {
             const action = (
-              <>
+              <div className="d-flex justify-content-center gap-1">
                 <ViewAction onClick={() => handleViewScreeningQuestionnaire(item)} />
                 {(keycloak.hasRealmRole(USER_ROLES.MANAGE_SCREENING_QUESTIONNAIRE) || keycloak.hasRealmRole(USER_ROLES.TRANSLATE_SCREENING_QUESTIONNAIRE)) && (
                   <EditAction onClick={() => handleRowEdit(item.id)} />
@@ -108,10 +108,10 @@ const ScreeningQuestionnaire = ({ translate, handleRowEdit }) => {
                     />
                   </>
                 )}
-              </>
+              </div>
             );
             const status = item.status && (
-              <Badge pill variant={STATUS_VARIANTS[item.status]}>
+              <Badge pill bg={STATUS_VARIANTS[item.status]}>
                 {translate('term_and_condition.status_' + item.status)}
               </Badge>
             );
@@ -153,7 +153,7 @@ const ScreeningQuestionnaire = ({ translate, handleRowEdit }) => {
         handleClose={() => setShowViewDialog(false)}
       />
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

@@ -210,7 +210,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
     >
       <Form onKeyDown={(e) => handleFormSubmit(e)}>
         <CustomSelect
-          aria-label="role"
+          aria-label={translate('survey.role')}
           control={control}
           name="role"
           getOptionLabel={option => translate('common.' + option.value)}
@@ -222,7 +222,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
         />
         {profile.type === USER_GROUPS.REGIONAL_ADMIN && (
           <CustomSelect
-            aria-label="region"
+            aria-label={translate('common.region')}
             control={control}
             name="region_id"
             label={translate('common.region')}
@@ -248,7 +248,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             label={translate('survey.organization')}
             placeholder={translate('survey.placeholder.organization')}
             isClearable
-            aria-label="organization"
+            aria-label={translate('setting.organization')}
           />
         )}
         {profile.type === USER_GROUPS.ORGANIZATION_ADMIN && (
@@ -262,7 +262,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             rules={{ required: translate('error.country') }}
             isMulti
             isClearable
-            aria-label="country"
+            aria-label={translate('common.country')}
             label={translate('common.country')}
             placeholder={translate('placeholder.country')}
           />
@@ -278,7 +278,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             rules={{ required: translate('error.region') }}
             isMulti
             isClearable
-            aria-label="region"
+            aria-label={translate('common.region')}
             label={translate('common.region')}
             placeholder={translate('placeholder.region')}
           />
@@ -294,7 +294,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             rules={{ required: translate('error.clinic') }}
             isMulti
             isClearable
-            aria-label="clinic"
+            aria-label={translate('common.clinic')}
             label={translate('common.clinic')}
             placeholder={translate('placeholder.clinic')}
           />
@@ -310,7 +310,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             rules={{ required: translate('mfa.error.phc_service') }}
             isMulti
             isClearable
-            aria-label="phcService"
+            aria-label={translate('common.phc_service')}
             label={translate('common.phc_service')}
             placeholder={translate('placeholder.phc_service')}
           />
@@ -350,13 +350,13 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
         {watch('mfa_enforcement') && watch('mfa_enforcement') !== MFA_ENFORCEMENT.DISABLE && (profile && profile.type === USER_GROUPS.ORGANIZATION_ADMIN) && (
           <Row>
             <Col md={6}>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label className='mb-0'>{translate('mfa.mfa_expiration_duration.label')}</Form.Label>
                 <Form.Text className="text-muted mb-1">
                   {translate('mfa.expiration.duration.description')}
                 </Form.Text>
                 <Row>
-                  <Col md={6} className="pr-0">
+                  <Col md={6} className="pe-0">
                     <Input
                       control={control}
                       type="number"
@@ -371,7 +371,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
                       min={0}
                     />
                   </Col>
-                  <Col md={6} className="pl-0">
+                  <Col md={6} className="ps-0">
                     <CustomSelect
                       control={control}
                       rules={{ required: translate('error.mfa_expiration_unit') }}
@@ -385,13 +385,13 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             </Col>
             {watch('mfa_enforcement') === MFA_ENFORCEMENT.RECOMMEND && (
               <Col md={6}>
-                <Form.Group>
+                <Form.Group className="mb-3">
                   <Form.Label className='mb-0'>{translate('mfa.skip_mfa_setup_duration.label')}</Form.Label>
                   <Form.Text className="text-muted mb-1">
                     {translate('mfa.skip.setup.duration.description')}
                   </Form.Text>
                   <Row>
-                    <Col md={6} className="pr-0">
+                    <Col md={6} className="pe-0">
                       <Input
                         control={control}
                         type="number"
@@ -406,7 +406,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
                         min={0}
                       />
                     </Col>
-                    <Col md={6} className="pl-0">
+                    <Col md={6} className="ps-0">
                       <CustomSelect
                         control={control}
                         rules={{ required: translate('error.skip_mfa_setup_unit') }}

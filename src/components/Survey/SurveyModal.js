@@ -178,7 +178,7 @@ const SurveyModal = ({ publishSurvey, handleSurveyClose }) => {
         {currentQuestion && (
           <>
             { currentQuestion.file &&
-              <img src={`${process.env.REACT_APP_API_BASE_URL}/file/${currentQuestion.file.id}`} alt="..." className="img-thumbnail mb-3" width={200} height={200}/>
+              <img src={`${process.env.REACT_APP_API_BASE_URL}/file/${currentQuestion.file.id}`} alt={translate('question.image')} className="img-thumbnail mb-3" width={200} height={200}/>
             }
             <h5>{currentQuestion.title} {!!currentQuestion.mandatory && <span>*</span>}</h5>
             {currentQuestion.type === 'checkbox' && currentQuestion.answers.map((answer, index) => (
@@ -213,11 +213,11 @@ const SurveyModal = ({ publishSurvey, handleSurveyClose }) => {
             ))}
 
             {currentQuestion.type === 'open-text' && (
-              <div className="ml-1">
-                <Form.Group controlId="formValue">
+              <div className="ms-1">
+                <Form.Group controlId="formValue" className="mb-3">
                   <Form.Control
                     type="text"
-                    aria-label="Text input box"
+                    aria-label={translate('common.text_input_box')}
                     value={answers[currentQuestion.id] || ''}
                     onChange={(e) =>
                       handleInputChange(currentQuestion.id, e.target.value, 'text')
@@ -228,11 +228,11 @@ const SurveyModal = ({ publishSurvey, handleSurveyClose }) => {
             )}
 
             {currentQuestion.type === 'open-number' && (
-              <div className="ml-1">
-                <Form.Group controlId="formValue">
+              <div className="ms-1">
+                <Form.Group controlId="formValue" className="mb-3">
                   <Form.Control
                     type="number"
-                    aria-label="Number input box"
+                    aria-label={translate('common.number_input_box')}
                     onKeyDown={(e) => validateNumberInput(e)}
                     value={answers[currentQuestion.id] || ''}
                     min={0}
@@ -252,7 +252,7 @@ const SurveyModal = ({ publishSurvey, handleSurveyClose }) => {
       <Modal.Footer className="d-flex justify-content-between">
         <div className="action">
           {currentIndex > 0 && (
-            <Button variant="primary" onClick={handlePrevious} className='mr-1'>
+            <Button variant="primary" onClick={handlePrevious} className='me-1'>
               <Translate id="common.previous"/>
             </Button>
           )}
@@ -263,7 +263,7 @@ const SurveyModal = ({ publishSurvey, handleSurveyClose }) => {
           )}
         </div>
         <div>
-          {!hasMandatoryQuestion && <Button variant="primary" onClick={handleSkipSurvey} className='mr-1'>
+          {!hasMandatoryQuestion && <Button variant="primary" onClick={handleSkipSurvey} className='me-1'>
             <Translate id="common.skip"/>
           </Button>
           }

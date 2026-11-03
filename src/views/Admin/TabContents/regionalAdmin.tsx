@@ -18,7 +18,7 @@ import { useTranslate } from 'hooks/useTranslate';
 import { IUser } from 'interfaces/IUser';
 import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import settings from 'settings';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import { END_POINTS } from 'variables/endPoint';
@@ -29,7 +29,7 @@ import { checkFederatedUser } from 'utils/user';
 import { resetUserOTP } from 'store/mfaSetting/actions';
 
 const RegionalAdmin = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const t = useTranslate();
   const { showToast } = useToast();
   const { openDialog, closeDialog } = useDialog();
@@ -91,7 +91,7 @@ const RegionalAdmin = () => {
             )}
             <EditAction onClick={() => handleEdit(regionalAdmin)} />
             <DeleteAction
-              className="ml-1"
+              className="ms-1"
               onClick={() => handleDelete(regionalAdmin.id)}
               disabled={regionalAdmin.enabled}
             />
@@ -217,7 +217,7 @@ const RegionalAdmin = () => {
       {
         onSuccess: async (res) => {
           showToast({
-            title: t('user.resend_email.toast_title'),
+            title: t('toast_title.resend_admin_account'),
             message: t(res?.message),
             color: 'success'
           });

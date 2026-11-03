@@ -13,7 +13,8 @@ import {
 import {
   SearchState,
   FilteringState,
-  PagingState
+  PagingState,
+  CustomPaging
 } from '@devexpress/dx-react-grid';
 import PropTypes from 'prop-types';
 import SearchInput from 'components/Table/SearchPanel/Input';
@@ -58,6 +59,7 @@ const BasicTable = ({ rows, columns, pageSize, setPageSize, currentPage, setCurr
         pageSize={pageSize}
         onPageSizeChange={handlePageSizeChange}
       />
+      {showPagination && <CustomPaging totalCount={totalCount ?? 0} />}
       <Table columnExtensions={[{ columnName: 'action', align: 'center', width: 160 }]} />
       <TableHeaderRow />
       {showToggleFilter && <TableFilterRow rowComponent={FilterRow} cellComponent={FilterCells} messages={{ filterPlaceholder: translate('common.search.placeholder') }} />}

@@ -46,13 +46,13 @@ const Disease = ({ translate, handleRowEdit }) => {
   ]);
 
   return (
-    <div className="card">
+    <>
       <BasicTable
         rows={diseases.map((disease, index) => {
           const action = (
             <>
               <EditAction onClick={() => handleRowEdit(disease.id)}/>
-              <DeleteAction className="ml-1" onClick={() => handleDelete(disease.id)} disabled={disease.isUsed}/>
+              <DeleteAction className="ms-1" onClick={() => handleDelete(disease.id)} disabled={disease.isUsed}/>
             </>
           );
           return {
@@ -74,7 +74,7 @@ const Disease = ({ translate, handleRowEdit }) => {
         <p>{translate('common.delete_confirmation_message')}</p>
       </Dialog>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

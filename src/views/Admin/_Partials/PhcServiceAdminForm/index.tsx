@@ -11,7 +11,8 @@ import { useTranslate } from 'hooks/useTranslate';
 import { useEffect, useMemo } from 'react';
 import { Button, Form, Row, Col } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import { USER_GROUPS } from 'variables/user';
 import { END_POINTS } from 'variables/endPoint';
@@ -20,7 +21,7 @@ import { IProvinceResource } from 'interfaces/IProvince';
 import { IRegion } from 'interfaces/IRegion';
 
 const createEditPhcServiceAdmin = ({ phcServiceAdmin } : { phcServiceAdmin?: IUser }) => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
   const { control, setValue, reset, handleSubmit, watch, formState } = useForm<any>();

@@ -4,6 +4,7 @@ import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import { Accordion, AccordionContext, Card, Form } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { getScreeningQuestionnaire } from '../../../store/screeningQuestionnaire/actions';
 import { SCREENING_QUESTION_TYPE } from '../../../variables/questionnaire';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
@@ -46,7 +47,7 @@ const ViewScreeningQuestionnaire = ({ id, show, handleClose }) => {
       onCancel={handleClose}
       cancelLabel={translate('common.close')}
     >
-      <Form.Group controlId="formLanguage">
+      <Form.Group controlId="formLanguage" className="mb-3">
         <Form.Label>{translate('common.language')}</Form.Label>
         <Select
           placeholder={translate('placeholder.language')}
@@ -56,18 +57,18 @@ const ViewScreeningQuestionnaire = ({ id, show, handleClose }) => {
           options={languages}
           onChange={(e) => setLanguage(e.id)}
           styles={customSelectStyles}
-          aria-label="Language"
+          aria-label={translate('common.language')}
         />
       </Form.Group>
       <div className="d-flex flex-column mb-2">
-        <span className="font-weight-bold">
+        <span className="fw-bold">
           {translate('screening_questionnaire.description')}
         </span>
         <span>{screeningQuestionnaire?.description}</span>
       </div>
 
       <div className="d-flex flex-column mb-3">
-        <span className="font-weight-bold">
+        <span className="fw-bold">
           {translate('screening_questionnaire.number_of_question')}
         </span>
         <span>{screeningQuestionnaire.total_question}</span>
@@ -77,7 +78,7 @@ const ViewScreeningQuestionnaire = ({ id, show, handleClose }) => {
         <div key={index}>
           <>
             <div className="mb-3">
-              <span className="font-weight-bold">
+              <span className="fw-bold">
                 {section.title}
               </span>
             </div>
@@ -85,10 +86,10 @@ const ViewScreeningQuestionnaire = ({ id, show, handleClose }) => {
             {section.questions?.map((question, index) => (
               <Accordion key={index}>
                 <Card className="question-card mb-1">
-                  <Accordion.Toggle eventKey={index + 1} className="card-header view-question-card-header d-flex justify-content-between border-0">
-                    <h6>{translate('questionnaire.question_number', { number: index + 1 })}</h6>
+                  <AccordionToggle eventKey={index + 1} className="card-header view-question-card-header d-flex justify-content-between align-items-center border-0">
+                    <h6 className="mb-0">{translate('questionnaire.question_number', { number: index + 1 })}</h6>
                     <ContextAwareToggle eventKey={(index + 1).toString()} />
-                  </Accordion.Toggle>
+                  </AccordionToggle>
 
                   <Accordion.Collapse eventKey={index + 1}>
                     <Card.Body>
@@ -96,7 +97,7 @@ const ViewScreeningQuestionnaire = ({ id, show, handleClose }) => {
                         <img
                           className="img-thumbnail"
                           src={`${process.env.REACT_APP_API_BASE_URL}/file/${question.file?.id}`}
-                          alt=""
+                          alt={translate('question.image')}
                         />
                       )}
                       <div className="mb-2 mt-2">
@@ -115,30 +116,30 @@ const ViewScreeningQuestionnaire = ({ id, show, handleClose }) => {
                           {question.question_type === SCREENING_QUESTION_TYPE.RATING && (
                             <>
                               <div>
-                                <span className="font-weight-bold">{translate('question.min')}:</span>
+                                <span className="fw-bold">{translate('question.min')}:</span>
                                 <span>{option.min}</span>
                               </div>
                               <div>
-                                <span className="font-weight-bold">{translate('question.max')}:</span>
+                                <span className="fw-bold">{translate('question.max')}:</span>
                                 <span>{option.max}</span>
                               </div>
                             </>
                           )}
                           {question.question_type === SCREENING_QUESTION_TYPE.OPEN_TEXT && (
-                            <Form.Group controlId="formValue">
+                            <Form.Group controlId="formValue" className="mb-3">
                               <Form.Control
                                 disabled
                                 type="text"
-                                aria-label="Text input box"
+                                aria-label={translate('common.text_input_box')}
                               />
                             </Form.Group>
                           )}
                           {question.question_type === SCREENING_QUESTION_TYPE.OPEN_NUMBER && (
-                            <Form.Group controlId="formValue">
+                            <Form.Group controlId="formValue" className="mb-3">
                               <Form.Control
                                 disabled
                                 type="number"
-                                aria-label="Number input box"
+                                aria-label={translate('common.number_input_box')}
                               />
                             </Form.Group>
                           )}
@@ -172,13 +173,13 @@ ViewScreeningQuestionnaire.propTypes = {
 export default ViewScreeningQuestionnaire;
 
 const ContextAwareToggle = ({ eventKey }) => {
-  const currentEventKey = useContext(AccordionContext);
+  const { activeEventKey: currentEventKey } = useContext(AccordionContext);
 
-  if (currentEventKey === eventKey) {
-    return <BsChevronDown className="ml-auto" />;
+  if (currentEventKey != null && String(currentEventKey) === String(eventKey)) {
+    return <BsChevronDown className="ms-auto" />;
   }
 
-  return <BsChevronRight className="ml-auto" />;
+  return <BsChevronRight className="ms-auto" />;
 };
 
 ContextAwareToggle.propTypes = {

@@ -34,13 +34,13 @@ const StaticPage = ({ translate, handleRowEdit }) => {
 
   return (
     <>
-      <div className="card">
+      <>
         <BasicTable
           rows={pages.map(staticPage => {
             const action = (
               <>
                 {(keycloak.hasRealmRole(USER_ROLES.MANAGE_FAQ_STATIC_PAGE) || keycloak.hasRealmRole(USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE) || keycloak.hasRealmRole(USER_ROLES.TRANSLATE_STATIC_PAGE)) && (
-                  <EditAction className="ml-1" onClick={() => handleRowEdit(staticPage.id)} />
+                  <EditAction className="ms-1" onClick={() => handleRowEdit(staticPage.id)} />
                 )}
               </>
             );
@@ -53,7 +53,7 @@ const StaticPage = ({ translate, handleRowEdit }) => {
           })}
           columns={columns}
         />
-      </div>
+      </>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );

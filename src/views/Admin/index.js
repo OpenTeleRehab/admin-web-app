@@ -140,7 +140,7 @@ const Admin = ({ translate }) => {
         <h1>{translate('admin.management')}</h1>
         <div className="btn-toolbar mb-2 mb-md-0">
           <Button variant="primary" onClick={handleShow}>
-            <BsPlus size={20} className="mr-1" />
+            <BsPlus size={20} className="me-1" />
             {translate('admin.new')}
           </Button>
         </div>

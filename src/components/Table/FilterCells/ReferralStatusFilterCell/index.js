@@ -51,7 +51,7 @@ const ReferralStatusFilterCell = ({ filter, onFilter }) => {
         onChange={(e) => handleFilter(e.value)}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Referral status"
+        aria-label={translate('common.referral_status')}
       />
     </th>
   );

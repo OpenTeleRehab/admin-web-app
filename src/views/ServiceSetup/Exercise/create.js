@@ -11,7 +11,8 @@ import {
   Card,
   Accordion
 } from 'react-bootstrap';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   BsUpload,
@@ -50,7 +51,7 @@ import settings from '../../../settings';
 
 const CreateExercise = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { keycloak } = useKeycloak();
   const isTranslating = keycloak.hasRealmRole(USER_ROLES.TRANSLATE_EXERCISE);
@@ -62,9 +63,7 @@ const CreateExercise = ({ translate }) => {
   const { colorScheme } = useSelector(state => state.colorScheme);
 
   const [language, setLanguage] = useState(() =>
-    filters?.lang ??
-    profile?.language_id ??
-    languages?.[0]?.id
+    (id ? filters.lang ?? profile?.language_id : null) ?? languages?.[0]?.id
   );
   const isEditableLanguage = useEditableLanguage(language);
   const [formFields, setFormFields] = useState({
@@ -114,12 +113,12 @@ const CreateExercise = ({ translate }) => {
     if (id && exercise.id) {
       const showSetsReps = exercise.sets > 0;
       let data = {
-        title: exercise.title,
+        title: exercise.title ?? '',
         include_feedback: showSetsReps && exercise.include_feedback,
         get_pain_level: exercise.get_pain_level,
         show_sets_reps: showSetsReps,
-        sets: exercise.sets,
-        reps: exercise.reps,
+        sets: exercise.sets ?? '',
+        reps: exercise.reps ?? '',
         share_to_hi_library: exercise.share_to_hi_library,
         share_with_phc_worker: exercise.share_with_phc_worker
       };
@@ -130,7 +129,7 @@ const CreateExercise = ({ translate }) => {
         data = {
           ...data,
           id: editTranslation.id,
-          title: editTranslation.title,
+          title: editTranslation.title ?? '',
           fallback: exercise.fallback
         };
         const newAdditionalFields = editTranslation.additional_fields.map(additionalField => {
@@ -279,7 +278,7 @@ const CreateExercise = ({ translate }) => {
         dispatch(updateExercise(id, payload, mediaUploads))
           .then(result => {
             if (result) {
-              history.push(ROUTES.SERVICE_SETUP);
+              navigate(ROUTES.SERVICE_SETUP);
             }
             setIsLoading(false);
           });
@@ -287,7 +286,7 @@ const CreateExercise = ({ translate }) => {
         dispatch(createExercise(payload, mediaUploads))
           .then(result => {
             if (result) {
-              history.push(ROUTES.SERVICE_SETUP);
+              navigate(ROUTES.SERVICE_SETUP);
             }
             setIsLoading(false);
           });
@@ -312,6 +311,8 @@ const CreateExercise = ({ translate }) => {
         setMediaUploads([...mediaUploads]);
       };
     }
+    // Clear the input so picking the same file again (e.g. after removing it) fires onChange.
+    e.target.value = '';
   };
   const handleFileRemove = (index) => {
     const mediaFiles = mediaUploads;
@@ -428,7 +429,7 @@ const CreateExercise = ({ translate }) => {
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         {
           !id && (
-            <Form.Group as={Row}>
+            <Form.Group as={Row} className="mb-3">
               <Col sm={4} lg={3} xl={2}>
                 <Form.Check
                   name="option"
@@ -499,7 +500,7 @@ const CreateExercise = ({ translate }) => {
                             className="position-absolute upload-btn"
                             onChange={handleFileChange}
                             accept={settings.exercise.acceptFileTypes}
-                            aria-label="Upload"/>
+                            aria-label={translate('common.upload')}/>
                         </div>
                     }
                     { mediaUploadsError &&
@@ -508,7 +509,7 @@ const CreateExercise = ({ translate }) => {
                   </div>
                 </Col>
                 <Col sm={7} xl={8} className="mb-5">
-                  <Form.Group controlId="formLanguage">
+                  <Form.Group controlId="formLanguage" className="mb-3">
                     <Form.Label>{translate('common.show_language.version')}</Form.Label>
                     {!isTranslating ? (
                       <Select
@@ -519,7 +520,7 @@ const CreateExercise = ({ translate }) => {
                         options={languages}
                         onChange={(e) => setLanguage(e.id)}
                         styles={customSelectStyles}
-                        aria-label="Language"
+                        aria-label={translate('common.language')}
                       />
                     ) : (
                       <SelectLanguage
@@ -534,9 +535,9 @@ const CreateExercise = ({ translate }) => {
                     )}
                   </Form.Group>
                   <h4>{translate('exercise.information')}</h4>
-                  <Form.Group controlId="formTitle">
+                  <Form.Group controlId="formTitle" className="mb-3">
                     <Form.Label>{translate('exercise.title')}</Form.Label>
-                    <span className="text-dark ml-1">*</span>
+                    <span className="text-dark ms-1">*</span>
                     {showFallbackText && formFields.fallback &&
                         <FallbackText translate={translate} text={formFields.fallback.title} />
                     }
@@ -552,22 +553,22 @@ const CreateExercise = ({ translate }) => {
                       {translate('exercise.title.required')}
                     </Form.Control.Feedback>
                   </Form.Group>
-                  <Form.Group controlId="formShowSetsReps">
+                  <Form.Group controlId="formShowSetsReps" className="mb-3">
                     <Form.Check
                       name="show_sets_reps"
                       onChange={handleCheck}
                       value={true}
-                      checked={formFields.show_sets_reps}
+                      checked={!!formFields.show_sets_reps}
                       label={translate('exercise.set_efault_exercise_sets_and_reps')}
                       disabled={isTranslating}
                     />
                   </Form.Group>
                   {formFields.show_sets_reps && (
                     <Card bg="light" body className="mb-3">
-                      <Form.Row>
-                        <Form.Group as={Col} controlId="formSets">
+                      <Row className="gx-2">
+                        <Form.Group as={Col} controlId="formSets" className="mb-3">
                           <Form.Label>{translate('exercise.sets')}</Form.Label>
-                          <span className="text-dark ml-1">*</span>
+                          <span className="text-dark ms-1">*</span>
                           <Form.Control
                             type="number"
                             name="sets"
@@ -581,9 +582,9 @@ const CreateExercise = ({ translate }) => {
                             {translate('exercise.sets.required')}
                           </Form.Control.Feedback>
                         </Form.Group>
-                        <Form.Group as={Col} controlId="formGridPassword">
+                        <Form.Group as={Col} controlId="formGridPassword" className="mb-3">
                           <Form.Label>{translate('exercise.reps')}</Form.Label>
-                          <span className="text-dark ml-1">*</span>
+                          <span className="text-dark ms-1">*</span>
                           <Form.Control
                             type="number"
                             name="reps"
@@ -597,25 +598,25 @@ const CreateExercise = ({ translate }) => {
                             {translate('exercise.reps.required')}
                           </Form.Control.Feedback>
                         </Form.Group>
-                      </Form.Row>
-                      <Form.Group controlId="formIncludeFeedback">
+                      </Row>
+                      <Form.Group controlId="formIncludeFeedback" className="mb-3">
                         <Form.Check
                           name="include_feedback"
                           onChange={handleCheck}
                           value={true}
-                          checked={formFields.include_feedback}
+                          checked={!!formFields.include_feedback}
                           label={translate('exercise.include_collecting_feedback')}
                           disabled={isTranslating}
                         />
                       </Form.Group>
                     </Card>
                   )}
-                  <Form.Group controlId="formGetPainLevel">
+                  <Form.Group controlId="formGetPainLevel" className="mb-3">
                     <Form.Check
                       name="get_pain_level"
                       onChange={handleCheck}
                       value={true}
-                      checked={formFields.get_pain_level}
+                      checked={!!formFields.get_pain_level}
                       label={translate('exercise.get_pain_level_feedback')}
                       disabled={isTranslating}
                     />
@@ -625,15 +626,15 @@ const CreateExercise = ({ translate }) => {
                     {
                       categoryTreeData.map((category, index) => (
                         <Card key={index}>
-                          <Accordion.Toggle eventKey={(index + 1).toString()} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslating}>
+                          <AccordionToggle eventKey={(index + 1).toString()} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslating}>
                             {category.label}
-                            <div className="ml-auto">
-                              <span className="mr-3">
+                            <div className="ms-auto">
+                              <span className="me-3">
                                 {selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('category.selected')}
                               </span>
                               <ContextAwareToggle eventKey={(index + 1).toString()} />
                             </div>
-                          </Accordion.Toggle>
+                          </AccordionToggle>
                           <Accordion.Collapse eventKey={!isTranslating ? (index + 1).toString() : ''}>
                             <Card.Body>
                               <CheckboxTree
@@ -666,7 +667,7 @@ const CreateExercise = ({ translate }) => {
                                 <div className="remove-btn-container">
                                   <OverlayTrigger overlay={<Tooltip id="tooltip-disabled">{translate('common.remove')}</Tooltip>}>
                                     <Button
-                                      aria-label="Remove field"
+                                      aria-label={translate('exercise.additional_field.remove')}
                                       variant="outline-danger"
                                       className="btn-remove"
                                       onClick={() => handleRemoveFields(index)}
@@ -676,16 +677,16 @@ const CreateExercise = ({ translate }) => {
                                   </OverlayTrigger>
                                 </div>
                           }
-                          <Form.Group controlId={`formLabel${index}`}>
+                          <Form.Group controlId={`formLabel${index}`} className="mb-3">
                             <Form.Label>{translate('exercise.additional_field.label')}</Form.Label>
-                            <span className="text-dark ml-1">*</span>
+                            <span className="text-dark ms-1">*</span>
                             {showFallbackText && additionalField.fallback &&
                                   <FallbackText translate={translate} text={additionalField.fallback.field} />
                             }
                             <Form.Control
                               name="field"
                               placeholder={translate('exercise.additional_field.placeholder.label')}
-                              value={additionalField.field}
+                              value={additionalField.field ?? ''}
                               onChange={e => handleChangeInput(index, e)}
                               isInvalid={inputFieldError[index]}
                               disabled={!isEditableLanguage}
@@ -694,9 +695,9 @@ const CreateExercise = ({ translate }) => {
                               {translate('exercise.additional_field.label.required')}
                             </Form.Control.Feedback>
                           </Form.Group>
-                          <Form.Group controlId={`formValue${index}`}>
+                          <Form.Group controlId={`formValue${index}`} className="mb-3">
                             <Form.Label>{translate('exercise.additional_field.value')}</Form.Label>
-                            <span className="text-dark ml-1">*</span>
+                            <span className="text-dark ms-1">*</span>
                             {showFallbackText && additionalField.fallback &&
                                   <FallbackText translate={translate} text={additionalField.fallback.value} />
                             }
@@ -705,7 +706,7 @@ const CreateExercise = ({ translate }) => {
                               as="textarea"
                               rows={3}
                               placeholder={translate('exercise.additional_field.placeholder.value')}
-                              value={additionalField.value}
+                              value={additionalField.value ?? ''}
                               onChange={event => handleChangeInput(index, event)}
                               isInvalid={inputValueError[index]}
                               disabled={!isEditableLanguage}
@@ -720,12 +721,12 @@ const CreateExercise = ({ translate }) => {
                   }
 
                   { enableButtons() &&
-                      <Form.Group>
+                      <Form.Group className="mb-3">
                         <Button
-                          aria-label="Add more field"
+                          aria-label={translate('exercise.additional_field.add_more_field')}
                           variant="link"
                           onClick={handleAddFields}
-                          className="p-0 mr-1"
+                          className="p-0 me-1"
                           onKeyPress={(e) => handleNewField(e)}
                         >
                           <BsPlusCircle size={20} /> {translate('exercise.additional_field.add_more_field')}
@@ -741,21 +742,21 @@ const CreateExercise = ({ translate }) => {
                     <div className="d-flex align-items-center py-2 px-3 questionnaire-save-cancel-wrapper">
                       {keycloak.hasRealmRole(USER_ROLES.SUPER_ADMIN) &&
                         <>
-                          <Form.Group controlId="shareWithPhcWorker" className="mb-0 mr-4">
+                          <Form.Group controlId="shareWithPhcWorker" className="mb-0 me-4">
                             <Form.Check
                               name="share_with_phc_worker"
                               label={translate('common.share_with_phc_worker')}
-                              checked={formFields.share_with_phc_worker}
+                              checked={!!formFields.share_with_phc_worker}
                               onChange={handleCheck}
                               disabled={isTranslating}
                             />
                           </Form.Group>
-                          <Form.Group controlId="shareToHiLibrary" className="mb-0 mr-4">
+                          <Form.Group controlId="shareToHiLibrary" className="mb-0 me-4">
                             <Form.Check
                               name="share_to_hi_library"
                               label={translate('common.share_to_hi_library')}
                               value={true}
-                              checked={formFields.share_to_hi_library}
+                              checked={!!formFields.share_to_hi_library}
                               onChange={handleCheck}
                               disabled={isTranslating}
                             />
@@ -772,7 +773,7 @@ const CreateExercise = ({ translate }) => {
                             </Button>
                             <Button
                               onClick={handleReject}
-                              className="ml-2"
+                              className="ms-2"
                               variant="outline-primary"
                               disabled={isLoading}
                             >
@@ -782,14 +783,14 @@ const CreateExercise = ({ translate }) => {
                       }
                       <Button
                         id="formSave"
-                        className="ml-2"
+                        className="ms-2"
                         onClick={handleSave}
                         disabled={isLoading || !(isEditableLanguage && !enableRejectApprove())}
                       >
                         {translate('common.save')}
                       </Button>
                       <Button
-                        className="ml-2"
+                        className="ms-2"
                         variant="outline-dark"
                         as={Link}
                         to={ROUTES.SERVICE_SETUP}

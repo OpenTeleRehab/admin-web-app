@@ -52,7 +52,7 @@ const ListQuestionnaireCard = ({ questionnaireObjs, lang }) => {
             <div className="card-container" onClick={() => handleViewQuestionnaire(questionnaire)}>
               <div className="card-img bg-light">
                 <div className="w-100 h-100 px-2 py-4 text-center questionnaire-header">
-                  <img src={'/images/questionnaire.svg'} alt='questionnaire' />
+                  <img src={'/images/questionnaire.svg'} alt={translate('activity.questionnaire')} />
                   <p>{translate('activity.questionnaire').toUpperCase()}</p>
                 </div>
               </div>

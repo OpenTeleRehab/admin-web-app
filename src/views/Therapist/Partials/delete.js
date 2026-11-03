@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Button, Form, Col, Badge } from 'react-bootstrap';
+import { Modal, Button, Form, Col, Badge, Row } from 'react-bootstrap';
 import { useSelector, useDispatch } from 'react-redux';
 import _ from 'lodash';
 import { Therapist as therapistService } from 'services/therapist';
@@ -160,10 +160,10 @@ const DeleteTherapist = ({ setShowDeleteDialog, chatRooms, patientTherapists, th
         </Modal.Header>
         <Modal.Body>
           {isTransfer && !isLastPatient &&
-            <Form.Row>
-              <Form.Group as={Col} controlId="formTherapist">
+            <Row className="gx-2">
+              <Form.Group as={Col} controlId="formTherapist" className="mb-3">
                 <Form.Label>{translate('common.therapist')}</Form.Label>
-                <span className="text-dark ml-1">*</span>
+                <span className="text-dark ms-1">*</span>
                 <Select
                   placeholder={translate('placeholder.therapist')}
                   classNamePrefix="filter"
@@ -173,13 +173,13 @@ const DeleteTherapist = ({ setShowDeleteDialog, chatRooms, patientTherapists, th
                   onChange={(e) => handleSingleSelectChange('therapist_id', e.id)}
                   styles={customSelectStyles}
                   className={errorTherapist ? 'is-invalid' : ''}
-                  aria-label="Therapist"
+                  aria-label={translate('common.therapist')}
                 />
                 <Form.Control.Feedback type="invalid">
                   {translate('error.therapist')}
                 </Form.Control.Feedback>
               </Form.Group>
-            </Form.Row>
+            </Row>
           }
           {(patientTherapists.length === 0 || isLastPatient || (isTransfer === false && confirmTransfer === false)) &&
             <p>{translate('common.delete_confirmation_message')}</p>
@@ -189,7 +189,7 @@ const DeleteTherapist = ({ setShowDeleteDialog, chatRooms, patientTherapists, th
               <p>{translate('common.transfer_confirmation_message')}</p>
               {!!numberOfOnGoingTreatmentPlans &&
                 <h5>
-                  <Badge variant="warning">
+                  <Badge bg="warning">
                     <Translate
                       id="common.transfer_confirmation_message.number_of_on_going_treatment_plans"
                       data={{ numberOfOnGoingTreatmentPlans: numberOfOnGoingTreatmentPlans }}
@@ -199,7 +199,7 @@ const DeleteTherapist = ({ setShowDeleteDialog, chatRooms, patientTherapists, th
               }
               {!!numberOfActiveTransfers &&
                 <h5>
-                  <Badge variant="warning">
+                  <Badge bg="warning">
                     <Translate
                       id="common.transfer_confirmation_message.number_of_in_progress_patient_transfer_requests"
                       data={{ numberOfActiveTransfers: numberOfActiveTransfers }}

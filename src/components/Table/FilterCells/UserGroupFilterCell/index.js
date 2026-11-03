@@ -86,7 +86,7 @@ const UserGroupFilterCell = ({ filter, onFilter }) => {
         onChange={(e) => handleFilter(e.value)}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Status"
+        aria-label={translate('common.status')}
       />
     </th>
   );

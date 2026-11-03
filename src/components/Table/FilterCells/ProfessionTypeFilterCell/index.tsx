@@ -39,7 +39,7 @@ const ProfessionTypeFilterCell = ({ onFilter } : { onFilter: (value: any) => voi
         onChange={(e) => handleFilter(e ? e.value : '')}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Profession Type"
+        aria-label={t('profession.type')}
       />
     </th>
   );

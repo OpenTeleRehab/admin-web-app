@@ -4,7 +4,8 @@ import { useTranslate } from 'hooks/useTranslate';
 import EditProvince from './_Partials/createOrEdit';
 import { useList } from 'hooks/useList';
 import { useDelete } from 'hooks/useDelete';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import useToast from 'components/V2/Toast';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import { useAlertDialog } from 'components/V2/AlertDialog';
@@ -19,7 +20,7 @@ import { getClinics } from 'store/clinic/actions';
 import _ from 'lodash';
 
 const Province = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const t = useTranslate();
   const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const { showToast } = useToast();

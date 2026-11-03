@@ -49,7 +49,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
 
   useEffect(() => {
     if (editId && category) {
-      setFormFields({ ...formFields, category: category.title });
+      setFormFields({ ...formFields, category: category.title ?? '' });
     }
     // eslint-disable-next-line
   }, [editId, category]);
@@ -151,7 +151,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.show_language.version')}</Form.Label>
           <Select
             isDisabled={!editId}
@@ -161,12 +161,12 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
             options={languages}
             onChange={(e) => handleLanguageChange(e.id)}
             styles={customSelectStyles}
-            aria-label="Language"
+            aria-label={translate('common.language')}
           />
         </Form.Group>
-        <Form.Group>
+        <Form.Group className="mb-3">
           <Form.Label>{translate(editId ? 'category.title' : 'category.category')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           {!allowNew && !editId &&
             <Select
               placeholder={translate('placeholder.category')}
@@ -183,7 +183,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
               ]}
               onChange={(e) => handleSingleSelectChange('current_category', e.id)}
               styles={customSelectStyles}
-              aria-label="Category"
+              aria-label={translate('common.category')}
             />
           }
           {allowNew &&
@@ -195,7 +195,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
               value={formFields.category}
               onChange={handleChange}
               maxLength={settings.textMaxLength}
-              aria-label="Category name"
+              aria-label={translate('category.name')}
               disabled={!isEditableLanguage}
             />
           }
@@ -204,9 +204,9 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
           </Form.Control.Feedback>
         </Form.Group>
         {!editId &&
-          <Form.Group>
+          <Form.Group className="mb-3">
             <Form.Label>{translate('category.category_value')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               type="text"
               name="category_value"
@@ -214,7 +214,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
               isInvalid={errorCategoryValue}
               value={formFields.category_value}
               onChange={handleChange}
-              aria-label="Category value"
+              aria-label={translate('category.category_value')}
             />
             <Form.Text className="text-muted">
               {translate('category.category_value_hint')}

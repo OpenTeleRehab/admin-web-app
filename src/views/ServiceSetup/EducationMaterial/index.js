@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { Row, Col, Card, Form, Accordion } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 
 import * as ROUTES from 'variables/routes';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import Dialog from 'components/Dialog';
 import CustomTable from 'components/Table';
@@ -39,7 +40,7 @@ import { useKeycloak } from '@react-keycloak/web';
 let timer = null;
 const EducationMaterial = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { keycloak } = useKeycloak();
   const isTranslating = keycloak.hasRealmRole(USER_ROLES.TRANSLATE_EDUCATIONAL_MATERIAL);
 
@@ -119,7 +120,7 @@ const EducationMaterial = ({ translate }) => {
   };
 
   const handleEdit = (id) => {
-    history.push(ROUTES.EDUCATION_MATERIAL_EDIT.replace(':id', id));
+    navigate(ROUTES.EDUCATION_MATERIAL_EDIT.replace(':id', id));
   };
 
   const columns = [
@@ -194,7 +195,7 @@ const EducationMaterial = ({ translate }) => {
             </Card.Header>
             <Card.Body>
               {isTranslating &&
-                <Form.Group>
+                <Form.Group className="mb-3">
                   <Form.Check
                     custom
                     type="checkbox"
@@ -205,7 +206,7 @@ const EducationMaterial = ({ translate }) => {
                   />
                 </Form.Group>
               }
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
                 <Select
                   classNamePrefix="filter"
@@ -214,22 +215,22 @@ const EducationMaterial = ({ translate }) => {
                   options={languages}
                   onChange={(e) => setLanguage(e.id)}
                   styles={customSelectStyles}
-                  aria-label="Language"
+                  aria-label={translate('common.language')}
                 />
               </Form.Group>
               <Accordion>
                 {
                   categoryTreeData.map(category => (
                     <Card key={category.value} className="mb-3 rounded">
-                      <Accordion.Toggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
-                        <span className="text-truncate pr-2">{category.label}</span>
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
+                      <AccordionToggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
+                        <span className="text-truncate pe-2">{category.label}</span>
+                        <div className="ms-auto text-nowrap">
+                          <span className="me-3">
                             {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
                           </span>
                           <ContextAwareToggle eventKey={category.value.toString()} />
                         </div>
-                      </Accordion.Toggle>
+                      </AccordionToggle>
                       <Accordion.Collapse eventKey={category.value}>
                         <Card.Body>
                           <CheckboxTree
@@ -269,11 +270,11 @@ const EducationMaterial = ({ translate }) => {
               const action = (
                 <>
                   { isTranslating && !!educationMaterial.children &&
-                      <TranslateAction className="mr-1" onClick={() => {}} tooltip={'common.translation_suggested'} />
+                      <TranslateAction className="me-1" onClick={() => {}} tooltip={'common.translation_suggested'} />
                   }
-                  <ViewAction className="mr-1" onClick={() => handleView(educationMaterial.id)} />
+                  <ViewAction className="me-1" onClick={() => handleView(educationMaterial.id)} />
                   { (keycloak.hasRealmRole(USER_ROLES.SETUP_EDUCATIONAL_MATERIAL) || isTranslating) &&
-                    <EditAction onClick={() => handleEdit(educationMaterial.id)} className="mr-1" />
+                    <EditAction onClick={() => handleEdit(educationMaterial.id)} className="me-1" />
                   }
                   { keycloak.hasRealmRole(USER_ROLES.SETUP_EDUCATIONAL_MATERIAL) && !isTranslating &&
                     <DeleteAction onClick={() => handleDelete(educationMaterial.id)} />

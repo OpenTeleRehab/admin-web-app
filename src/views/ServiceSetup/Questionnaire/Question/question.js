@@ -12,7 +12,7 @@ import { BsPlus, BsUpload, BsX, BsArrowsMove } from 'react-icons/bs';
 import { useSelector } from 'react-redux';
 import { FaCopy, FaTrashAlt } from 'react-icons/fa';
 import settings from '../../../../settings';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import _ from 'lodash';
 import keycloak from '../../../../utils/keycloak';
 import { USER_ROLES } from '../../../../variables/user';
@@ -36,6 +36,8 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
     const values = [...questions];
     values[index][name] = files[0];
     setQuestions(values);
+    // Clear the input so picking the same file again (e.g. after removing it) fires onChange.
+    e.target.value = '';
   };
 
   const readImage = (file) => {
@@ -194,7 +196,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
               ref={provided.innerRef}
             >
               {questions.map((question, index) => (
-                <Draggable key={index} draggableId={`question${index}`} index={index}>
+                <Draggable key={index} draggableId={`question${index}`} index={index} isDragDisabled={!enableButtons(question, true)}>
                   {(provided, snapshot) => (
                     <div
                       ref={provided.innerRef}
@@ -210,10 +212,10 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                   {...provided.dragHandleProps}
                                 >
                                   <Button
-                                    aria-label="Move question"
+                                    aria-label={translate('question.move')}
                                     variant="link"
                                     size="sm"
-                                    className="text-dark p-0 mr-5 mb-3 drag-button justify-center"
+                                    className="text-dark p-0 me-5 mb-3 drag-button justify-center"
                                   >
                                     <BsArrowsMove size={20}/>
                                   </Button>
@@ -223,16 +225,16 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                 {enableButtons(question) &&
                                   <>
                                     <Button
-                                      aria-label="Clone question"
+                                      aria-label={translate('question.clone')}
                                       variant="link"
                                       size="sm"
-                                      className="text-primary p-0 mr-1"
+                                      className="text-primary p-0 me-1"
                                       onClick={() => handleCloneQuestion(index)}
                                     >
                                       <FaCopy size={20}/>
                                     </Button>
                                     <Button
-                                      aria-label="remove question"
+                                      aria-label={translate('question.remove')}
                                       variant="link"
                                       size="sm"
                                       className="text-danger p-0"
@@ -249,18 +251,18 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                           </Card.Title>
                           <Row>
                             <Col sm={8} xl={7}>
-                              <Form.Group controlId={`formTitle${index}`}>
+                              <Form.Group controlId={`formTitle${index}`} className="mb-3">
                                 {showFallbackText && question.fallback &&
                                     <FallbackText translate={translate} text={questionnaire.questions[index].fallback.title} />
                                 }
                                 <Form.Control
                                   name="title"
                                   onChange={e => handleQuestionTitleChange(index, e)}
-                                  value={question.title}
+                                  value={question.title ?? ''}
                                   placeholder={translate('questionnaire.title.placeholder')}
                                   isInvalid={questionTitleError[index]}
                                   maxLength={settings.textMaxLength}
-                                  aria-label="Title"
+                                  aria-label={translate('common.title')}
                                   disabled={!isEditableLanguage}
                                 />
                                 <Form.Control.Feedback type="invalid">
@@ -268,12 +270,12 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                 </Form.Control.Feedback>
                               </Form.Group>
                               { question.file &&
-                                <div className="mb-2 w-50 d-flex justify-content-between">
-                                  <img src={readImage(question.file)} alt="..." className="img-thumbnail"/>
+                                <div className="question-image mb-2 position-relative">
+                                  <img src={readImage(question.file)} alt={translate('question.image')} className="img-thumbnail"/>
                                   {enableButtons(question) &&
-                                    <div className="ml-3">
+                                    <div className="position-absolute remove-btn-wrapper">
                                       <Button
-                                        aria-label="remove file"
+                                        aria-label={translate('common.remove_file')}
                                         variant="outline-danger"
                                         className="remove-btn"
                                         onClick={() => handleFileRemove(index)}
@@ -295,18 +297,18 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                     className="position-absolute upload-btn"
                                     onChange={e => handleFileChange(e, index)}
                                     accept={settings.question.acceptImageTypes}
-                                    aria-label="Upload"/>
+                                    aria-label={translate('common.upload')}/>
                                 </div>
                               }
                             </Col>
                             <Col sm={5} xl={4}>
-                              <Form.Group controlId={`formType${index}`}>
-                                <Form.Control name ="type" as="select" value={question.type} onChange={e => handleSelectChange(index, e)} disabled={!enableButtons(question)}>
+                              <Form.Group controlId={`formType${index}`} className="mb-3">
+                                <Form.Select name="type" value={question.type} onChange={e => handleSelectChange(index, e)} disabled={!enableButtons(question)}>
                                   <option value='checkbox'>{translate('question.type.checkbox')}</option>
                                   <option value='multiple'>{translate('question.type.multiple_choice')}</option>
                                   <option value='open-text'>{translate('question.type.open_ended_free_text')}</option>
                                   <option value='open-number'>{translate('question.type.open_ended_numbers_only')}</option>
-                                </Form.Control>
+                                </Form.Select>
                               </Form.Group>
                             </Col>
                           </Row>
@@ -315,13 +317,13 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                           {(question.type === 'multiple' || question.type === 'checkbox' || question.type === 'open-number') && (
                             <Row key={index}>
                               <Col sm={4} xs={4}>
-                                <Form.Group controlId="formMarkAsCountable">
+                                <Form.Group controlId="formMarkAsCountable" className="mb-3">
                                   <Form.Check
                                     id={`mark_as_countable_${index}`}
                                     name="mark_as_countable"
                                     onChange={e => handleMarkAsCountable(index, e)}
                                     value={true}
-                                    checked={question.mark_as_countable}
+                                    checked={!!question.mark_as_countable}
                                     label={translate('question.mark_as_countable')}
                                     disabled={!keycloak.hasRealmRole(USER_ROLES.SETUP_QUESTIONNAIRE)}
                                   />
@@ -339,16 +341,16 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                         {showFallbackText && answer.fallback &&
                                             <FallbackText translate={translate} text={questionnaire.questions[index].answers[answerIndex].fallback.description} />
                                         }
-                                        <Form.Check.Input type='checkbox' isValid className="mt-3" disabled aria-label="checkbox" />
+                                        <Form.Check.Input type={translate('question.type.checkbox')} className="mt-3" disabled aria-label={translate('question.type.checkbox')} />
                                         <Form.Check.Label className="w-100">
-                                          <Form.Group controlId={`formValue${answerIndex}`}>
+                                          <Form.Group controlId={`formValue${answerIndex}`} className="mb-3">
                                             <Form.Control
                                               name="description"
-                                              value={answer.description}
+                                              value={answer.description ?? ''}
                                               placeholder={translate('question.answer.description.placeholder')}
                                               onChange={(e) => handleAnswerChange(index, answerIndex, e)}
                                               isInvalid={answerFieldError[index] ? answerFieldError[index][answerIndex] : false}
-                                              aria-label="Value"
+                                              aria-label={translate('question.answer_value')}
                                               disabled={!isEditableLanguage}
                                             />
                                             <Form.Control.Feedback type="invalid">
@@ -361,16 +363,16 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                     {Boolean(question.mark_as_countable) && (
                                       <>
                                         <Col sm={3} xs={3}>
-                                          <Form.Group controlId={`formAnswerValue${answerIndex}`}>
+                                          <Form.Group controlId={`formAnswerValue${answerIndex}`} className="mb-3">
                                             <Form.Control
                                               type="number"
                                               name="value"
-                                              value={answer.value}
+                                              value={answer.value ?? ''}
                                               placeholder={translate('question.answer_value')}
                                               onKeyDown={(e) => validateNumberInput(e)}
                                               onChange={(e) => handleAnswerChange(index, answerIndex, e)}
                                               isInvalid={answerValueError[index] ? answerValueError[index][answerIndex] : false}
-                                              aria-label="answer value"
+                                              aria-label={translate('question.answer_value')}
                                               disabled={disabledEditAnswerValueThreshold()}
                                               min={0}
                                             />
@@ -384,7 +386,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                     {enableButtons(question, !answer.id) &&
                                       <Col sm={2} xl={2} className="mt-1">
                                         <Button
-                                          aria-label="remove answer"
+                                          aria-label={translate('question.answer.remove')}
                                           variant="outline-danger"
                                           className="remove-btn"
                                           onClick={() => handleAnswerRemove(index, answerIndex)}
@@ -408,16 +410,16 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                         {showFallbackText && answer.fallback &&
                                             <FallbackText translate={translate} text={questionnaire.questions[index].answers[answerIndex].fallback.description} />
                                         }
-                                        <Form.Check.Input type='radio' isValid className="mt-3" disabled aria-label="radio button"/>
+                                        <Form.Check.Input type='radio' className="mt-3" disabled aria-label={translate('question.type.multiple_choice')}/>
                                         <Form.Check.Label className="w-100">
-                                          <Form.Group controlId={`formValue${answerIndex}`}>
+                                          <Form.Group controlId={`formValue${answerIndex}`} className="mb-3">
                                             <Form.Control
                                               name="description"
-                                              value={answer.description}
+                                              value={answer.description ?? ''}
                                               placeholder={translate('question.answer.description.placeholder')}
                                               onChange={(e) => handleAnswerChange(index, answerIndex, e)}
                                               isInvalid={answerFieldError[index] ? answerFieldError[index][answerIndex] : false}
-                                              aria-label="Value"
+                                              aria-label={translate('question.answer_value')}
                                               disabled={!isEditableLanguage}
                                             />
                                             <Form.Control.Feedback type="invalid">
@@ -430,16 +432,16 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                     {Boolean(question.mark_as_countable) && (
                                       <>
                                         <Col sm={3} xs={3}>
-                                          <Form.Group controlId={`formAnswerValue${answerIndex}`}>
+                                          <Form.Group controlId={`formAnswerValue${answerIndex}`} className="mb-3">
                                             <Form.Control
                                               type="number"
                                               name="value"
-                                              value={answer.value}
+                                              value={answer.value ?? ''}
                                               placeholder={translate('question.answer_value')}
                                               onKeyDown={(e) => validateNumberInput(e)}
                                               onChange={(e) => handleAnswerChange(index, answerIndex, e)}
                                               isInvalid={answerValueError[index] ? answerValueError[index][answerIndex] : false}
-                                              aria-label="answer value"
+                                              aria-label={translate('question.answer_value')}
                                               disabled={disabledEditAnswerValueThreshold()}
                                               min={0}
                                             />
@@ -469,11 +471,11 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                             }
                             {
                               question.type === 'open-text' && (
-                                <Form.Group controlId='formValue'>
+                                <Form.Group controlId='formValue' className="mb-3">
                                   <Form.Control
                                     disabled
                                     name="description"
-                                    aria-label="Open text"
+                                    aria-label={translate('question.type.open_ended_free_text')}
                                   />
                                 </Form.Group>
                               )
@@ -482,19 +484,19 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                               question.type === 'open-number' && (
                                 <Row>
                                   <Col sm={4} xs={4}>
-                                    <Form.Group controlId='formValue'>
+                                    <Form.Group controlId='formValue' className="mb-3">
                                       <Form.Control
                                         disabled
                                         type="number"
                                         name="description"
-                                        aria-label="Open number"
+                                        aria-label={translate('question.type.open_ended_numbers_only')}
                                       />
                                     </Form.Group>
                                   </Col>
                                   {Boolean(question.mark_as_countable) && (
                                     <>
                                       <Col sm={3} xs={3}>
-                                        <Form.Group controlId={'formAnswerValue'}>
+                                        <Form.Group controlId={'formAnswerValue'} className="mb-3">
                                           <Form.Control
                                             type="number"
                                             name="value"
@@ -503,7 +505,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                             onKeyDown={(e) => validateNumberInput(e)}
                                             onChange={(e) => handleAnswerChange(index, 0, e)}
                                             isInvalid={answerValueError[index] ? answerValueError[index][0] : false}
-                                            aria-label="answer value"
+                                            aria-label={translate('question.answer_value')}
                                             disabled={disabledEditAnswerValueThreshold()}
                                             min={0}
                                           />
@@ -513,7 +515,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                         </Form.Group>
                                       </Col>
                                       <Col sm={3} xs={3}>
-                                        <Form.Group controlId={'formAnswerThreshold'}>
+                                        <Form.Group controlId={'formAnswerThreshold'} className="mb-3">
                                           <Form.Control
                                             type="number"
                                             name="threshold"
@@ -522,7 +524,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                             onKeyDown={(e) => validateNumberInput(e)}
                                             onChange={(e) => handleAnswerChange(index, 0, e)}
                                             isInvalid={answerThresholdError[index] ? answerThresholdError[index][0] : false}
-                                            aria-label="answer threshold"
+                                            aria-label={translate('question.answer_threshold')}
                                             disabled={disabledEditAnswerValueThreshold()}
                                             min={0}
                                           />
@@ -538,7 +540,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                             }
                             {
                               (enableButtons(question, true) && (question.type === 'checkbox' || question.type === 'multiple')) &&
-                              <Form.Group className="ml-3">
+                              <Form.Group className="mb-3 ms-3">
                                 <Button
                                   variant="link"
                                   onClick={() => handleAddAnswer(index)}

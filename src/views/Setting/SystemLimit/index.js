@@ -50,7 +50,7 @@ const SystemLimit = ({ translate }) => {
   ];
 
   return (
-    <div className="card">
+    <>
       <CustomTable
         columns={columns}
         showInlineEdited={showInlineEdited}
@@ -63,7 +63,7 @@ const SystemLimit = ({ translate }) => {
         rows={rows}
       />
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

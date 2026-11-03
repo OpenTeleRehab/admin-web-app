@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { withLocalize } from 'react-localize-redux';
 import { Button, Col, Form, Row } from 'react-bootstrap';
+import FileInput from 'components/Form/FileInput';
 import { formatFileSize, toMB } from '../../../utils/file';
 import settings from '../../../settings';
 import { Link } from 'react-router-dom';
@@ -78,26 +79,25 @@ const UploadExercise = ({ translate }) => {
       }
       <Row>
         <Col>
-          <Form.Group controlId="formFile">
+          <Form.Group controlId="formFile" className="mb-3">
             <Form.Label>{translate('exercise.bulk_upload.instruction')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Row>
               <Col sm={6} xl={5}>
-                <Form.File custom>
-                  <Form.File.Input
-                    name='file'
-                    onChange={handleFileChange}
-                    isInvalid={fileError}
-                    accept="application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                  />
-                  <Form.File.Label>{renderUploadFileName()}</Form.File.Label>
+                <FileInput
+                  label={renderUploadFileName()}
+                  name='file'
+                  onChange={handleFileChange}
+                  isInvalid={fileError}
+                  accept="application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                >
                   <Form.Control.Feedback type="invalid">
                     {file === undefined
                       ? translate('exercise.bulk_upload.file.required')
                       : translate('exercise.bulk_upload.file.max_size', { size: maxFileSize })
                     }
                   </Form.Control.Feedback>
-                </Form.File>
+                </FileInput>
               </Col>
               <Col sm={6} xl={5}>
                 <Button
@@ -105,7 +105,7 @@ const UploadExercise = ({ translate }) => {
                   download
                   href={TEMPLATE_URL.EXERCISE}
                 >
-                  <BsDownload className="mr-3" size={30} />
+                  <BsDownload className="me-3" size={30} />
                   {translate('exercise.bulk_upload.download_template')}
                 </Button>
               </Col>
@@ -115,7 +115,7 @@ const UploadExercise = ({ translate }) => {
       </Row>
       <Row>
         <Col sm={5}>
-          <Form.Group>
+          <Form.Group className="mb-3">
             <Button
               onClick={handleUpload}
               disabled={isLoading}
@@ -123,7 +123,7 @@ const UploadExercise = ({ translate }) => {
               {translate('common.save')}
             </Button>
             <Button
-              className="ml-2"
+              className="ms-2"
               variant="outline-dark"
               as={Link}
               to={ROUTES.SERVICE_SETUP}

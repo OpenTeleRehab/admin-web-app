@@ -49,11 +49,11 @@ const SubCategoryCard = ({ type, activeCategory, categories, active, setActive, 
 
   return (
     <Card>
-      <Card.Header className="pl-4 d-flex justify-content-between align-items-start">
+      <Card.Header className="ps-4 d-flex justify-content-between align-items-start">
         <h5 className="m-0 text-truncate">{activeCategory.title}</h5>
         { profile.type !== USER_GROUPS.ORGANIZATION_ADMIN && !keycloak.hasRealmRole(USER_ROLES.TRANSLATE_CATEGORY) &&
           <Button
-            aria-label="Create category"
+            aria-label={translate('category.create')}
             variant="outline-primary"
             className="btn-circle"
             onClick={() => handleCreate(activeCategory.id, false)}

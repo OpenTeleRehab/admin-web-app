@@ -56,14 +56,14 @@ const AssistiveTechnology = ({ translate, handleRowEdit }) => {
   ]);
 
   return (
-    <div className="card">
+    <>
       {assistiveTechnologies && (
         <BasicTable
           rows={assistiveTechnologies.map((item, index) => {
             const action = (
               <>
                 <EditAction onClick={() => handleRowEdit(item.id)} />
-                {keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY) && <DeleteAction className="ml-1" onClick={() => handleDelete(item.id, item.isUsed)} />}
+                {keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY) && <DeleteAction className="ms-1" onClick={() => handleDelete(item.id, item.isUsed)} />}
               </>
             );
             return {
@@ -88,7 +88,7 @@ const AssistiveTechnology = ({ translate, handleRowEdit }) => {
         <p>{isUsed ? translate('assistive_technology.delete_used_assistive_confirmation_message') : translate('common.delete_confirmation_message')}</p>
       </Dialog>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

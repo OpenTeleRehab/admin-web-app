@@ -111,7 +111,7 @@ const PrivacyPolicy = ({ translate, handleRowEdit }) => {
   };
 
   return (
-    <div className="card">
+    <>
       <BasicTable
         rows={privacyPolicyData.map(privacyPolicy => {
           const publishedDate = privacyPolicy.published_date;
@@ -119,15 +119,15 @@ const PrivacyPolicy = ({ translate, handleRowEdit }) => {
             <>
               <ViewAction onClick={() => handleViewContent(privacyPolicy.id)}/>
               { (keycloak.hasRealmRole(USER_ROLES.MANAGE_PRIVACY_POLICY) || keycloak.hasRealmRole(USER_ROLES.TRANSLATE_PRIVACY_POLICY)) && (
-                <EditAction className="ml-1" onClick={() => handleRowEdit(privacyPolicy.id)} />
+                <EditAction className="ms-1" onClick={() => handleRowEdit(privacyPolicy.id)} />
               )}
               { keycloak.hasRealmRole(USER_ROLES.MANAGE_PRIVACY_POLICY) && (
-                <PublishAction className="ml-1" onClick={() => handlePublish(privacyPolicy.id)} disabled={publishedDate} />
+                <PublishAction className="ms-1" onClick={() => handlePublish(privacyPolicy.id)} disabled={publishedDate} />
               )}
             </>
           );
           const status = privacyPolicy.status && (
-            <Badge pill variant={STATUS_VARIANTS[privacyPolicy.status]}>
+            <Badge pill bg={STATUS_VARIANTS[privacyPolicy.status]}>
               {translate('term_and_condition.status_' + privacyPolicy.status)}
             </Badge>
           );
@@ -158,7 +158,7 @@ const PrivacyPolicy = ({ translate, handleRowEdit }) => {
         cancelLabel={translate('common.close')}
         onCancel={handleViewContentClose}
       >
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.language')}</Form.Label>
           <Select
             placeholder={translate('placeholder.language')}
@@ -168,7 +168,7 @@ const PrivacyPolicy = ({ translate, handleRowEdit }) => {
             options={languages}
             onChange={(e) => setLanguage(e.id)}
             styles={customSelectStyles}
-            aria-label="Language"
+            aria-label={translate('common.language')}
           />
         </Form.Group>
         <div dangerouslySetInnerHTML={{ __html: privacyPolicy.content }} />
@@ -177,7 +177,7 @@ const PrivacyPolicy = ({ translate, handleRowEdit }) => {
         )}
       </Dialog>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

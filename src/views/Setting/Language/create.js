@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Col, Form } from 'react-bootstrap';
+import { Col, Form, Row } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
@@ -26,8 +26,8 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
     if (editId && languages.length) {
       const language = languages.find(language => language.id === editId);
       setFormFields({
-        name: language.name,
-        code: language.code,
+        name: language.name ?? '',
+        code: language.code ?? '',
         rtl: language.rtl
       });
     }
@@ -93,10 +93,10 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Row>
-          <Form.Group as={Col} controlId="name">
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="name" className="mb-3">
             <Form.Label>{translate('language.name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="name"
               onChange={handleChange}
@@ -110,9 +110,9 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
               {translate('error.language.name')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group as={Col} controlId="code">
+          <Form.Group as={Col} controlId="code" className="mb-3">
             <Form.Label>{translate('language.code')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="code"
               onChange={handleChange}
@@ -125,18 +125,18 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
               { errorCode && formFields.code === '' ? translate('error.language.code') : translate('error.language.code.format') }
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="rtl">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="rtl" className="mb-3">
             <Form.Check
               name="rtl"
               onChange={handleCheck}
               value={true}
-              checked={formFields.rtl}
+              checked={!!formFields.rtl}
               label={translate('language.rtl')}
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

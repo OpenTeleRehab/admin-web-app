@@ -117,7 +117,7 @@ const ApiClient = () => {
 
       const allowIps = ac.allow_ips?.length ? ac.allow_ips.join(' / ') : null;
       const status = (
-        <Badge pill variant={ac.active ? 'success' : 'light'}>
+        <Badge pill bg={ac.active ? 'success' : 'light'}>
           {ac.active ? t('common.active') : t('common.inactive')}
         </Badge>
       );
@@ -139,7 +139,7 @@ const ApiClient = () => {
   }, [apiClients]);
 
   return (
-    <div className="card">
+    <>
       <CustomTable
         rows={apiClientRows}
         columns={columns}
@@ -148,7 +148,7 @@ const ApiClient = () => {
         hidePagination
       />
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

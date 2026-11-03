@@ -116,7 +116,7 @@ const CountryAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) =>
                 : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1, user.country_id)} disabled={!user.last_login} />
               }
               <EditAction onClick={() => handleEdit(user.id)} />
-              <DeleteAction className="ml-1" onClick={() => handleDelete(user.id)} disabled={user.enabled} />
+              <DeleteAction className="ms-1" onClick={() => handleDelete(user.id)} disabled={user.enabled} />
               {!isFederatedUser &&
                 <ResetUserOTPAction onClick={() => handleResetUserOTP(user.id)} />
               }

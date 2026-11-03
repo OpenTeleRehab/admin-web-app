@@ -118,7 +118,7 @@ const RadioRender = ({ question, disabled, translate }: { question: any, disable
         required={question.mandatory}
       />
 
-      <Row noGutters>
+      <Row className="g-0">
         {question?.options?.map((opt:any) => {
           const optImageUrl = getFileUrl(opt.file);
           return (
@@ -179,7 +179,7 @@ const CheckBoxRender = ({ question, disabled, translate }: { question: any, disa
         questionText={question.question_text}
         required={question.mandatory}
       />
-      <Row noGutters>
+      <Row className="g-0">
         {question?.options?.map((opt:any) => {
           const isChecked = field.value?.includes(opt.id);
           const optImageUrl = getFileUrl(opt.file);
@@ -253,7 +253,7 @@ const InputTextRender = ({ question, disabled, translate }: { question: any, dis
       />
       <Form.Control
         as="textarea"
-        value={field.value}
+        value={field.value ?? ''}
         rows={2}
         disabled={disabled}
         onChange={field.onChange}
@@ -303,7 +303,7 @@ const InputNumberRender = ({ question, disabled, translate }: { question: any, d
       />
       <Form.Control
         type="number"
-        value={field.value}
+        value={field.value ?? ''}
         disabled={disabled}
         onChange={field.onChange}
         isInvalid={!!error}
@@ -344,7 +344,7 @@ const SliderRender = ({ question, disabled, translate }: { question: any, disabl
         questionText={question.question_text}
         required={question.mandatory}
       />
-      <div>Value: {currentValue}</div>
+      <div>{translate('question.answer_value')}: {currentValue}</div>
       <Form.Control
         type="range"
         value={currentValue ?? 0}

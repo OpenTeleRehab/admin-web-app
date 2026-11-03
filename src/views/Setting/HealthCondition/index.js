@@ -72,7 +72,7 @@ const HealthCondition = ({ translate }) => {
               <Button
                 aria-label={translate('setting.health_condition_group.new')}
                 variant="outline-primary"
-                className="btn-circle float-right"
+                className="btn-circle float-end"
                 onClick={() => handleCreate()}
               >
                 <BsPlus size={20} />

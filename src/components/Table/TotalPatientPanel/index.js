@@ -10,7 +10,7 @@ const TotalPatientPanel = ({ translate, totalCount }) => (
   <Plugin>
     <Template name="toolbarContent">
       <TemplatePlaceholder />
-      <span className="ml-2 mt-2">{translate('assistive_patient.total_patient', { number: totalCount })}</span>
+      <span className="ms-2 mt-2">{translate('assistive_patient.total_patient', { number: totalCount })}</span>
     </Template>
   </Plugin>
 );

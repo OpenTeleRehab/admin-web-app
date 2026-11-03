@@ -6,7 +6,7 @@ import { Button } from 'react-bootstrap';
 import { BsPlusCircle } from 'react-icons/bs';
 import { getTranslate, withLocalize } from 'react-localize-redux';
 import { DEFAULT_SCREENING_QUESTIONNAIRE_VALUES } from '../../../../../variables/questionnaire';
-import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
+import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import QuestionItem from '../QuestionItem';
 
 const defaultValues = DEFAULT_SCREENING_QUESTIONNAIRE_VALUES.sections[0].questions[0];
@@ -125,7 +125,7 @@ const QuestionRepeater = ({
         </Droppable>
       </DragDropContext>
       <Button
-        aria-label="Add Question"
+        aria-label={translate('question.add')}
         className="px-0"
         variant="link"
         disabled={untranslatable}

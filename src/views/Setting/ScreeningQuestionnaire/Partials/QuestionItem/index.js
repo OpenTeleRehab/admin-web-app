@@ -107,7 +107,7 @@ const QuestionItem = ({
 
           <div {...provided.dragHandleProps}>
             <Button
-              aria-label="Move question"
+              aria-label={translate('question.move')}
               disabled={disableMove}
               variant="link"
               size="sm"
@@ -119,11 +119,11 @@ const QuestionItem = ({
 
           <div className="d-flex gap-3">
             <Button
-              aria-label="Setting"
+              aria-label={translate('question.setting')}
               disabled={disableSetting}
               variant="link"
               size="sm"
-              className={`${hasQuestionError ? 'text-danger' : 'text-primary'} px-0 ml-2`}
+              className={`${hasQuestionError ? 'text-danger' : 'text-primary'} px-0 ms-2`}
               onClick={() => setShowSetting(!showSetting)}
             >
               {question?.logics?.length ? (
@@ -133,20 +133,20 @@ const QuestionItem = ({
               )}
             </Button>
             <Button
-              aria-label="Clone Question"
+              aria-label={translate('question.clone')}
               disabled={untranslatable}
               variant="link"
               size="sm"
-              className="text-primary px-0 ml-2"
+              className="text-primary px-0 ms-2"
               onClick={() => onClone(questionIndex)}
             >
               <FaCopy size={20} />
             </Button>
             <Button
-              aria-label="Remove Question"
+              aria-label={translate('question.remove')}
               variant="link"
               size="sm"
-              className="text-danger px-0 ml-2"
+              className="text-danger px-0 ms-2"
               disabled={disableRemoveQuestion()}
               onClick={() => setShowConfirmDeleteSection(true)}
             >

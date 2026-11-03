@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslate } from 'hooks/useTranslate';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { EditAction, DeleteAction } from 'components/V2/ActionIcons';
 import customColorScheme from '../../../utils/customColorScheme';
 import { useList } from 'hooks/useList';
@@ -22,7 +23,7 @@ const Clinic = () => {
   const t = useTranslate();
   const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const countries = useSelector((state: any) => state.country.countries);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { showToast } = useToast();
   const { openDialog, closeDialog } = useDialog();
   const { showAlert } = useAlertDialog();
@@ -103,7 +104,7 @@ const Clinic = () => {
       const action = (
         <>
           <EditAction onClick={() => handleEdit(clinic)} />
-          <DeleteAction className="ml-1" onClick={() => handleDelete(clinic.id)} />
+          <DeleteAction className="ms-1" onClick={() => handleDelete(clinic.id)} />
         </>
       );
 

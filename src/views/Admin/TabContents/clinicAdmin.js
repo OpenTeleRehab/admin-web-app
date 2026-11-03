@@ -118,7 +118,7 @@ const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
                 <ResetUserOTPAction onClick={() => handleResetUserOTP(user.id)} />
               )}
               <EditAction onClick={() => handleEdit(user.id)} />
-              <DeleteAction className="ml-1" onClick={() => handleDelete(user.id)} disabled={user.enabled} />
+              <DeleteAction className="ms-1" onClick={() => handleDelete(user.id)} disabled={user.enabled} />
               {!isFederatedUser && <MailSendAction onClick={() => handleSendMail(user.id)} disabled={user.last_login} />}
             </div>
           );

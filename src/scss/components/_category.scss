@@ -6,6 +6,12 @@
 			background-color: #ADADAD;
 			height: 48px;
 			border: none;
+
+			// keep the add button above the next column's arrow, which overlaps this header
+			.btn-circle {
+				position: relative;
+				z-index: 1;
+			}
 		}
 
 		.list-group-item {
@@ -37,7 +43,8 @@
 					transform: skew(-35deg);
 				}
 
-				@include media-breakpoint-down(xs) {
+				// Bootstrap 5 shifted down(): down(sm) is < 576px, what down(xs) meant in Bootstrap 4
+				@include media-breakpoint-down(sm) {
 					overflow: hidden;
 				}
 			}

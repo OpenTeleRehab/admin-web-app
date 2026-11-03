@@ -50,7 +50,7 @@ const Organization = ({ translate, handleRowEdit }) => {
   ]);
 
   return (
-    <div className="card">
+    <>
       <BasicTable
         rows={organizations.map((organization, index) => {
           const action = (
@@ -83,7 +83,7 @@ const Organization = ({ translate, handleRowEdit }) => {
         <p>{translate('common.delete_confirmation_message')}</p>
       </Dialog>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

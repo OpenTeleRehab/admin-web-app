@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Col, Form } from 'react-bootstrap';
+import { Col, Form, Row } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
@@ -133,7 +133,7 @@ const CreateCountry = ({ show, editId, handleClose }) => {
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyDown={(e) => handleFormSubmit(e)}>
-        <Form.Row>
+        <Row className="gx-2">
           <CustomSelect
             as={Col}
             control={control}
@@ -152,8 +152,8 @@ const CreateCountry = ({ show, editId, handleClose }) => {
             rules={{ required: true }}
             placeholder={translate('placeholder.country.iso_code')}
           />
-        </Form.Row>
-        <Form.Row>
+        </Row>
+        <Row className="gx-2">
           <Input
             as={Col}
             control={control}
@@ -170,7 +170,7 @@ const CreateCountry = ({ show, editId, handleClose }) => {
             label={translate('common.language')}
             options={languages.map((lang) => ({ label: lang.name, value: lang.id }))}
           />
-        </Form.Row>
+        </Row>
         <Input
           control={control}
           name='therapist_limit'
@@ -193,7 +193,7 @@ const CreateCountry = ({ show, editId, handleClose }) => {
               const belowUsedLimit = editId && numValue < countryUsed;
 
               if (belowUsedLimit) {
-                return translate('error.country.therapist_limit.lessthan.therapist_limit_clinic');
+                return translate('error.country.therapist_limit.lessthan.theraist_limit_clinic');
               }
 
               return true;

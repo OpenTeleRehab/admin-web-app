@@ -7,7 +7,7 @@ import {
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 
-import { SketchPicker } from 'react-color';
+import SketchPicker from '@uiw/react-color-sketch';
 import {
   createColorScheme,
   getColorScheme
@@ -69,7 +69,7 @@ const ColorScheme = () => {
   return (
     <>
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group as={Row} controlId="primaryColor" className="col-md-6">
+        <Form.Group as={Row} controlId="primaryColor" className="mb-3 col-md-6">
           <Form.Label column sm="4">{translate('common.primary_color')}</Form.Label>
           <Col sm="8">
             <SketchPicker
@@ -78,7 +78,7 @@ const ColorScheme = () => {
             />
           </Col>
         </Form.Group>
-        <Form.Group as={Row} controlId="secondaryColor" className="col-md-6">
+        <Form.Group as={Row} controlId="secondaryColor" className="mb-3 col-md-6">
           <Form.Label column sm="4">{translate('common.secondary_color')}</Form.Label>
           <Col sm="8">
             <SketchPicker
@@ -94,7 +94,7 @@ const ColorScheme = () => {
                 <Button
                   id="formSave"
                   onClick={handleConfirm}
-                  className="pl-lg-5 pr-lg-5"
+                  className="ps-lg-5 pe-lg-5"
                   disabled={disabled}
                 >
                   {translate('common.save')}

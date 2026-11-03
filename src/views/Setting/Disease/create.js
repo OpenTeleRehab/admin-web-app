@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Col, Form } from 'react-bootstrap';
+import { Col, Form, Row } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
@@ -47,7 +47,7 @@ const CreateDisease = ({ show, editId, handleClose }) => {
   useEffect(() => {
     if (editId && disease.id) {
       setFormFields({
-        name: disease.name
+        name: disease.name ?? ''
       });
     } else {
       setFormFields({
@@ -110,20 +110,20 @@ const CreateDisease = ({ show, editId, handleClose }) => {
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.show_language.version')}</Form.Label>
-          <Form.Control as="select" value={editId ? language : ''} onChange={handleLanguageChange} disabled={!editId}>
+          <Form.Select value={editId ? language : ''} onChange={handleLanguageChange} disabled={!editId}>
             {languages.map((language, index) => (
               <option key={index} value={language.id}>
                 {language.name} {language.code === language.fallback && `(${translate('common.default')})`}
               </option>
             ))}
-          </Form.Control>
+          </Form.Select>
         </Form.Group>
-        <Form.Row>
-          <Form.Group as={Col} controlId="name">
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="name" className="mb-3">
             <Form.Label>{translate('disease.name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="name"
               onChange={handleChange}
@@ -137,7 +137,7 @@ const CreateDisease = ({ show, editId, handleClose }) => {
               {translate('error.disease.name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

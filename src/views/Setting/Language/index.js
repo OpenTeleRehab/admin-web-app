@@ -73,7 +73,7 @@ const Language = ({ translate, handleRowEdit }) => {
   };
 
   return (
-    <div className="card">
+    <>
       <BasicTable
         rows={languages.map(language => {
           const action = (
@@ -82,9 +82,9 @@ const Language = ({ translate, handleRowEdit }) => {
                 onClick={() => handleAutoTranslate(language.id)}
                 disabled={language.auto_translated || settings.autoTranslationExceptions.includes(language.code)}
               />
-              <EditAction className="ml-1" onClick={() => handleRowEdit(language.id)} />
+              <EditAction className="ms-1" onClick={() => handleRowEdit(language.id)} />
               <DeleteAction
-                className="ml-1"
+                className="ms-1"
                 onClick={() => handleDelete(language.id)}
                 disabled={language.is_used}
               />
@@ -120,7 +120,7 @@ const Language = ({ translate, handleRowEdit }) => {
         <p>{translate('common.auto_translate_confirmation_message')}</p>
       </Dialog>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

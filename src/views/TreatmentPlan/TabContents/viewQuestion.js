@@ -5,6 +5,7 @@ import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
 // import 'react-phone-input-2/lib/style.css';
 import { Accordion, AccordionContext, Card, Form } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import _ from 'lodash';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 
@@ -27,24 +28,24 @@ const ViewQuestion = ({ show, handleClose, questionnaire }) => {
       cancelLabel={translate('common.close')}
     >
       <div className="d-flex flex-column mb-2">
-        <span className="font-weight-bold">{translate('questionnaire.description')}</span>
+        <span className="fw-bold">{translate('questionnaire.description')}</span>
         <span>{questionnaire.description}</span>
       </div>
       <div className="d-flex flex-column mb-3">
-        <span className="font-weight-bold">{translate('questionnaire.number_of_question')}</span>
+        <span className="fw-bold">{translate('questionnaire.number_of_question')}</span>
         <span>{questionnaire.questions.length}</span>
       </div>
       {questionnaire.questions.map((question, index) => (
         <Accordion key={index}>
           <Card className="mb-3 question-card">
-            <Accordion.Toggle as={Card.Header} eventKey={index + 1} className="card-header d-flex justify-content-between">
-              <h6>{translate('questionnaire.question_number', { number: index + 1 })}</h6>
+            <AccordionToggle as={Card.Header} eventKey={index + 1} className="card-header d-flex justify-content-between align-items-center">
+              <h6 className="mb-0">{translate('questionnaire.question_number', { number: index + 1 })}</h6>
               <ContextAwareToggle eventKey={(index + 1).toString()} />
-            </Accordion.Toggle>
+            </AccordionToggle>
             <Accordion.Collapse eventKey={index + 1}>
               <Card.Body>
                 { question.file &&
-                  <img src={`${process.env.REACT_APP_API_BASE_URL}/file/${question.file.id}`} alt="..." className="img-thumbnail"/>
+                  <img src={`${process.env.REACT_APP_API_BASE_URL}/file/${question.file.id}`} alt={translate('question.image')} className="img-thumbnail"/>
                 }
                 <div>
                   {question.title}
@@ -80,8 +81,8 @@ const ViewQuestion = ({ show, handleClose, questionnaire }) => {
                   }
                   {
                     question.type === 'open-text' && (
-                      <div className="ml-1">
-                        <Form.Group controlId='formValue'>
+                      <div className="ms-1">
+                        <Form.Group controlId='formValue' className="mb-3">
                           <Form.Control
                             disabled
                             as="textarea"
@@ -93,8 +94,8 @@ const ViewQuestion = ({ show, handleClose, questionnaire }) => {
                   }
                   {
                     question.type === 'open-number' && (
-                      <div className="ml-1">
-                        <Form.Group controlId='formValue'>
+                      <div className="ms-1">
+                        <Form.Group controlId='formValue' className="mb-3">
                           <Form.Control
                             disabled
                             type="number"
@@ -124,13 +125,13 @@ ViewQuestion.propTypes = {
 export default ViewQuestion;
 
 const ContextAwareToggle = ({ eventKey }) => {
-  const currentEventKey = useContext(AccordionContext);
+  const { activeEventKey: currentEventKey } = useContext(AccordionContext);
 
-  if (currentEventKey === eventKey) {
-    return <BsChevronDown className="ml-auto" />;
+  if (currentEventKey != null && String(currentEventKey) === String(eventKey)) {
+    return <BsChevronDown className="ms-auto" />;
   }
 
-  return <BsChevronRight className="ml-auto" />;
+  return <BsChevronRight className="ms-auto" />;
 };
 
 ContextAwareToggle.propTypes = {

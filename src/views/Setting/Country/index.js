@@ -83,13 +83,13 @@ const Country = ({ translate, handleRowEdit }) => {
   }
 
   return (
-    <div className="card">
+    <>
       <BasicTable
         rows={countries.data.map(country => {
           const action = (
             <>
               <EditAction onClick={() => handleRowEdit(country.id)} />
-              <DeleteAction className="ml-1" onClick={() => handleDelete(country.id)} />
+              <DeleteAction className="ms-1" onClick={() => handleDelete(country.id)} />
             </>
           );
           return {
@@ -106,7 +106,7 @@ const Country = ({ translate, handleRowEdit }) => {
         columns={columns}
       />
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

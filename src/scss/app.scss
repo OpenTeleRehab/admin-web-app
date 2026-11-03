@@ -1,6 +1,5 @@
-@import '~bootstrap/scss/bootstrap';
-@import '~bootstrap-v4-rtl/scss/bootstrap-rtl';
 @import './custom';
+@import './generated/bootstrap-rtl';
 @import '~react-checkbox-tree/src/scss/react-checkbox-tree.scss';
 
 @import './components/navbar',
@@ -20,4 +19,6 @@
 		'./components/question',
 		'./components/map_chart',
 		'./components/modal',
+		'./components/badge',
+		'./components/file_input',
 		'./components/rtl';

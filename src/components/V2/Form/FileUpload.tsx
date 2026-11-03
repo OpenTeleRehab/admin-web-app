@@ -3,6 +3,7 @@ import { Button, Form, FormCheckProps } from 'react-bootstrap';
 import { Control, Controller, FieldValues, Path, RegisterOptions } from 'react-hook-form';
 import { BsUpload, BsX } from 'react-icons/bs';
 import settings from '../../../settings';
+import { useTranslate } from 'hooks/useTranslate';
 
 type FileUploadProps<T extends FieldValues> = {
   control: Control<T>;
@@ -21,6 +22,8 @@ const FileUpload = <T extends FieldValues>({
   rules,
   disabled,
 }: FileUploadProps<T>) => {
+  const t = useTranslate();
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   return (
@@ -30,9 +33,9 @@ const FileUpload = <T extends FieldValues>({
       rules={rules}
       render={({ field, fieldState }) => {
         return (
-          <Form.Group>
+          <Form.Group className="mb-3">
             {field?.value && (
-              <div className="mb-2 d-flex justify-content-start">
+              <div className="question-image mb-2 position-relative">
                 <img
                   className="img-thumbnail"
                   src={
@@ -40,12 +43,12 @@ const FileUpload = <T extends FieldValues>({
                       ? `${process.env.REACT_APP_API_BASE_URL}/file/${field.value.id}`
                       : window.URL.createObjectURL(field.value)
                   }
-                  alt=""
+                  alt={t('common.uploaded_image')}
                   width="220"
                 />
-                <div className="ml-2">
+                <div className="position-absolute remove-btn-wrapper">
                   <Button
-                    aria-label="remove file"
+                    aria-label={t('common.remove_file')}
                     variant="outline-danger"
                     className="remove-btn d-flex align-items-center justify-content-center"
                     onClick={() => {
@@ -57,7 +60,7 @@ const FileUpload = <T extends FieldValues>({
                     }}
                     disabled={disabled}
                   >
-                    <BsX size={16} />
+                    <BsX size={15} />
                   </Button>
                 </div>
               </div>
@@ -70,7 +73,7 @@ const FileUpload = <T extends FieldValues>({
                 type="file"
                 onChange={(event) => field.onChange(event.target.files?.[0])}
                 accept={settings.question.acceptImageTypes}
-                aria-label="Upload"
+                aria-label={t('common.upload')}
                 disabled={disabled}
               />
             </div>

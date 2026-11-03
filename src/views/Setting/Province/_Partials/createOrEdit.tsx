@@ -15,7 +15,8 @@ import { IRegion } from 'interfaces/IRegion';
 import { useEffect, useMemo } from 'react';
 import { Button, Col, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import { END_POINTS } from 'variables/endPoint';
 
@@ -24,7 +25,7 @@ type CreateOrEditProvinceProps = {
 };
 
 const CreateOrEditProvince = ({ provinceData }: CreateOrEditProvinceProps) => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();

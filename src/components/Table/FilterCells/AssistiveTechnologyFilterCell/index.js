@@ -50,7 +50,7 @@ const AssistiveTechnologyFilterCell = ({ filter, onFilter }) => {
         menuPortalTarget={document.body}
         isMulti
         styles={customSelectStyles}
-        aria-label="assistive"
+        aria-label={translate('assistive_technology')}
       />
     </th>
   );

@@ -11,8 +11,9 @@ import {
   Accordion,
   Button
 } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Spinner from 'react-bootstrap/Spinner';
 
 import Dialog from 'components/Dialog';
@@ -50,7 +51,7 @@ import customColorScheme from '../../../utils/customColorScheme';
 let timer = null;
 const Exercise = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { keycloak } = useKeycloak();
   const isTranslating = keycloak.hasRealmRole(USER_ROLES.TRANSLATE_EDUCATIONAL_MATERIAL);
 
@@ -146,7 +147,7 @@ const Exercise = ({ translate }) => {
   };
 
   const handleEdit = (id) => {
-    history.push(ROUTES.EXERCISE_EDIT.replace(':id', id));
+    navigate(ROUTES.EXERCISE_EDIT.replace(':id', id));
   };
 
   const handleView = (id) => {
@@ -207,7 +208,7 @@ const Exercise = ({ translate }) => {
             </Card.Header>
             <Card.Body>
               {isTranslating &&
-                <Form.Group>
+                <Form.Group className="mb-3">
                   <Form.Check
                     custom
                     type="checkbox"
@@ -218,7 +219,7 @@ const Exercise = ({ translate }) => {
                   />
                 </Form.Group>
               }
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
                 <Select
                   classNamePrefix="filter"
@@ -227,22 +228,22 @@ const Exercise = ({ translate }) => {
                   options={languages}
                   onChange={(e) => setLanguage(e.id)}
                   styles={customSelectStyles}
-                  aria-label="Language"
+                  aria-label={translate('common.language')}
                 />
               </Form.Group>
               <Accordion>
                 {
                   categoryTreeData.map(category => (
                     <Card key={category.value} className="mb-3 rounded">
-                      <Accordion.Toggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
-                        <span className="text-truncate pr-2">{category.label}</span>
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
+                      <AccordionToggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
+                        <span className="text-truncate pe-2">{category.label}</span>
+                        <div className="ms-auto text-nowrap">
+                          <span className="me-3">
                             {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
                           </span>
                           <ContextAwareToggle eventKey={category.value.toString()} />
                         </div>
-                      </Accordion.Toggle>
+                      </AccordionToggle>
                       <Accordion.Collapse eventKey={category.value}>
                         <Card.Body>
                           <CheckboxTree
@@ -266,7 +267,7 @@ const Exercise = ({ translate }) => {
                   ))
                 }
               </Accordion>
-              <Button aria-label="Dowload Exercise" block onClick={() => handleDownload()} disabled={downloading}>
+              <Button aria-label={translate('exercise.download')} className="w-100" onClick={() => handleDownload()} disabled={downloading}>
                 {translate('exercise.download')}
               </Button>
             </Card.Body>
@@ -282,7 +283,7 @@ const Exercise = ({ translate }) => {
             <>
               <Row>
                 { exercises.map(exercise => (
-                  <Col key={exercise.id} md={6} lg={3}>
+                  <Col key={exercise.id} md={6} lg={3} className="position-relative">
                     {!!exercise.children.length && isTranslating &&
                       <div className="position-absolute delete-btn">
                         <TranslateAction onClick={() => {}} tooltip={'common.translation_suggested'} />
@@ -303,13 +304,13 @@ const Exercise = ({ translate }) => {
                         {
                           exercise.files.length > 0 && (
                             exercise.files[0].fileType === 'audio/mpeg' ? (
-                              <div className="w-100 pt-5 pl-3 pr-3">
+                              <div className="w-100 pt-5 ps-3 pe-3">
                                 <audio controls className="w-100">
                                   <source src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}`} type="audio/ogg" />
                                 </audio>
                               </div>
                             ) : (
-                              <img className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}?thumbnail=1`} alt="Exercise" />
+                              <img className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}?thumbnail=1`} alt={translate('common.exercise')} />
                             )
                           )
                         }

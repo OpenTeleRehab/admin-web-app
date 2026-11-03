@@ -5,7 +5,8 @@ import { useTranslate } from 'hooks/useTranslate';
 import { useEffect, useMemo } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { Editor } from '@tinymce/tinymce-react';
 import settings from 'settings';
 import { File } from '../../../services/file';
@@ -25,7 +26,7 @@ type CreateEditPhcWorkerGuidanceProps = {
 }
 
 const CreateEditPhcWorkerGuidance = ({ editId }: CreateEditPhcWorkerGuidanceProps) => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const t: any = useTranslate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
@@ -33,9 +34,11 @@ const CreateEditPhcWorkerGuidance = ({ editId }: CreateEditPhcWorkerGuidanceProp
   const { languages } = useSelector((state: any) => state.language);
   const { mutate: createPhcWorkerGuidance } = useCreate(END_POINTS.GUIDANCE_PAGE);
   const { mutate: updatePhcWorkerGuidance } = useUpdate(END_POINTS.GUIDANCE_PAGE);
+  // Users without a profile language (e.g. super admin) fall back to the default language
+  const defaultLanguage = (languages ?? []).find((lang: any) => lang.code === lang.fallback) ?? languages?.[0];
   const { control, handleSubmit, reset, watch, formState: { isDirty } } = useForm<IGuidanceRequest>({
     defaultValues: {
-      lang: profile.language_id,
+      lang: profile.language_id ?? defaultLanguage?.id,
       target_role: 'phc_worker',
     }
   });
@@ -109,9 +112,9 @@ const CreateEditPhcWorkerGuidance = ({ editId }: CreateEditPhcWorkerGuidanceProp
           rules={{ required: t('common.required.title') }}
           disabled={!isEditableLanguage}
         />
-        <Form.Group controlId="content">
+        <Form.Group controlId="content" className="mb-3">
           <Form.Label>{t('common.content')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Controller
             name="content"
             control={control}
@@ -156,7 +159,8 @@ const CreateEditPhcWorkerGuidance = ({ editId }: CreateEditPhcWorkerGuidanceProp
                     height: settings.tinymce.height,
                     plugins: settings.tinymce.plugins,
                     content_style: settings.tinymce.contentStyle,
-                    toolbar: settings.tinymce.toolbar
+                    toolbar: settings.tinymce.toolbar,
+                    promotion: false
                   }}
                   disabled={!isEditableLanguage}
                   onEditorChange={field.onChange}

@@ -112,7 +112,7 @@ const Survey = ({ translate, handleRowEdit }) => {
   }, [profile.type, translate]);
 
   return (
-    <div className="card">
+    <>
       {surveys && (
         <BasicTable
           rows={surveys.map((item, index) => {
@@ -123,15 +123,15 @@ const Survey = ({ translate, handleRowEdit }) => {
                   <EditAction onClick={() => handleRowEdit(item.id)} />
                 )}
                 {keycloak.hasRealmRole(USER_ROLES.MANAGE_SURVEY) && (
-                  <PublishAction className="ml-1" onClick={() => handlePublish(item.id, item.role)} disabled={item.published_date} />
+                  <PublishAction className="ms-1" onClick={() => handlePublish(item.id, item.role)} disabled={item.published_date} />
                 )}
                 {keycloak.hasRealmRole(USER_ROLES.DOWNLOAD_SURVEY) && item.published_date && (
-                  <DownloadAction className="ml-1" onClick={() => handleDownload(item.id, item.role)} />
+                  <DownloadAction className="ms-1" onClick={() => handleDownload(item.id, item.role)} />
                 )}
               </>
             );
             const status = item.status && (
-              <Badge pill variant={STATUS_VARIANTS[item.status]}>
+              <Badge pill bg={STATUS_VARIANTS[item.status]}>
                 {translate('term_and_condition.status_' + item.status)}
               </Badge>
             );
@@ -165,7 +165,7 @@ const Survey = ({ translate, handleRowEdit }) => {
       </Dialog>
       {showViewDialog && <ViewSurvey id={survey.id} show={showViewDialog} handleClose={handleCloseViewSurvey}/>}
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

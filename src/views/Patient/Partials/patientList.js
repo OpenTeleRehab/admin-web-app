@@ -8,7 +8,7 @@ import { deleteGlobalPatient, getGlobalPatients } from 'store/globalPatient/acti
 import { renderStatusBadge } from 'utils/treatmentPlan';
 import { USER_GROUPS } from 'variables/user';
 import * as ROUTES from 'variables/routes';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { DeleteAction, ViewAction } from '../../../components/ActionIcons';
 import customColorScheme from '../../../utils/customColorScheme';
 import Dialog from '../../../components/Dialog';
@@ -16,7 +16,7 @@ import _ from 'lodash';
 
 const PatientList = ({ translate, setDownloadfilter }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const patients = useSelector(state => state.patient.patients);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const { profile } = useSelector(state => state.auth);
@@ -91,7 +91,7 @@ const PatientList = ({ translate, setDownloadfilter }) => {
   }, [pageSize, searchValue, filters]);
 
   const handleRowClick = (row) => {
-    history.push(ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', row.patient_id).replace(':countryId', row.country_id));
+    navigate(ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', row.patient_id).replace(':countryId', row.country_id));
   };
 
   const handleDelete = (id) => {
@@ -129,10 +129,10 @@ const PatientList = ({ translate, setDownloadfilter }) => {
         rows={patients.map(patient => {
           const action = (
             <>
-              <ViewAction className="ml-1" onClick={() => handleRowClick(patient)} />
+              <ViewAction className="ms-1" onClick={() => handleRowClick(patient)} />
 
               {[USER_GROUPS.ORGANIZATION_ADMIN, USER_GROUPS.COUNTRY_ADMIN, USER_GROUPS.CLINIC_ADMIN, USER_GROUPS.PHC_SERVICE_ADMIN, USER_GROUPS.REGIONAL_ADMIN].includes(profile.type) && (
-                <DeleteAction className="ml-1" onClick={() => handleDelete(patient.patient_id)} />
+                <DeleteAction className="ms-1" onClick={() => handleDelete(patient.patient_id)} />
               )}
             </>
           );

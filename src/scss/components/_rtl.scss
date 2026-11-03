@@ -1,22 +1,5 @@
 .rtl,
 [dir="rtl"] {
-	.float {
-		&-right {
-			float: left !important;
-		}
-		&-left {
-			float: right !important;
-		}
-	}
-	.form {
-		&-check {
-			padding-left: 0;
-			padding-right: 1.25rem;
-			&-label {
-				padding-right: 0;
-			}
-		}
-	}
 	.category {
 		&-container {
 			& > .card {
