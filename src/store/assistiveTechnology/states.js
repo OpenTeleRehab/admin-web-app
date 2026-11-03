@@ -2,5 +2,8 @@ export const initialState = {
   assistiveTechnologies: [],
   assistiveTechnology: {},
   assistiveTechnologyPatients: [],
-  filters: {}
+  filters: {},
+  paginatedAssistiveTechnologies: [],
+  totalCount: 0,
+  tableParams: null
 };

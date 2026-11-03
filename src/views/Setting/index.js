@@ -96,7 +96,8 @@ const Setting = ({ translate }) => {
   const navigate = useNavigate();
   const { profile } = useSelector((state) => state.auth);
   const { colorScheme } = useSelector(state => state.colorScheme);
-  const mfaSettings = useSelector(state => state.mfaSetting.mfaSettings);
+  // Total from the MFA table's paged fetch (same scope as the full list).
+  const mfaSettingsTotal = useSelector(state => state.mfaSetting.totalCount);
   const [view, setView] = useState(undefined);
   const [show, setShow] = useState(false);
   const [showUploadDialog, setShowUploadDialog] = useState(false);
@@ -264,7 +265,7 @@ const Setting = ({ translate }) => {
 
     if (
       view === VIEW_MFA_POLICY &&
-      mfaSettings.length &&
+      mfaSettingsTotal > 0 &&
       [USER_GROUPS.CLINIC_ADMIN, USER_GROUPS.PHC_SERVICE_ADMIN].includes(profile?.type)
     ) {
       return false;

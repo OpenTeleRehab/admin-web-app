@@ -7,6 +7,13 @@ export const language = (state = initialState, action) => {
         languages: action.data
       });
     }
+    case 'GET_PAGINATED_LANGUAGES_SUCCESS': {
+      return Object.assign({}, state, {
+        paginatedLanguages: action.data,
+        totalCount: action.totalCount,
+        tableParams: action.params
+      });
+    }
     default:
       return state;
   }

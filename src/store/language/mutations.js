@@ -7,6 +7,13 @@ const getLanguagesSuccess = (data) => ({
   data
 });
 
+const getPaginatedLanguagesSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_LANGUAGES_SUCCESS',
+  data,
+  totalCount,
+  params
+});
+
 const getLanguagesFail = () => ({
   type: 'GET_LANGUAGES_FAIL'
 });
@@ -60,6 +67,7 @@ const autoTranslateLanguageFail = () => ({
 });
 
 export const mutation = {
+  getPaginatedLanguagesSuccess,
   getLanguagesRequest,
   getLanguagesSuccess,
   getLanguagesFail,

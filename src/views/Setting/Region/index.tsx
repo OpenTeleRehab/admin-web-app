@@ -29,7 +29,7 @@ const Region = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [searchValue, setSearchValue] = useState('');
-  const { data: regions } = useList<IRegionResource>(END_POINTS.REGION, { page_size: pageSize, search_value: searchValue });
+  const { data: regions } = useList<IRegionResource>(END_POINTS.REGION, { page: currentPage + 1, page_size: pageSize, search_value: searchValue });
   const { mutate: deleteRegion } = useDelete(END_POINTS.REGION);
   const invalidate = useInvalidate();
 
@@ -47,10 +47,10 @@ const Region = () => {
     { name: 'action', title: t('common.action') }
   ], [t]);
 
-  const handleEdit = (regionData: IRegionResource) => {
+  const handleEdit = (regionId: number) => {
     openDialog({
       title: t('region.edit.title'),
-      content: <EditRegion regionData={regionData} />,
+      content: <EditRegion regionId={regionId} />,
       props: { size: 'lg' }
     });
   };
@@ -105,10 +105,10 @@ const Region = () => {
   const rows = useMemo(() =>
     (regions?.data || []).map((region) => {
       const action = (
-        <>
-          <EditAction onClick={() => handleEdit(region)} />
+        <div className="d-flex justify-content-center gap-1">
+          <EditAction onClick={() => handleEdit(region.id)} />
           <DeleteAction onClick={() => showConfirmDelete(region.id)} />
-        </>
+        </div>
       );
 
       return {

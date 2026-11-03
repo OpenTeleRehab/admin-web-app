@@ -54,6 +54,10 @@
 	--#{$prefix}dropdown-link-disabled-color: #{$dropdown-link-disabled-color};
 }
 
+.popover:has(.dx-g-bs4-column-chooser-item) {
+	--#{$prefix}popover-max-width: 100%;
+}
+
 // DevExpress renders the Bootstrap 4 `.arrow` element.
 .popover .arrow {
 	@extend .popover-arrow;

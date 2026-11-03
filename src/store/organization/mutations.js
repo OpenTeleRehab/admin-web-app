@@ -7,6 +7,13 @@ const getOrganizationsSuccess = (data) => ({
   data
 });
 
+const getPaginatedOrganizationsSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_ORGANIZATIONS_SUCCESS',
+  data,
+  totalCount,
+  params
+});
+
 const getOrganizationsFail = () => ({
   type: 'GET_ORGANIZATIONS_FAIL'
 });
@@ -77,6 +84,7 @@ const getOrganizationTherapistAndTreatmentLimitFail = () => ({
 });
 
 export const mutation = {
+  getPaginatedOrganizationsSuccess,
   getOrganizationsFail,
   getOrganizationsRequest,
   getOrganizationsSuccess,

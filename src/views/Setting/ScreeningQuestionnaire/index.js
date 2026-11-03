@@ -11,7 +11,7 @@ import customColorScheme from '../../../utils/customColorScheme';
 import ViewScreeningQuestionnaire from './view';
 import {
   deleteScreeningQuestionnaire,
-  getScreeningQuestionnaires,
+  getPaginatedScreeningQuestionnaires,
   publishScreeningQuestionnaire
 } from '../../../store/screeningQuestionnaire/actions';
 import { USER_ROLES } from '../../../variables/user';
@@ -22,7 +22,7 @@ import _ from 'lodash';
 
 const ScreeningQuestionnaire = ({ translate, handleRowEdit }) => {
   const dispatch = useDispatch();
-  const { screeningQuestionnaires } = useSelector((state) => state.screeningQuestionnaire);
+  const { paginatedScreeningQuestionnaires: screeningQuestionnaires, totalCount } = useSelector((state) => state.screeningQuestionnaire);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const [showPublishedDialog, setShowPublishedDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -30,10 +30,12 @@ const ScreeningQuestionnaire = ({ translate, handleRowEdit }) => {
   const [deleteId, setDeleteId] = useState(null);
   const [showViewDialog, setShowViewDialog] = useState(false);
   const [screeningQuestionnaire, setScreeningQuestionnaire] = useState();
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
 
   useEffect(() => {
-    dispatch(getScreeningQuestionnaires());
-  }, [dispatch]);
+    dispatch(getPaginatedScreeningQuestionnaires({ page: currentPage + 1, page_size: pageSize }));
+  }, [dispatch, currentPage, pageSize]);
 
   const handlePublish = (id) => {
     setPublishedId(id);
@@ -89,6 +91,12 @@ const ScreeningQuestionnaire = ({ translate, handleRowEdit }) => {
     <>
       {screeningQuestionnaires && (
         <BasicTable
+          showPagination={true}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          totalCount={totalCount}
           rows={screeningQuestionnaires.map((item, index) => {
             const action = (
               <div className="d-flex justify-content-center gap-1">
@@ -116,7 +124,7 @@ const ScreeningQuestionnaire = ({ translate, handleRowEdit }) => {
               </Badge>
             );
             return {
-              id: index + 1,
+              id: currentPage * pageSize + index + 1,
               title: item.title,
               total_question: item.total_question,
               status: status,

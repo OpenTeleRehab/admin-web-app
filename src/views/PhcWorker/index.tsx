@@ -210,7 +210,7 @@ const PhcWorker = () => {
     (phcWorkers?.data || []).map(phcWorker => {
       const isFederatedUser = checkFederatedUser(phcWorker.email);
       const action = (
-        <>
+        <div className="d-flex gap-1">
           {keycloak.hasRealmRole(USER_ROLES.MANAGE_PHC_WORKER) && (
             // TODO: Disable enabled/disabled action if have patients as in therapist
             <>
@@ -219,7 +219,7 @@ const PhcWorker = () => {
                 : <DisabledAction onClick={() => handleSwitchStatus(phcWorker)} disabled={!!getTotalPatientByPhcWorker(phcWorker.id, patients?.data) || !phcWorker.last_login} />
               }
               <EditAction onClick={() => handleEdit(phcWorker)} />
-              <DeleteAction className="ms-1" onClick={() => handleDelete(phcWorker)} />
+              <DeleteAction onClick={() => handleDelete(phcWorker)} />
               {!isFederatedUser && (
                 <ResetUserOTPAction onClick={() => handleResetUserOTP(phcWorker.id)} />
               )}
@@ -227,9 +227,9 @@ const PhcWorker = () => {
             </>
           )}
           {keycloak.hasRealmRole(USER_ROLES.DELETE_PHC_WORKER) && (
-            <DeleteAction className="ms-1" onClick={() => handleDelete(phcWorker)} />
+            <DeleteAction onClick={() => handleDelete(phcWorker)} />
           )}
-        </>
+        </div>
       );
 
       return {

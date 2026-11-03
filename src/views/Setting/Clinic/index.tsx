@@ -33,7 +33,7 @@ const Clinic = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [searchValue, setSearchValue] = useState('');
   const [filters, setFilters] = useState([]);
-  const { data: clinics } = useList<IClinic>(END_POINTS.CLINIC, { page_size: pageSize, search_value: searchValue, filters });
+  const { data: clinics } = useList<IClinic>(END_POINTS.CLINIC, { page: currentPage + 1, page_size: pageSize, search_value: searchValue, filters });
   const { mutate: deleteClinic } = useDelete(END_POINTS.CLINIC);
 
   useEffect(() => {
@@ -52,10 +52,10 @@ const Clinic = () => {
     { name: 'action', title: t('common.action') }
   ], [t]);
 
-  const handleEdit = (clinic: IClinic) => {
+  const handleEdit = (clinicId: number) => {
     openDialog({
       title: t('clinic.edit'),
-      content: <CreateEditClinic clinic={clinic} />,
+      content: <CreateEditClinic clinicId={clinicId} />,
       props: { size: 'lg' }
     });
   };
@@ -102,10 +102,10 @@ const Clinic = () => {
   const rows = useMemo(() =>
     (clinics?.data || []).map((clinic) => {
       const action = (
-        <>
-          <EditAction onClick={() => handleEdit(clinic)} />
-          <DeleteAction className="ms-1" onClick={() => handleDelete(clinic.id)} />
-        </>
+        <div className="d-flex justify-content-center gap-1">
+          <EditAction onClick={() => handleEdit(clinic.id)} />
+          <DeleteAction onClick={() => handleDelete(clinic.id)} />
+        </div>
       );
 
       return {

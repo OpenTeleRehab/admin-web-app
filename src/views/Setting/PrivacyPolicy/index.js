@@ -10,7 +10,7 @@ import settings from 'settings';
 import BasicTable from 'components/Table/basic';
 import { EditAction, PublishAction, ViewAction } from 'components/ActionIcons';
 import {
-  getPrivacyPolicies,
+  getPaginatedPrivacyPolicies,
   getPrivacyPolicy,
   publishPrivacyPolicy
 } from 'store/privacyPolicy/actions';
@@ -25,12 +25,14 @@ import GoogleTranslationAttribute from '../../../components/GoogleTranslationAtt
 
 const PrivacyPolicy = ({ translate, handleRowEdit }) => {
   const dispatch = useDispatch();
-  const { privacyPolicies, privacyPolicy } = useSelector(state => state.privacyPolicy);
+  const { paginatedPrivacyPolicies: privacyPolicies, totalCount, privacyPolicy } = useSelector(state => state.privacyPolicy);
   const { languages } = useSelector(state => state.language);
   const { profile } = useSelector(state => state.auth);
   const { colorScheme } = useSelector(state => state.colorScheme);
 
   const [privacyPolicyData, setPrivacyPolicyData] = useState([]);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
   const [showPublishedDialog, setShowPublishedDialog] = useState(false);
   const [publishedId, setPublishedId] = useState(null);
   const [showViewDialog, setShowViewDialog] = useState(false);
@@ -63,8 +65,8 @@ const PrivacyPolicy = ({ translate, handleRowEdit }) => {
   }, [viewId, language, dispatch]);
 
   useEffect(() => {
-    dispatch(getPrivacyPolicies());
-  }, [dispatch]);
+    dispatch(getPaginatedPrivacyPolicies({ page: currentPage + 1, page_size: pageSize }));
+  }, [dispatch, currentPage, pageSize]);
 
   useEffect(() => {
     setPrivacyPolicyData(privacyPolicies);
@@ -113,18 +115,24 @@ const PrivacyPolicy = ({ translate, handleRowEdit }) => {
   return (
     <>
       <BasicTable
+        showPagination={true}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalCount={totalCount}
         rows={privacyPolicyData.map(privacyPolicy => {
           const publishedDate = privacyPolicy.published_date;
           const action = (
-            <>
+            <div className="d-flex justify-content-center gap-1">
               <ViewAction onClick={() => handleViewContent(privacyPolicy.id)}/>
               { (keycloak.hasRealmRole(USER_ROLES.MANAGE_PRIVACY_POLICY) || keycloak.hasRealmRole(USER_ROLES.TRANSLATE_PRIVACY_POLICY)) && (
-                <EditAction className="ms-1" onClick={() => handleRowEdit(privacyPolicy.id)} />
+                <EditAction onClick={() => handleRowEdit(privacyPolicy.id)} />
               )}
               { keycloak.hasRealmRole(USER_ROLES.MANAGE_PRIVACY_POLICY) && (
-                <PublishAction className="ms-1" onClick={() => handlePublish(privacyPolicy.id)} disabled={publishedDate} />
+                <PublishAction onClick={() => handlePublish(privacyPolicy.id)} disabled={publishedDate} />
               )}
-            </>
+            </div>
           );
           const status = privacyPolicy.status && (
             <Badge pill bg={STATUS_VARIANTS[privacyPolicy.status]}>

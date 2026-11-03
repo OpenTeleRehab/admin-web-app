@@ -17,6 +17,13 @@ export const termAndCondition = (state = initialState, action) => {
         publishTermAndConditionPage: action.data
       });
     }
+    case 'GET_PAGINATED_TERM_AND_CONDITIONS_SUCCESS': {
+      return Object.assign({}, state, {
+        paginatedTermAndConditions: action.data,
+        totalCount: action.totalCount,
+        tableParams: action.params
+      });
+    }
     default:
       return state;
   }

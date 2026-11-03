@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
 import { createLanguage, updateLanguage } from 'store/language/actions';
+import { Language } from 'services/language';
 import settings from 'settings';
 
 const CreateLanguage = ({ show, editId, handleClose }) => {
@@ -12,7 +13,6 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
   const translate = getTranslate(localize);
   const dispatch = useDispatch();
 
-  const languages = useSelector(state => state.language.languages);
   const [errorName, setErrorName] = useState(false);
   const [errorCode, setErrorCode] = useState(false);
 
@@ -23,15 +23,25 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
   });
 
   useEffect(() => {
-    if (editId && languages.length) {
-      const language = languages.find(language => language.id === editId);
-      setFormFields({
-        name: language.name ?? '',
-        code: language.code ?? '',
-        rtl: language.rtl
-      });
+    if (!editId) {
+      return;
     }
-  }, [editId, languages]);
+
+    let ignore = false;
+    Language.getLanguageById(editId).then(result => {
+      if (!ignore && result?.success && result.data) {
+        setFormFields({
+          name: result.data.name ?? '',
+          code: result.data.code ?? '',
+          rtl: Boolean(result.data.rtl)
+        });
+      }
+    });
+
+    return () => {
+      ignore = true;
+    };
+  }, [editId]);
 
   const handleChange = e => {
     const { name, value } = e.target;

@@ -17,6 +17,13 @@ export const privacyPolicy = (state = initialState, action) => {
         publishPrivacyPolicy: action.data
       });
     }
+    case 'GET_PAGINATED_PRIVACY_POLICIES_SUCCESS': {
+      return Object.assign({}, state, {
+        paginatedPrivacyPolicies: action.data,
+        totalCount: action.totalCount,
+        tableParams: action.params
+      });
+    }
     default:
       return state;
   }

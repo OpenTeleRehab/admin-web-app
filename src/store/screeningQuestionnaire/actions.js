@@ -14,6 +14,23 @@ export const getScreeningQuestionnaires = (payload) => async dispatch => {
   }
 };
 
+export const getPaginatedScreeningQuestionnaires = (params) => async dispatch => {
+  const data = await ScreeningQuestionnaire.getScreeningQuestionnaires(params);
+  if (data.success) {
+    dispatch(mutation.getPaginatedScreeningQuestionnairesSuccess(data.data, data.total, params));
+  } else {
+    dispatch(showErrorNotification('toast_title.error_message', data.message));
+  }
+};
+
+// Re-fetch the settings table page currently displayed, if any.
+const refreshPaginatedScreeningQuestionnaires = () => (dispatch, getState) => {
+  const { tableParams } = getState().screeningQuestionnaire;
+  if (tableParams) {
+    dispatch(getPaginatedScreeningQuestionnaires(tableParams));
+  }
+};
+
 export const getScreeningQuestionnaire = (id, lang) => async (dispatch) => {
   dispatch(mutation.getScreeningQuestionnaireRequest());
   dispatch(showSpinner(true));
@@ -35,6 +52,7 @@ export const createScreeningQuestionnaire = (payload) => async (dispatch) => {
   if (data.success) {
     dispatch(mutation.createScreeningQuestionnaireSuccess());
     dispatch(getScreeningQuestionnaires());
+    dispatch(refreshPaginatedScreeningQuestionnaires());
     dispatch(showSuccessNotification('toast_title.new_survey', data.message));
     dispatch(showSpinner(false));
     return true;
@@ -52,6 +70,7 @@ export const updateScreeningQuestionnaire = (id, payload) => async (dispatch) =>
   if (data.success) {
     dispatch(mutation.updateScreeningQuestionnaireSuccess());
     dispatch(getScreeningQuestionnaires());
+    dispatch(refreshPaginatedScreeningQuestionnaires());
     dispatch(getScreeningQuestionnaire(id));
     dispatch(showSuccessNotification('toast_title.edit_screening_questionnaire', data.message));
     return true;
@@ -67,6 +86,7 @@ export const publishScreeningQuestionnaire = (id) => async (dispatch) => {
   const data = await ScreeningQuestionnaire.publishScreeningQuestionnaire(id);
   if (data.success) {
     dispatch(getScreeningQuestionnaires());
+    dispatch(refreshPaginatedScreeningQuestionnaires());
     dispatch(showSuccessNotification('toast_title.publish_screening_questionnaire', data.message));
     return true;
   } else {
@@ -81,6 +101,7 @@ export const deleteScreeningQuestionnaire = (id) => async (dispatch) => {
   const data = await ScreeningQuestionnaire.deleteScreeningQuestionnaire(id);
   if (data.success) {
     dispatch(getScreeningQuestionnaires());
+    dispatch(refreshPaginatedScreeningQuestionnaires());
     dispatch(showSuccessNotification('toast_title.delete_screening_questionnaire', data.message));
     return true;
   } else {

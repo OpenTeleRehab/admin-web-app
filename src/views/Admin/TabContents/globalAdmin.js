@@ -106,7 +106,7 @@ const GlobalAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
         rows={users.map(user => {
           const isFederatedUser = checkFederatedUser(user.email);
           const action = (
-            <div className='d-flex justify-content-start'>
+            <div className="d-flex gap-1">
               {user.enabled
                 ? <EnabledAction onClick={() => handleSwitchStatus(user.id, 0)} disabled={parseInt(user.id) === parseInt(profile.id)}/>
                 : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1)} disabled={parseInt(user.id) === parseInt(profile.id) || !user.last_login}/>

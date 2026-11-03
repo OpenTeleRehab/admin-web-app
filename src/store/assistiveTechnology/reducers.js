@@ -17,6 +17,13 @@ export const assistiveTechnology = (state = initialState, action) => {
         assistiveTechnologyPatients: action.data
       });
     }
+    case 'GET_PAGINATED_ASSISTIVE_TECHNOLOGIES_SUCCESS': {
+      return Object.assign({}, state, {
+        paginatedAssistiveTechnologies: action.data,
+        totalCount: action.totalCount,
+        tableParams: action.params
+      });
+    }
     default:
       return state;
   }

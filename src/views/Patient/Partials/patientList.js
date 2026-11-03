@@ -128,13 +128,13 @@ const PatientList = ({ translate, setDownloadfilter }) => {
         hover="hover-primary"
         rows={patients.map(patient => {
           const action = (
-            <>
-              <ViewAction className="ms-1" onClick={() => handleRowClick(patient)} />
+            <div className="d-flex justify-content-center gap-1">
+              <ViewAction onClick={() => handleRowClick(patient)} />
 
               {[USER_GROUPS.ORGANIZATION_ADMIN, USER_GROUPS.COUNTRY_ADMIN, USER_GROUPS.CLINIC_ADMIN, USER_GROUPS.PHC_SERVICE_ADMIN, USER_GROUPS.REGIONAL_ADMIN].includes(profile.type) && (
-                <DeleteAction className="ms-1" onClick={() => handleDelete(patient.patient_id)} />
+                <DeleteAction onClick={() => handleDelete(patient.patient_id)} />
               )}
-            </>
+            </div>
           );
 
           return {

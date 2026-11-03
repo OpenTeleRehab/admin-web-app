@@ -7,7 +7,7 @@ import BasicTable from 'components/Table/basic';
 import { EditAction, DeleteAction } from 'components/ActionIcons';
 import {
   deleteAssistiveTechnology,
-  getAssistiveTechnologies
+  getPaginatedAssistiveTechnologies
 } from '../../../store/assistiveTechnology/actions';
 import Dialog from 'components/Dialog';
 import customColorScheme from '../../../utils/customColorScheme';
@@ -16,7 +16,9 @@ import { useKeycloak } from '@react-keycloak/web';
 import { USER_ROLES } from '../../../variables/user';
 
 const AssistiveTechnology = ({ translate, handleRowEdit }) => {
-  const { assistiveTechnologies } = useSelector((state) => state.assistiveTechnology);
+  const { paginatedAssistiveTechnologies: assistiveTechnologies, totalCount } = useSelector((state) => state.assistiveTechnology);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const [deleteId, setDeleteId] = useState('');
   const [isUsed, setIsUsed] = useState('');
@@ -25,8 +27,8 @@ const AssistiveTechnology = ({ translate, handleRowEdit }) => {
   const { keycloak } = useKeycloak();
 
   useEffect(() => {
-    dispatch(getAssistiveTechnologies());
-  }, [dispatch]);
+    dispatch(getPaginatedAssistiveTechnologies({ page: currentPage + 1, page_size: pageSize }));
+  }, [dispatch, currentPage, pageSize]);
 
   const handleDelete = (id, isUsed) => {
     setDeleteId(id);
@@ -59,15 +61,21 @@ const AssistiveTechnology = ({ translate, handleRowEdit }) => {
     <>
       {assistiveTechnologies && (
         <BasicTable
+          showPagination={true}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          totalCount={totalCount}
           rows={assistiveTechnologies.map((item, index) => {
             const action = (
-              <>
+              <div className="d-flex justify-content-center gap-1">
                 <EditAction onClick={() => handleRowEdit(item.id)} />
-                {keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY) && <DeleteAction className="ms-1" onClick={() => handleDelete(item.id, item.isUsed)} />}
-              </>
+                {keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY) && <DeleteAction onClick={() => handleDelete(item.id, item.isUsed)} />}
+              </div>
             );
             return {
-              id: index + 1,
+              id: currentPage * pageSize + index + 1,
               code: item.code,
               name: item.name,
               description: item.description,

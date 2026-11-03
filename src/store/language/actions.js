@@ -20,6 +20,24 @@ export const getLanguages = () => async dispatch => {
 };
 
 // Actions
+
+export const getPaginatedLanguages = params => async dispatch => {
+  const data = await Language.getLanguage(params);
+  if (data.success) {
+    dispatch(mutation.getPaginatedLanguagesSuccess(data.data, data.total, params));
+  } else {
+    dispatch(showErrorNotification('toast_title.error_message', data.message));
+  }
+};
+
+// Re-fetch the settings table page currently displayed, if any.
+const refreshPaginatedLanguages = () => (dispatch, getState) => {
+  const { tableParams } = getState().language;
+  if (tableParams) {
+    dispatch(getPaginatedLanguages(tableParams));
+  }
+};
+
 export const createLanguage = payload => async (dispatch) => {
   dispatch(mutation.createLanguageRequest());
   dispatch(showSpinner(true));
@@ -44,6 +62,7 @@ export const updateLanguage = (id, payload) => async (dispatch) => {
   if (data.success) {
     dispatch(mutation.updateLanguageSuccess());
     dispatch(getLanguages());
+    dispatch(refreshPaginatedLanguages());
     dispatch(showSuccessNotification('toast_title.edit_language', data.message));
     return true;
   } else {
@@ -59,6 +78,7 @@ export const deleteLanguage = id => async (dispatch) => {
   if (data.success) {
     dispatch(mutation.deleteLanguageSuccess());
     dispatch(getLanguages());
+    dispatch(refreshPaginatedLanguages());
     dispatch(showSuccessNotification('toast_title.delete_language', data.message));
     return true;
   } else {
@@ -74,6 +94,7 @@ export const autoTranslateLanguage = id => async (dispatch) => {
   if (data.success) {
     dispatch(mutation.autoTranslateLanguageSuccess());
     dispatch(getLanguages());
+    dispatch(refreshPaginatedLanguages());
     dispatch(showSuccessNotification('toast_title.auto_translate_language', data.message));
     return true;
   } else {

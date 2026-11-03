@@ -68,10 +68,10 @@ const Profession = ({ translate, handleRowEdit }) => {
       <CustomTable
         rows={(professions?.data || []).map(profession => {
           const action = (
-            <>
+            <div className="d-flex justify-content-center gap-1">
               <EditAction onClick={() => handleRowEdit(profession.id)}/>
-              <DeleteAction className="ms-1" onClick={() => handleDelete(profession.id)} disabled={profession.isUsed}/>
-            </>
+              <DeleteAction onClick={() => handleDelete(profession.id)} disabled={profession.isUsed}/>
+            </div>
           );
           return {
             identity: profession.identity,

@@ -12,7 +12,7 @@ import {
 } from 'components/ActionIcons';
 import {
   publishSurvey,
-  getSurveys,
+  getPaginatedSurveys,
   exportSurvey
 } from '../../../store/survey/actions';
 import Dialog from 'components/Dialog';
@@ -29,9 +29,10 @@ import _ from 'lodash';
 import moment from 'moment';
 import ViewSurvey from './viewSurvey';
 import { updateDownloadPending } from 'store/downloadTracker/actions';
+import { Survey as SurveyService } from 'services/survey';
 
 const Survey = ({ translate, handleRowEdit }) => {
-  const { surveys } = useSelector((state) => state.survey);
+  const { paginatedSurveys, totalCount } = useSelector((state) => state.survey);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const countries = useSelector(state => state.country.countries);
   const clinics = useSelector(state => state.clinic.clinics);
@@ -42,15 +43,18 @@ const Survey = ({ translate, handleRowEdit }) => {
   const [showViewDialog, setShowViewDialog] = useState(false);
   const [survey, setSurvey] = useState();
   const [existingPublishedSurvey, setExistingPublishedSurvey] = useState(null);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(getSurveys());
-  }, [dispatch]);
+    dispatch(getPaginatedSurveys({ page: currentPage + 1, page_size: pageSize }));
+  }, [dispatch, currentPage, pageSize]);
 
-  const handlePublish = (id, role) => {
-    const existingSurvey = surveys.find(survey => survey.published_date && survey.role === role);
-    setExistingPublishedSurvey(existingSurvey ? existingSurvey.id : null);
+  const handlePublish = async (id, role) => {
+    // Ask the server whether a survey is already published for this role (scoped to the current user).
+    const data = await SurveyService.getSurveys({ role, published: 1, page_size: 1 });
+    setExistingPublishedSurvey(data.success && data.total > 0 ? data.data[0].id : null);
     setPublishedId(id);
     setShowPublishedDialog(true);
   };
@@ -113,22 +117,28 @@ const Survey = ({ translate, handleRowEdit }) => {
 
   return (
     <>
-      {surveys && (
+      {paginatedSurveys && (
         <BasicTable
-          rows={surveys.map((item, index) => {
+          showPagination={true}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          totalCount={totalCount}
+          rows={paginatedSurveys.map((item, index) => {
             const action = (
-              <>
+              <div className="d-flex justify-content-center gap-1">
                 <ViewAction onClick={() => handleViewSurvey(item)}/>
                 {!item.published_date && (keycloak.hasRealmRole(USER_ROLES.MANAGE_SURVEY) || keycloak.hasRealmRole(USER_ROLES.TRANSLATE_SURVEY)) && (
                   <EditAction onClick={() => handleRowEdit(item.id)} />
                 )}
                 {keycloak.hasRealmRole(USER_ROLES.MANAGE_SURVEY) && (
-                  <PublishAction className="ms-1" onClick={() => handlePublish(item.id, item.role)} disabled={item.published_date} />
+                  <PublishAction onClick={() => handlePublish(item.id, item.role)} disabled={item.published_date} />
                 )}
                 {keycloak.hasRealmRole(USER_ROLES.DOWNLOAD_SURVEY) && item.published_date && (
-                  <DownloadAction className="ms-1" onClick={() => handleDownload(item.id, item.role)} />
+                  <DownloadAction onClick={() => handleDownload(item.id, item.role)} />
                 )}
-              </>
+              </div>
             );
             const status = item.status && (
               <Badge pill bg={STATUS_VARIANTS[item.status]}>
@@ -136,7 +146,7 @@ const Survey = ({ translate, handleRowEdit }) => {
               </Badge>
             );
             return {
-              id: index + 1,
+              id: currentPage * pageSize + index + 1,
               role: translate(`common.${item.role}`),
               country: getCountryNames(item.country, countries),
               region: item.regionNames.join(', '),

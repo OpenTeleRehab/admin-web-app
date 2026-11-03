@@ -177,7 +177,7 @@ const PhcServiceAdmin = () => {
       (phcServiceAdmins?.data || []).map((phcServiceAdmin) => {
         const isFederatedUser = checkFederatedUser(phcServiceAdmin.email);
         const action = (
-          <>
+          <div className="d-flex gap-1">
             {phcServiceAdmin.enabled ? (
               <EnabledAction
                 onClick={() => handleSwitchStatus(phcServiceAdmin)}
@@ -190,7 +190,6 @@ const PhcServiceAdmin = () => {
             )}
             <EditAction onClick={() => handleEdit(phcServiceAdmin)} />
             <DeleteAction
-              className="ms-1"
               onClick={() => handleDelete(phcServiceAdmin.id)}
               disabled={phcServiceAdmin.enabled}
             />
@@ -205,7 +204,7 @@ const PhcServiceAdmin = () => {
                 disabled={phcServiceAdmin.last_login}
               />
             )}
-          </>
+          </div>
         );
 
         return {
@@ -246,6 +245,7 @@ const PhcServiceAdmin = () => {
         setFilters={setFilters}
         filters={filters}
         columns={columns}
+        columnExtensions={[{ columnName: 'action', align: 'left' }]}
         rows={rows}
       />
     </div>

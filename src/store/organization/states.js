@@ -3,5 +3,8 @@ export const initialState = {
   organization: {},
   orgTherapistLimit: 0,
   orgOngoingTreatmentLimit: 0,
-  loading: false
+  loading: false,
+  paginatedOrganizations: [],
+  totalCount: 0,
+  tableParams: null
 };

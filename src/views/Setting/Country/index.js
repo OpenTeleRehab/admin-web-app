@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { useSelector, useDispatch } from 'react-redux';
@@ -23,7 +23,9 @@ const Country = ({ translate, handleRowEdit }) => {
   const { openDialog, closeDialog } = useDialog();
   const { showAlert } = useAlertDialog();
   const { showToast } = useToast();
-  const { data: countries, isLoading } = useList(END_POINTS.COUNTRY);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
+  const { data: countries, isLoading } = useList(END_POINTS.COUNTRY, { page: currentPage + 1, page_size: pageSize });
   const languages = useSelector(state => state.language.languages);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const dispatch = useDispatch();
@@ -85,12 +87,18 @@ const Country = ({ translate, handleRowEdit }) => {
   return (
     <>
       <BasicTable
+        showPagination={true}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalCount={countries.total}
         rows={countries.data.map(country => {
           const action = (
-            <>
+            <div className="d-flex justify-content-center gap-1">
               <EditAction onClick={() => handleRowEdit(country.id)} />
-              <DeleteAction className="ms-1" onClick={() => handleDelete(country.id)} />
-            </>
+              <DeleteAction onClick={() => handleDelete(country.id)} />
+            </div>
           );
           return {
             id: country.identity,

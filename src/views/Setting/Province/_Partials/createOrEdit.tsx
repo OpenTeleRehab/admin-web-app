@@ -13,7 +13,7 @@ import { ILimitation } from 'interfaces/ILimitation';
 import { IProvinceResource } from 'interfaces/IProvince';
 import { IRegion } from 'interfaces/IRegion';
 import { useEffect, useMemo } from 'react';
-import { Button, Col, Form, Row } from 'react-bootstrap';
+import { Button, Col, Form, Row, Spinner } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
@@ -21,10 +21,11 @@ import { showSpinner } from 'store/spinnerOverlay/actions';
 import { END_POINTS } from 'variables/endPoint';
 
 type CreateOrEditProvinceProps = {
-  provinceData: IProvinceResource;
+  provinceId?: number;
 };
 
-const CreateOrEditProvince = ({ provinceData }: CreateOrEditProvinceProps) => {
+const CreateOrEditProvince = ({ provinceId }: CreateOrEditProvinceProps) => {
+  const { data: provinceData } = useOne<IProvinceResource>(END_POINTS.PROVINCE, provinceId ?? null, { enabled: !!provinceId });
   const dispatch = useAppDispatch();
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
@@ -57,10 +58,10 @@ const CreateOrEditProvince = ({ provinceData }: CreateOrEditProvinceProps) => {
   useEffect(() => {
     if (provinceData) {
       reset(provinceData);
-    } else {
+    } else if (!provinceId) {
       setValue('region_id', profile?.region_id);
     }
-  }, [reset, provinceData]);
+  }, [reset, provinceData, provinceId]);
 
   const regionOptions = useMemo(() => {
     if (profile?.regions?.length > 0) {
@@ -127,6 +128,16 @@ const CreateOrEditProvince = ({ provinceData }: CreateOrEditProvinceProps) => {
       }
     });
   });
+
+  if (provinceId && !provinceData) {
+    return (
+      <DialogBody>
+        <div className="text-center py-4">
+          <Spinner animation="border" />
+        </div>
+      </DialogBody>
+    );
+  }
 
   return (
     <Form onSubmit={onSubmit}>

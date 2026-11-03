@@ -17,7 +17,7 @@ import { useMutationAction } from 'hooks/useMutationAction';
 import { useTranslate } from 'hooks/useTranslate';
 import { IUser } from 'interfaces/IUser';
 import moment from 'moment';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import settings from 'settings';
 import { showSpinner } from 'store/spinnerOverlay/actions';
@@ -78,7 +78,7 @@ const RegionalAdmin = () => {
       (regionalAdmins?.data || []).map((regionalAdmin) => {
         const isFederatedUser = checkFederatedUser(regionalAdmin.email);
         const action = (
-          <>
+          <div className="d-flex gap-1">
             {regionalAdmin.enabled ? (
               <EnabledAction
                 onClick={() => handleSwitchStatus(regionalAdmin)}
@@ -91,7 +91,6 @@ const RegionalAdmin = () => {
             )}
             <EditAction onClick={() => handleEdit(regionalAdmin)} />
             <DeleteAction
-              className="ms-1"
               onClick={() => handleDelete(regionalAdmin.id)}
               disabled={regionalAdmin.enabled}
             />
@@ -104,7 +103,7 @@ const RegionalAdmin = () => {
                 disabled={regionalAdmin.last_login}
               />
             )}
-          </>
+          </div>
         );
         return {
           last_name: regionalAdmin.last_name,
@@ -243,6 +242,7 @@ const RegionalAdmin = () => {
         setFilters={setFilters}
         filters={filters}
         columns={columns}
+        columnExtensions={[{ columnName: 'action', align: 'left' }]}
         rows={rows}
       />
     </div>

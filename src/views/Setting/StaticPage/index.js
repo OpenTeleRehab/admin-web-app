@@ -4,7 +4,7 @@ import { withLocalize } from 'react-localize-redux';
 import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
 
-import { getStaticPages } from 'store/staticPage/actions';
+import { getPaginatedStaticPages } from 'store/staticPage/actions';
 import { EditAction } from 'components/ActionIcons';
 import { USER_GROUPS, USER_ROLES } from '../../../variables/user';
 import BasicTable from 'components/Table/basic';
@@ -15,9 +15,11 @@ import { useRole } from 'hooks/useRole';
 const StaticPage = ({ translate, handleRowEdit }) => {
   const dispatch = useDispatch();
   const { hasAnyRole } = useRole();
-  const { staticPages } = useSelector(state => state.staticPage);
+  const { paginatedStaticPages: staticPages, totalCount } = useSelector(state => state.staticPage);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const [pages, setPages] = useState(staticPages);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
   const columns = [
     { name: 'title', title: translate('static_page.title') },
     { name: 'platform', title: translate('setting.translations.platform') },
@@ -25,8 +27,12 @@ const StaticPage = ({ translate, handleRowEdit }) => {
   ];
 
   useEffect(() => {
-    dispatch(getStaticPages({ url: hasAnyRole([USER_ROLES.MANAGE_FAQ_STATIC_PAGE, USER_ROLES.TRANSLATE_STATIC_PAGE]) ? 'faq' : 'about-us' }));
-  }, []);
+    dispatch(getPaginatedStaticPages({
+      url: hasAnyRole([USER_ROLES.MANAGE_FAQ_STATIC_PAGE, USER_ROLES.TRANSLATE_STATIC_PAGE]) ? 'faq' : 'about-us',
+      page: currentPage + 1,
+      page_size: pageSize
+    }));
+  }, [currentPage, pageSize]);
 
   useEffect(() => {
     setPages(staticPages);
@@ -36,6 +42,12 @@ const StaticPage = ({ translate, handleRowEdit }) => {
     <>
       <>
         <BasicTable
+          showPagination={true}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          totalCount={totalCount}
           rows={pages.map(staticPage => {
             const action = (
               <>

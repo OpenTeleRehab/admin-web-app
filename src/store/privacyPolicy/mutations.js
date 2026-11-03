@@ -7,6 +7,13 @@ const getPrivacyPoliciesSuccess = (data) => ({
   data
 });
 
+const getPaginatedPrivacyPoliciesSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_PRIVACY_POLICIES_SUCCESS',
+  data,
+  totalCount,
+  params
+});
+
 const getPrivacyPoliciesFail = () => ({
   type: 'GET_PRIVACY_POLICIES_FAIL'
 });
@@ -64,6 +71,7 @@ const updatePrivacyPolicyFail = () => ({
 export const mutation = {
   getPrivacyPoliciesRequest,
   getPrivacyPoliciesSuccess,
+  getPaginatedPrivacyPoliciesSuccess,
   getPrivacyPoliciesFail,
   getPrivacyPolicyRequest,
   getPrivacyPolicySuccess,

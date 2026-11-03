@@ -53,7 +53,7 @@ const ViewTreatmentPlan = () => {
   useEffect(() => {
     if (id && countries.length) {
       // Fetch treatment plan details
-      dispatch(getTreatmentPlansDetail({ id, lang: profile && profile.language_id, therapist_id: profile && profile.id, country_id: countryId }));
+      dispatch(getTreatmentPlansDetail({ treatment_plan_id: id, lang: profile && profile.language_id, therapist_id: profile && profile.id, country_id: countryId }));
     }
   }, [id, patientId, dispatch, profile, countryId, countries]);
 

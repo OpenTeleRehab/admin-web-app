@@ -13,7 +13,7 @@ export const DisabledAction = ({ className, ...rest }) => {
       overlay={<Tooltip><Translate id="common.enabled" /></Tooltip>}
     >
       <Button aria-label={t('common.enabled')} variant="link" className={`text-success p-0 ${className}`} {...rest}>
-        <FaToggleOff size={20} />
+        <FaToggleOff size={25} />
       </Button>
     </OverlayTrigger>
   );
@@ -32,7 +32,7 @@ export const EnabledAction = ({ className, ...rest }) => {
       overlay={<Tooltip><Translate id="common.disabled" /></Tooltip>}
     >
       <Button aria-label={t('common.disabled')} variant="link" className={`text-success p-0 ${className}`} {...rest}>
-        <FaToggleOn size={20} />
+        <FaToggleOn size={25} />
       </Button>
     </OverlayTrigger>
   );

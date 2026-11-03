@@ -11,18 +11,20 @@ import {
 import { MfaSetting } from 'services/mfaSetting';
 
 // Actions
-export const getMfaSettings = (payload) => async (dispatch) => {
-  dispatch(showSpinner(true));
-  const res = await MfaSetting.getMfaSettings(payload);
+export const getPaginatedMfaSettings = (params) => async (dispatch) => {
+  const res = await MfaSetting.getMfaSettings(params);
   if (res.success) {
-    dispatch(mutation.getMfaSettingsSuccess(res.data));
-    dispatch(showSpinner(false));
-    return res.info;
-  } else {
-    dispatch(showSpinner(false));
-    if (res.message) {
-      dispatch(showErrorNotification('toast_title.error_message', res.message));
-    }
+    dispatch(mutation.getPaginatedMfaSettingsSuccess(res.data, res.total, params));
+  } else if (res.message) {
+    dispatch(showErrorNotification('toast_title.error_message', res.message));
+  }
+};
+
+// Re-fetch the settings table page currently displayed, if any.
+export const refreshPaginatedMfaSettings = () => (dispatch, getState) => {
+  const { tableParams } = getState().mfaSetting;
+  if (tableParams) {
+    dispatch(getPaginatedMfaSettings(tableParams));
   }
 };
 
@@ -31,7 +33,7 @@ export const createMfaSetting = (payload) => async (dispatch) => {
   const res = await MfaSetting.createMfaSetting(payload);
   if (res.success) {
     dispatch(showSpinner(false));
-    dispatch(getMfaSettings());
+    dispatch(refreshPaginatedMfaSettings());
     dispatch(showSuccessNotification('toast_title.edit_mfa_setting', res.message));
     return res.data;
   } else {
@@ -46,7 +48,7 @@ export const updateMfaSetting = (id, payload) => async (dispatch) => {
   const res = await MfaSetting.updateMfaSetting(id, payload);
   if (res.success) {
     dispatch(showSpinner(false));
-    dispatch(getMfaSettings());
+    dispatch(refreshPaginatedMfaSettings());
     dispatch(showSuccessNotification('toast_title.edit_mfa_setting', res.message));
     return res.data;
   } else {
@@ -73,7 +75,7 @@ export const resetUserOTP = (id, payload) => async (dispatch) => {
   const res = await MfaSetting.resetUserOTP(id, payload);
   if (res.success) {
     dispatch(showSpinner(false));
-    dispatch(getMfaSettings());
+    dispatch(refreshPaginatedMfaSettings());
     dispatch(showSuccessNotification('toast_title.reset_user_otp', res.message));
     return res.data;
   } else {
