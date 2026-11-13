@@ -155,7 +155,7 @@ const Translator = () => {
         <h1>{translate('translator.management')}</h1>
         <div className="btn-toolbar mb-2 mb-md-0">
           <Button variant="primary" onClick={handleCreate}>
-            <BsPlus size={20} className="mr-1" />
+            <BsPlus size={20} className="me-1" />
             {translate('translator.new')}
           </Button>
         </div>
@@ -183,7 +183,7 @@ const Translator = () => {
                 <ResetUserOTPAction onClick={() => handleResetUserOTP(translator.id)} />
               )}
               <EditAction onClick={() => handleEdit(translator)} />
-              <DeleteAction className="ml-1" onClick={() => handleDelete(translator.id)} disabled={parseInt(translator.id) === parseInt(profile.id) || translator.enabled} />
+              <DeleteAction className="ms-1" onClick={() => handleDelete(translator.id)} disabled={parseInt(translator.id) === parseInt(profile.id) || translator.enabled} />
               <MailSendAction onClick={() => handleSendMail(translator.id)} disabled={translator.last_login} />
             </>
           );

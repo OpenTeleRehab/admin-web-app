@@ -20,6 +20,25 @@ export const getStaticPages = payload => async dispatch => {
   }
 };
 
+export const getPaginatedStaticPages = params => async dispatch => {
+  dispatch(showSpinner(true));
+  const data = await staticPage.getStaticPages(params);
+  dispatch(showSpinner(false));
+  if (data.success) {
+    dispatch(mutation.getPaginatedStaticPagesSuccess(data.data, data.total, params));
+  } else {
+    dispatch(showErrorNotification('toast_title.error_message', data.message));
+  }
+};
+
+// Re-fetch the settings table page currently displayed, if any.
+const refreshPaginatedStaticPages = () => (dispatch, getState) => {
+  const { tableParams } = getState().staticPage;
+  if (tableParams) {
+    dispatch(getPaginatedStaticPages(tableParams));
+  }
+};
+
 export const getStaticPage = (id, language) => async dispatch => {
   dispatch(mutation.getStaticPageRequest());
   dispatch(showSpinner(true));
@@ -40,6 +59,7 @@ export const updateStaticPage = (id, payload) => async dispatch => {
   if (data.success) {
     dispatch(mutation.updateStaticPageSuccess());
     dispatch(getStaticPages({ url: payload.url }));
+    dispatch(refreshPaginatedStaticPages());
     dispatch(showSuccessNotification('toast_title.update_static_page', data.message));
     return true;
   } else {
@@ -57,6 +77,7 @@ export const createStaticPage = (payload) => async (dispatch) => {
   if (data.success) {
     dispatch(mutation.createStaticPageSuccess());
     dispatch(getStaticPages({ url: payload.url }));
+    dispatch(refreshPaginatedStaticPages());
     dispatch(showSuccessNotification('toast_title.new_static_page', data.message));
     dispatch(showSpinner(false));
     return true;

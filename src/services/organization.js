@@ -1,7 +1,7 @@
 import axios from 'utils/axios';
 
-const getOrganizations = () => {
-  return axios.get('/organization')
+const getOrganizations = payload => {
+  return axios.get('/organization', { params: payload })
     .then(
       res => {
         return res.data;

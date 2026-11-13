@@ -1,5 +1,8 @@
 export const initialState = {
   privacyPolicies: [],
   privacyPolicy: {},
-  publishPrivacyPolicy: {}
+  publishPrivacyPolicy: {},
+  paginatedPrivacyPolicies: [],
+  totalCount: 0,
+  tableParams: null
 };

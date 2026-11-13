@@ -20,6 +20,13 @@ export const staticPage = (state = initialState, action) => {
         loading: false
       });
     }
+    case 'GET_PAGINATED_STATIC_PAGES_SUCCESS': {
+      return Object.assign({}, state, {
+        paginatedStaticPages: action.data,
+        totalCount: action.totalCount,
+        tableParams: action.params
+      });
+    }
     default:
       return state;
   }

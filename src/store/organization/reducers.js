@@ -30,6 +30,13 @@ export const organization = (state = initialState, action) => {
         maxPhcOngoingTreatmentPlans: action.data ? action.data.max_phc_ongoing_treatment_plan : 0
       });
     }
+    case 'GET_PAGINATED_ORGANIZATIONS_SUCCESS': {
+      return Object.assign({}, state, {
+        paginatedOrganizations: action.data,
+        totalCount: action.totalCount,
+        tableParams: action.params
+      });
+    }
     default:
       return state;
   }

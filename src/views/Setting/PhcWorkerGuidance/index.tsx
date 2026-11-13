@@ -1,12 +1,11 @@
-import { DeleteAction } from 'components/V2/ActionIcons';
+import { DeleteAction, EditAction } from 'components/V2/ActionIcons';
 import { useEffect, useState } from 'react';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { Button, Card } from 'react-bootstrap';
 import { BsArrowsMove } from 'react-icons/bs';
 import keycloak from '../../../utils/keycloak';
 import { USER_ROLES } from 'variables/user';
 import { useList } from 'hooks/useList';
-import { FaEdit } from 'react-icons/fa';
 import { IPhcWorkerGuidanceResource } from 'interfaces/IPhcWorkerGuidance';
 import { useCreate } from 'hooks/useCreate';
 import _ from 'lodash';
@@ -16,7 +15,8 @@ import { reorderArray } from 'utils/array';
 import useDialog from 'components/V2/Dialog';
 import CreateEditPhcWorkerGuidance from './createOrEdit';
 import { useDelete } from 'hooks/useDelete';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import useToast from 'components/V2/Toast';
 import { useTranslate } from 'hooks/useTranslate';
@@ -24,7 +24,7 @@ import { useAlertDialog } from 'components/V2/AlertDialog';
 import customColorScheme from 'utils/customColorScheme';
 
 const PhcWorkerGuidance = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const invalidate = useInvalidate();
   const t: any = useTranslate();
   const { colorScheme } = useSelector((state: any) => state.colorScheme);
@@ -120,24 +120,16 @@ const PhcWorkerGuidance = () => {
                                     variant="link"
                                     size="sm"
                                     className="text-dark drag-button"
-                                    aria-label="Drag button"
+                                    aria-label={t('common.drag')}
                                   >
                                     <BsArrowsMove size={20}/>
                                   </Button>
                                 </div>
-                                <DeleteAction className="mr-2" onClick={() => handleDelete(guidancePage.id)} key={guidancePage.id} />
+                                <DeleteAction className="me-2" onClick={() => handleDelete(guidancePage.id)} key={guidancePage.id} />
                               </>
                             )}
                             {(keycloak.hasRealmRole(USER_ROLES.MANAGE_GUIDANCE_PAGE) || keycloak.hasRealmRole(USER_ROLES.TRANSLATE_GUIDANCE_PAGE)) && (
-                              <Button
-                                variant="link"
-                                size="sm"
-                                className="text-primary p-0"
-                                onClick={() => handleEdit(guidancePage.id)}
-                                aria-label="Edit"
-                              >
-                                <FaEdit size={20} />
-                              </Button>
+                              <EditAction onClick={() => handleEdit(guidancePage.id)} />
                             )}
                           </div>
                         </Card.Header>

@@ -90,9 +90,9 @@ const CategoryList = ({ type, translate }) => {
             <h5 className="m-0 text-truncate">{translate('category')}</h5>
             { (profile.type !== USER_GROUPS.ORGANIZATION_ADMIN && !keycloak.hasRealmRole(USER_ROLES.TRANSLATE_CATEGORY)) &&
               <Button
-                aria-label="New Category"
+                aria-label={translate('category.create')}
                 variant="outline-primary"
-                className="btn-circle float-right"
+                className="btn-circle float-end"
                 onClick={() => handleCreate(activeSub1 ? activeSub1.parent : '')}
               >
                 <BsPlus size={20} />

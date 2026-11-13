@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Form, Col, Badge, Modal } from 'react-bootstrap';
-import { useSelector, useDispatch } from 'react-redux';
+import { Button, Form, Col, Badge, Modal, Row } from 'react-bootstrap';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import _ from 'lodash';
 import { Therapist as therapistService } from 'services/therapist';
 import Select from 'react-select';
@@ -26,7 +27,7 @@ const DeletePhcWorker = ({ phcWorker }: {phcWorker: IPhcWorker}) => {
   const t = useTranslate();
   const { profile } = useSelector((state: any) => state.auth);
   const [errorPhcWorker, setErrorPhcWorker] = useState(false);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const [isLastPatient, setIsLastPatient] = useState(false);
   const [lastPatientId, setLastPatientId] = useState<number | null>(null);
   const [confirmTransfer, setConfirmTransfer] = useState(false);
@@ -199,10 +200,10 @@ const DeletePhcWorker = ({ phcWorker }: {phcWorker: IPhcWorker}) => {
       </DialogHeader>
       <DialogBody>
         {isTransfer && !isLastPatient &&
-          <Form.Row>
-          <Form.Group as={Col} controlId="formPhcWorker">
+          <Row className="gx-2">
+          <Form.Group as={Col} controlId="formPhcWorker" className="mb-3">
             <Form.Label>{t('common.phc_worker')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Select
               placeholder={t('placeholder.phc_worker')}
               classNamePrefix="filter"
@@ -212,13 +213,13 @@ const DeletePhcWorker = ({ phcWorker }: {phcWorker: IPhcWorker}) => {
               onChange={handleSingleSelectChange}
               styles={customSelectStyles}
               className={errorPhcWorker ? 'is-invalid' : ''}
-              aria-label="Phc Worker"
+              aria-label={t('common.phc_worker')}
             />
             <Form.Control.Feedback type="invalid">
               {t('error.phc_worker')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
+        </Row>
         }
         {(phcWorkerPatients.length === 0 || isLastPatient || (isTransfer === false && confirmTransfer === false)) &&
           <p>{t('common.delete_confirmation_message')}</p>
@@ -228,7 +229,7 @@ const DeletePhcWorker = ({ phcWorker }: {phcWorker: IPhcWorker}) => {
             <p>{t('phc_worker.transfer_patient_confirmation_message')}</p>
             {!!numberOfOnGoingTreatmentPlans &&
               <h5>
-                <Badge variant="warning">
+                <Badge bg="warning">
                   <Translate
                     id="common.transfer_confirmation_message.number_of_on_going_treatment_plans"
                     data={{ numberOfOnGoingTreatmentPlans: numberOfOnGoingTreatmentPlans }}
@@ -238,7 +239,7 @@ const DeletePhcWorker = ({ phcWorker }: {phcWorker: IPhcWorker}) => {
             }
             {!!numberOfActiveTransfers &&
               <h5>
-                <Badge variant="warning">
+                <Badge bg="warning">
                   <Translate
                     id="common.transfer_confirmation_message.number_of_in_progress_patient_transfer_requests"
                     data={{ numberOfActiveTransfers: numberOfActiveTransfers }}

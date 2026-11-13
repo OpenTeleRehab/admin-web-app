@@ -13,8 +13,8 @@ const getTermAndCondition = (id, language) => {
     });
 };
 
-const getTermAndConditions = () => {
-  return axios.get('/public/term-condition')
+const getTermAndConditions = params => {
+  return axios.get('/public/term-condition', { params })
     .then(
       res => {
         return res.data;

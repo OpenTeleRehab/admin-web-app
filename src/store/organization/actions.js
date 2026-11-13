@@ -14,6 +14,23 @@ export const getOrganizations = payload => async dispatch => {
   }
 };
 
+export const getPaginatedOrganizations = params => async dispatch => {
+  const data = await Organization.getOrganizations(params);
+  if (data.success) {
+    dispatch(mutation.getPaginatedOrganizationsSuccess(data.data, data.total, params));
+  } else {
+    dispatch(showErrorNotification('toast_title.error_message', data.message));
+  }
+};
+
+// Re-fetch the settings table page currently displayed, if any.
+const refreshPaginatedOrganizations = () => (dispatch, getState) => {
+  const { tableParams } = getState().organization;
+  if (tableParams) {
+    dispatch(getPaginatedOrganizations(tableParams));
+  }
+};
+
 export const getOrganization = (id, language) => async dispatch => {
   dispatch(mutation.getOrganizationRequest());
   dispatch(showSpinner(true));
@@ -34,6 +51,7 @@ export const createOrganization = (payload) => async dispatch => {
   if (data.success) {
     dispatch(mutation.createOrganizationSuccess());
     dispatch(getOrganizations());
+    dispatch(refreshPaginatedOrganizations());
     dispatch(showSuccessNotification('toast_title.new_organization', data.message));
     return true;
   } else {
@@ -49,6 +67,7 @@ export const updateOrganization = (id, payload) => async dispatch => {
   if (data.success) {
     dispatch(mutation.updateOrganizationSuccess());
     dispatch(getOrganizations());
+    dispatch(refreshPaginatedOrganizations());
     dispatch(showSuccessNotification('toast_title.edit_organization', data.message));
     return true;
   } else {
@@ -64,6 +83,7 @@ export const deleteOrganization = id => async (dispatch) => {
   if (data.success) {
     dispatch(mutation.deleteOrganizationSuccess());
     dispatch(getOrganizations());
+    dispatch(refreshPaginatedOrganizations());
     dispatch(showSuccessNotification('toast_title.delete_organization', data.message));
     return true;
   } else {

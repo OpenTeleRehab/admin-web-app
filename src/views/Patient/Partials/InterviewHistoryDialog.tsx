@@ -200,7 +200,7 @@ const InterviewHistoryDialog = ({ show, onClose, patientId, translate }: Props) 
                   style={{ cursor: 'pointer' }}
                 >
                   <div className="d-flex justify-content-between">
-                    <p className="m-0 font-weight-bold">
+                    <p className="m-0 fw-bold">
                       {interviewHistory.questionnaire.title}
                     </p>
                     <p className="m-0 text-primary">
@@ -232,7 +232,7 @@ const InterviewHistoryDialog = ({ show, onClose, patientId, translate }: Props) 
         <div style={{ maxHeight: '70vh', overflowY: 'auto', padding: '10px' }}>
           {currentSection && (
             <div>
-              <h6 className="font-weight-bold mb-3 border-bottom pb-2">{currentSection?.title}</h6>
+              <h6 className="fw-bold mb-3 border-bottom pb-2">{currentSection?.title}</h6>
               <FormProvider {...methods}>
                 <form>
                   {currentSection.questions.map((question: any) => (
@@ -246,12 +246,12 @@ const InterviewHistoryDialog = ({ show, onClose, patientId, translate }: Props) 
               </FormProvider>
 
               <div className="mt-4 p-3 bg-light rounded border">
-                <h6 className="font-weight-bold text-center">
+                <h6 className="fw-bold text-center">
                   {translate('phc.interview_summary_information')}
                 </h6>
                 <div className="d-flex justify-content-between align-items-center mt-2">
                   <span>{currentSection.title}</span>
-                  <span className="font-weight-bold">
+                  <span className="fw-bold">
                     {translate('common.interview_total_score_of_max_score', { total_score: totalScore, max_score: getSectionMaxScores(currentSection) })}
                   </span>
                 </div>
@@ -270,7 +270,7 @@ const InterviewHistoryDialog = ({ show, onClose, patientId, translate }: Props) 
                 >
                   {translate('common.back')}
                 </Button>
-                <span className="font-weight-bold">
+                <span className="fw-bold">
                   {step + 1} / {currentQuestionnaire?.sections?.length}
                 </span>
                 <Button

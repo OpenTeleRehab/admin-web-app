@@ -10,8 +10,11 @@ import scssColors from 'scss/custom.scss';
 import { GEOGRAPHIES } from '../../variables/geographies';
 import { Button } from 'react-bootstrap';
 import { BsPlus, BsDash } from 'react-icons/bs';
+import { useTranslate } from 'hooks/useTranslate';
 
 const MapChart = ({ setTooltipContent, countries }) => {
+  const t = useTranslate();
+
   const [position, setPosition] = useState({ coordinates: [0, 0], zoom: 1 });
 
   const handleZoomIn = () => {
@@ -70,10 +73,10 @@ const MapChart = ({ setTooltipContent, countries }) => {
       </ComposableMap>
 
       <div className="d-flex flex-column map-chart-controls">
-        <Button size="sm" variant="link" onClick={() => handleZoomIn()} disabled={position.zoom === 4} aria-label="zoom in">
+        <Button size="sm" variant="link" onClick={() => handleZoomIn()} disabled={position.zoom === 4} aria-label={t('common.zoom_in')}>
           <BsPlus />
         </Button>
-        <Button size="sm" variant="link" onClick={() => handleZoomOut()} disabled={position.zoom === 1} aria-label="zoom out">
+        <Button size="sm" variant="link" onClick={() => handleZoomOut()} disabled={position.zoom === 1} aria-label={t('common.zoom_out')}>
           <BsDash />
         </Button>
       </div>

@@ -41,18 +41,18 @@ const ServiceSetup = ({ translate }) => {
               {view === VIEW_EXERCISE
                 ? <Button
                   as={Link} to={ROUTES.EXERCISE_CREATE}>
-                  <BsPlus size={20} className="mr-1" />
+                  <BsPlus size={20} className="me-1" />
                   {translate('common.new_content')}
                 </Button>
                 : view === VIEW_EDUCATION
                   ? <Button
                     as={Link} to={ROUTES.EDUCATION_MATERIAL_CREATE}>
-                    <BsPlus size={20} className="mr-1" />
+                    <BsPlus size={20} className="me-1" />
                     {translate('common.new_content')}
                   </Button>
                   : <Button
                     as={Link} to={ROUTES.QUESTIONNAIRE_CREATE}>
-                    <BsPlus size={20} className="mr-1" />
+                    <BsPlus size={20} className="me-1" />
                     {translate('common.new_content')}
                   </Button>
               }

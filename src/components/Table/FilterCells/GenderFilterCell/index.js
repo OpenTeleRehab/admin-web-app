@@ -51,7 +51,7 @@ const GenderFilterCell = ({ filter, onFilter }) => {
         onChange={(e) => handleFilter(e.value)}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Gender"
+        aria-label={translate('gender')}
       />
     </th>
   );

@@ -466,10 +466,10 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         {profile.type === USER_GROUPS.SUPER_ADMIN && (
-          <Form.Group controlId="organization">
+          <Form.Group controlId="organization" className="mb-3">
             <Form.Label>
               {translate('survey.organization')}
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
             </Form.Label>
             <Select
               name="organization"
@@ -483,16 +483,16 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
               className={errorOrganization ? 'is-invalid' : ''}
               classNamePrefix="select"
               isClearable
-              aria-label="organization"
+              aria-label={translate('setting.organization')}
             />
             <Form.Control.Feedback type="invalid">
               {translate('survey.error.oranization')}
             </Form.Control.Feedback>
           </Form.Group>
         )}
-        <Form.Group controlId="role">
+        <Form.Group controlId="role" className="mb-3">
           <Form.Label>{translate('survey.role')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Select
             name="role"
             getOptionLabel={option => translate('common.' + option.value)}
@@ -534,7 +534,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
             className={errorRole ? 'is-invalid' : ''}
             classNamePrefix="select"
             isClearable
-            aria-label="role"
+            aria-label={translate('survey.role')}
           />
           <Form.Control.Feedback type="invalid">
             {translate('survey.error.role')}
@@ -543,9 +543,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
         {formFields.role && (
           <>
             {(formFields.role !== USER_GROUPS.ORGANIZATION_ADMIN && (profile.type === USER_GROUPS.SUPER_ADMIN || profile.type === USER_GROUPS.ORGANIZATION_ADMIN)) && (
-              <Form.Group controlId="country">
+              <Form.Group controlId="country" className="mb-3">
                 <Form.Label>{translate('common.country')}</Form.Label>
-                <span className="text-dark ml-1">*</span>
+                <span className="text-dark ms-1">*</span>
                 <Select
                   name="country"
                   options={countryOptions}
@@ -556,7 +556,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                   className={errorCountry ? 'is-invalid' : ''}
                   classNamePrefix="select"
                   isClearable
-                  aria-label="country"
+                  aria-label={translate('common.country')}
                 />
                 <Form.Control.Feedback type="invalid">
                   {translate('error.country')}
@@ -564,9 +564,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
               </Form.Group>
             )}
             {(profile.type === USER_GROUPS.COUNTRY_ADMIN || profile.type === USER_GROUPS.REGIONAL_ADMIN || (profile.type === USER_GROUPS.ORGANIZATION_ADMIN && formFields.role !== USER_GROUPS.COUNTRY_ADMIN)) && (
-              <Form.Group controlId="region">
+              <Form.Group controlId="region" className="mb-3">
                 <Form.Label>{translate('common.region')}</Form.Label>
-                <span className="text-dark ml-1">*</span>
+                <span className="text-dark ms-1">*</span>
                 <Select
                   name="region"
                   options={regionOptions}
@@ -577,7 +577,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                   className={errorRegion ? 'is-invalid' : ''}
                   classNamePrefix="select"
                   isClearable
-                  aria-label="region"
+                  aria-label={translate('common.region')}
                   isDisabled={!formFields.country.length && profile.type !== USER_GROUPS.COUNTRY_ADMIN && profile.type !== USER_GROUPS.REGIONAL_ADMIN}
                 />
                 <Form.Control.Feedback type="invalid">
@@ -586,9 +586,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
               </Form.Group>
             )}
             {formFields.role === USER_GROUPS.PATIENT && profile.type !== USER_GROUPS.CLINIC_ADMIN && profile.type !== USER_GROUPS.PHC_SERVICE_ADMIN && (
-              <Form.Group controlId="serviceType">
+              <Form.Group controlId="serviceType" className="mb-3">
                 <Form.Label>{translate('survey.service_type')}</Form.Label>
-                <span className="text-dark ml-1">*</span>
+                <span className="text-dark ms-1">*</span>
                 <Select
                   name="service_type"
                   getOptionLabel={option => translate('survey.service_type.' + option.value)}
@@ -599,7 +599,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                   className={errorServiceType ? 'is-invalid' : ''}
                   classNamePrefix="select"
                   isClearable
-                  aria-label="service type"
+                  aria-label={translate('survey.service_type')}
                 />
                 <Form.Control.Feedback type="invalid">
                   {translate('error.survey.service_type')}
@@ -611,9 +611,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                 formFields.role === USER_GROUPS.THERAPIST ||
                   formFields.role === USER_GROUPS.PHC_WORKER ||
                     formFields.service_type !== '') && profile.type !== USER_GROUPS.CLINIC_ADMIN && profile.type !== USER_GROUPS.PHC_SERVICE_ADMIN && (
-              <Form.Group controlId="province">
+              <Form.Group controlId="province" className="mb-3">
                 <Form.Label>{translate('common.province')}</Form.Label>
-                <span className="text-dark ml-1">*</span>
+                <span className="text-dark ms-1">*</span>
                 <Select
                   name="province"
                   options={provinceOptions}
@@ -624,7 +624,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                   className={errorProvince ? 'is-invalid' : ''}
                   classNamePrefix="select"
                   isClearable
-                  aria-label="province"
+                  aria-label={translate('common.province')}
                   isDisabled={!formFields.region.length}
                 />
                 <Form.Control.Feedback type="invalid">
@@ -635,9 +635,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
             {(formFields.role === USER_GROUPS.CLINIC_ADMIN ||
               formFields.role === USER_GROUPS.THERAPIST ||
                 formFields.service_type === SURVEY_SERVICE_TYPES.REHAB_SERVICE) && profile.type !== USER_GROUPS.CLINIC_ADMIN && (
-              <Form.Group controlId="clinic">
+              <Form.Group controlId="clinic" className="mb-3">
                 <Form.Label>{translate('common.clinic')}</Form.Label>
-                <span className="text-dark ml-1">*</span>
+                <span className="text-dark ms-1">*</span>
                 <Select
                   name="clinic"
                   options={clinicOptions}
@@ -648,7 +648,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                   className={errorClinic ? 'is-invalid' : ''}
                   classNamePrefix="select"
                   isClearable
-                  aria-label="clinic"
+                  aria-label={translate('common.clinic')}
                   isDisabled={!formFields.province.length}
                 />
                 <Form.Control.Feedback type="invalid">
@@ -659,9 +659,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
             {(formFields.role === USER_GROUPS.PHC_SERVICE_ADMIN ||
               formFields.role === USER_GROUPS.PHC_WORKER ||
                 formFields.service_type === SURVEY_SERVICE_TYPES.PHC_SERVICE) && profile.type !== USER_GROUPS.PHC_SERVICE_ADMIN && (
-              <Form.Group controlId="phc_service">
+              <Form.Group controlId="phc_service" className="mb-3">
                 <Form.Label>{translate('common.phc_service')}</Form.Label>
-                <span className="text-dark ml-1">*</span>
+                <span className="text-dark ms-1">*</span>
                 <Select
                   name="phc_service"
                   options={phcServiceOptions}
@@ -672,7 +672,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                   className={errorPhcService ? 'is-invalid' : ''}
                   classNamePrefix="select"
                   isClearable
-                  aria-label="phc_service"
+                  aria-label={translate('common.phc_service')}
                   isDisabled={!formFields.province.length}
                 />
                 <Form.Control.Feedback type="invalid">
@@ -681,9 +681,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
               </Form.Group>
             )}
             {formFields.role === USER_GROUPS.PATIENT && (
-              <Form.Group controlId="gender">
+              <Form.Group controlId="gender" className="mb-3">
                 <Form.Label>{translate('gender')}</Form.Label>
-                <span className="text-dark ml-1">*</span>
+                <span className="text-dark ms-1">*</span>
                 <Select
                   name="gender"
                   getOptionLabel={option => translate('common.' + option.value)}
@@ -695,7 +695,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                   className={errorGender ? 'is-invalid' : ''}
                   classNamePrefix="select"
                   isClearable
-                  aria-label="gender"
+                  aria-label={translate('gender')}
                 />
                 <Form.Control.Feedback type="invalid">
                   {translate('error.gender')}
@@ -703,9 +703,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
               </Form.Group>
             )}
             {formFields.role === USER_GROUPS.PATIENT && (
-              <Form.Group controlId="location">
+              <Form.Group controlId="location" className="mb-3">
                 <Form.Label>{translate('survey.location')}</Form.Label>
-                <span className="text-dark ml-1">*</span>
+                <span className="text-dark ms-1">*</span>
                 <Select
                   name="location"
                   getOptionLabel={option => translate('common.' + option.value)}
@@ -717,7 +717,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                   className={errorLocation ? 'is-invalid' : ''}
                   classNamePrefix="select"
                   isClearable
-                  aria-label="location"
+                  aria-label={translate('survey.location')}
                 />
                 <Form.Control.Feedback type="invalid">
                   {translate('survey.error.location')}
@@ -726,9 +726,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
             )}
             <Row>
               <Col sm={6} xl={6}>
-                <Form.Group controlId="formStartDate">
+                <Form.Group controlId="formStartDate" className="mb-3">
                   <label htmlFor="start-date">{translate('survey.start_date')}</label>
-                  <span className="text-dark ml-1">*</span>
+                  <span className="text-dark ms-1">*</span>
                   <Datetime
                     inputProps={{
                       id: 'start_date',
@@ -754,9 +754,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                 </Form.Group>
               </Col>
               <Col sm={6} xl={6}>
-                <Form.Group controlId="formEndDate">
+                <Form.Group controlId="formEndDate" className="mb-3">
                   <label htmlFor="end-date">{translate('survey.end_date')}</label>
-                  <span className="text-dark ml-1">*</span>
+                  <span className="text-dark ms-1">*</span>
                   <Datetime
                     inputProps={{
                       id: 'end_date',
@@ -783,9 +783,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                 </Form.Group>
               </Col>
             </Row>
-            <Form.Group controlId="formFrequency">
+            <Form.Group controlId="formFrequency" className="mb-3">
               <Form.Label>{translate('survey.frequency')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Select
                 name="frequency"
                 getOptionLabel={option => translate('survey.frequency.' + option.value)}
@@ -796,7 +796,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
                 className={errorFrequency ? 'is-invalid' : ''}
                 classNamePrefix="select"
                 isClearable
-                aria-label="frequency"
+                aria-label={translate('survey.frequency')}
               />
               <Form.Control.Feedback type="invalid">
                 {translate('survey.error.frequency')}
@@ -804,21 +804,21 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
             </Form.Group>
             {formFields.role === USER_GROUPS.PATIENT && (
               <>
-                <Form.Group controlId="formIncludeAtTheStart">
+                <Form.Group controlId="formIncludeAtTheStart" className="mb-3">
                   <Form.Check
                     name="include_at_the_start"
                     onChange={handleCheck}
                     value={true}
-                    checked={formFields.include_at_the_start}
+                    checked={!!formFields.include_at_the_start}
                     label={translate('survey.include_at_the_start')}
                   />
                 </Form.Group>
-                <Form.Group controlId="formIncludeAtTheEnd" className={errorInclude ? 'mb-0' : ''}>
+                <Form.Group controlId="formIncludeAtTheEnd" className={errorInclude ? 'mb-0' : 'mb-3'}>
                   <Form.Check
                     name="include_at_the_end"
                     onChange={handleCheck}
                     value={true}
-                    checked={formFields.include_at_the_end}
+                    checked={!!formFields.include_at_the_end}
                     label={translate('survey.include_at_the_end')}
                   />
                 </Form.Group>

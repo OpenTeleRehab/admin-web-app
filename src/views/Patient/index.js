@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Badge, Button, Tab, Tabs } from 'react-bootstrap';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import queryString from 'query-string';
 import PatientList from './Partials/patientList';
 import PatientReferral from './Partials/patientReferral';
@@ -22,7 +22,7 @@ const ASSISTIVE_TECHNOLOGY = 'atList';
 
 const Patient = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { keycloak } = useKeycloak();
   const { search } = useLocation();
 
@@ -43,7 +43,7 @@ const Patient = ({ translate }) => {
   }, [search]);
 
   const handleSelectTab = (key) => {
-    history.push(`${PATIENT}?tab=${key}`);
+    navigate(`${PATIENT}?tab=${key}`);
     setType(key);
   };
 
@@ -60,7 +60,7 @@ const Patient = ({ translate }) => {
         <h1>{translate('patient.list')}</h1>
         {type === 'patientList' && (
           <Button onClick={handleDownload}>
-            <FaDownload size={14} className="mr-1"/>
+            <FaDownload size={14} className="me-1"/>
             {translate('common.download')}
           </Button>
         )}
@@ -75,7 +75,7 @@ const Patient = ({ translate }) => {
         </Tab>
 
         {keycloak.hasRealmRole(USER_ROLES.MANAGE_PATIENT_REFERRAL) && (
-          <Tab eventKey="patientReferralList" title={<div>{translate('patient.referral.list')} <Badge className="ml-1" variant="danger">{referralCount ?? 0}</Badge></div>}>
+          <Tab eventKey="patientReferralList" title={<div>{translate('patient.referral.list')} <Badge className="ms-1" bg="danger">{referralCount ?? 0}</Badge></div>}>
             <PatientReferral translate={translate} setDownloadfilter={setDownloadfilter}/>
           </Tab>
         )}

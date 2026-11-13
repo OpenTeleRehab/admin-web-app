@@ -1,16 +1,16 @@
 import React from 'react';
 import Dialog from 'components/Dialog';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import { withLocalize } from 'react-localize-redux';
 import { Alert } from 'react-bootstrap';
 import PropTypes from 'prop-types';
 
 const UploadInfoDialog = ({ show, success, handleClose, info, translate }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const handleConfirm = () => {
-    history.push(ROUTES.SERVICE_SETUP);
+    navigate(ROUTES.SERVICE_SETUP);
   };
 
   return (

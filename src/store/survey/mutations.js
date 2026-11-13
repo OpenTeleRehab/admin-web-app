@@ -7,6 +7,13 @@ const getSurveysSuccess = (data) => ({
   data
 });
 
+const getPaginatedSurveysSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_SURVEYS_SUCCESS',
+  data,
+  totalCount,
+  params
+});
+
 const getSurveysFail = () => ({
   type: 'GET_SURVEYS_FAIL'
 });
@@ -116,6 +123,7 @@ const exportSurveyFail = () => ({
 export const mutation = {
   getSurveysRequest,
   getSurveysSuccess,
+  getPaginatedSurveysSuccess,
   getSurveysFail,
   getSurveyRequest,
   getSurveySuccess,

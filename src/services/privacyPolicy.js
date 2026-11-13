@@ -1,7 +1,7 @@
 import axios from 'utils/gAdminAxios';
 
-const getPrivacyPolicies = () => {
-  return axios.get('/public/privacy-policy')
+const getPrivacyPolicies = params => {
+  return axios.get('/public/privacy-policy', { params })
     .then(
       res => {
         return res.data;

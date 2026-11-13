@@ -13,7 +13,8 @@ import {
 import {
   SearchState,
   FilteringState,
-  PagingState
+  PagingState,
+  CustomPaging
 } from '@devexpress/dx-react-grid';
 import PropTypes from 'prop-types';
 import SearchInput from 'components/Table/SearchPanel/Input';
@@ -26,8 +27,14 @@ import { useSelector } from 'react-redux';
 
 const FilterRow = (props) => <Table.Row className="filter" {...props} />;
 
-const BasicTable = ({ rows, columns, pageSize, setPageSize, currentPage, setCurrentPage, totalCount, setSearchValue, setFilters = (filters) => {}, filters = [], showPagination = false, showSearch = false, showColumnChooser = false, showFilter = false }) => {
+const BasicTable = ({ rows, columns, columnExtensions = /** @type {any[]} */ ([]), pageSize, setPageSize, currentPage, setCurrentPage, totalCount, setSearchValue, setFilters = (filters) => {}, filters = [], showPagination = false, showSearch = false, showColumnChooser = false, showFilter = false }) => {
   const pageSizes = [60, 120, 180, 240];
+  // Default action column settings; a caller's extension for the same column overrides them field by field.
+  const defaultColumnExtensions = [{ columnName: 'action', align: 'center', width: 160 }];
+  const tableColumnExtensions = [
+    ...defaultColumnExtensions.map(ext => ({ ...ext, ...columnExtensions.find(c => c.columnName === ext.columnName) })),
+    ...columnExtensions.filter(c => !defaultColumnExtensions.some(ext => ext.columnName === c.columnName))
+  ];
   const [showToggleFilter, setShowToggleFilter] = useState(false);
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
@@ -39,9 +46,30 @@ const BasicTable = ({ rows, columns, pageSize, setPageSize, currentPage, setCurr
     setPageSize(value);
   };
 
+  // Searching or filtering changes the result set, so always go back to the first page.
+  const resetCurrentPage = () => {
+    if (setCurrentPage) {
+      setCurrentPage(0);
+    }
+  };
+
+  const handleSearchValueChange = value => {
+    resetCurrentPage();
+    if (setSearchValue) {
+      setSearchValue(value);
+    }
+  };
+
+  const handleFiltersChange = value => {
+    resetCurrentPage();
+    if (setFilters) {
+      setFilters(value);
+    }
+  };
+
   const toggleFilter = () => {
     if (filters && filters.length) {
-      setFilters([]);
+      handleFiltersChange([]);
     }
     setShowToggleFilter(!showToggleFilter);
   };
@@ -50,15 +78,16 @@ const BasicTable = ({ rows, columns, pageSize, setPageSize, currentPage, setCurr
     <Grid
       rows={rows}
       columns={columns}>
-      <SearchState onValueChange={setSearchValue} />
-      <FilteringState filters={filters} defaultFilters={[]} onFiltersChange={setFilters} />
+      <SearchState onValueChange={handleSearchValueChange} />
+      <FilteringState filters={filters} defaultFilters={[]} onFiltersChange={handleFiltersChange} />
       <PagingState
         currentPage={currentPage}
         onCurrentPageChange={setCurrentPage}
         pageSize={pageSize}
         onPageSizeChange={handlePageSizeChange}
       />
-      <Table columnExtensions={[{ columnName: 'action', align: 'center', width: 160 }]} />
+      {showPagination && <CustomPaging totalCount={totalCount ?? 0} />}
+      <Table columnExtensions={tableColumnExtensions} />
       <TableHeaderRow />
       {showToggleFilter && <TableFilterRow rowComponent={FilterRow} cellComponent={FilterCells} messages={{ filterPlaceholder: translate('common.search.placeholder') }} />}
       <TableColumnVisibility columnExtensions={tableColumnVisibilityColumnExtensions} />
@@ -75,6 +104,7 @@ const BasicTable = ({ rows, columns, pageSize, setPageSize, currentPage, setCurr
 BasicTable.propTypes = {
   rows: PropTypes.array,
   columns: PropTypes.array,
+  columnExtensions: PropTypes.array,
   pageSize: PropTypes.number,
   setPageSize: PropTypes.func,
   currentPage: PropTypes.number,

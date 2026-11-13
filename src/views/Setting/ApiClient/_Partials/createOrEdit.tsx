@@ -1,4 +1,5 @@
 import { IApiClientRequest, IApiClientResource } from 'interfaces/IApiClient';
+import { useOne } from 'hooks/useOne';
 import { useForm } from 'react-hook-form';
 import Input from 'components/V2/Form/Input';
 import { useTranslate } from 'hooks/useTranslate';
@@ -15,16 +16,17 @@ import { useUpdate } from 'hooks/useUpdate';
 import useToast from 'components/V2/Toast';
 
 type CreateOrEditApiClientProps = {
-  apiClient?: IApiClientResource;
+  apiClientId?: number;
 }
 
-const CreateOrEditApiClient = ({ apiClient }: CreateOrEditApiClientProps) => {
+const CreateOrEditApiClient = ({ apiClientId }: CreateOrEditApiClientProps) => {
   const t: any = useTranslate();
   const { openDialog, closeDialog } = useDialog();
   const { showToast } = useToast();
   const { control, handleSubmit, reset } = useForm<IApiClientRequest>();
   const { mutate: createApiClient } = useCreate(END_POINTS.API_CLIENT);
   const { mutate: updateApiClient } = useUpdate(END_POINTS.API_CLIENT);
+  const { data: apiClient } = useOne<IApiClientResource>(END_POINTS.API_CLIENT, apiClientId ?? null, { enabled: !!apiClientId });
 
   useEffect(() => {
     if (apiClient) {
@@ -41,8 +43,8 @@ const CreateOrEditApiClient = ({ apiClient }: CreateOrEditApiClientProps) => {
       allow_ips: data.allow_ips ? data.allow_ips.split(',').map(ip => ip.trim()) : null,
     };
 
-    if (apiClient) {
-      updateApiClient({ id: apiClient.id, payload }, {
+    if (apiClientId) {
+      updateApiClient({ id: apiClientId, payload }, {
         onSuccess: (res) => {
           showToast({
             title: t('api_client.edit.toast.title'),

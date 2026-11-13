@@ -1,3 +1,6 @@
 export const initialState = {
-  languages: []
+  languages: [],
+  paginatedLanguages: [],
+  totalCount: 0,
+  tableParams: null
 };

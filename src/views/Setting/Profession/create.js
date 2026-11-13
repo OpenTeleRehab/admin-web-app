@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Col, Form } from 'react-bootstrap';
+import { Col, Form, Row } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
@@ -31,7 +31,7 @@ const CreateProfession = ({ show, editId, handleClose }) => {
     if (editId && professions.length) {
       const profession = professions.find(profession => profession.id === editId);
       setFormFields({
-        name: profession.name,
+        name: profession.name ?? '',
         country_id: profession.country_id,
         type: profession.type
       });
@@ -101,10 +101,10 @@ const CreateProfession = ({ show, editId, handleClose }) => {
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Row>
-          <Form.Group as={Col} controlId="name">
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="name" className="mb-3">
             <Form.Label>{translate('profession.name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="name"
               onChange={handleChange}
@@ -118,9 +118,9 @@ const CreateProfession = ({ show, editId, handleClose }) => {
               {translate('error.profession.name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="professionType">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="professionType" className="mb-3">
             <div className="d-flex flex-column">
               {PROFESSION_TYPES.map((type, index) => (
                 <Form.Check
@@ -146,7 +146,7 @@ const CreateProfession = ({ show, editId, handleClose }) => {
               </Form.Text>
             )}
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

@@ -55,7 +55,7 @@ const ViewEducationMaterial = ({ showView, handleViewClose, educationMaterial })
                         height="678"
                         title={educationMaterial.file.fileName}
                       >
-                        <p>This browser does not support PDF!</p>
+                        <p>{translate('common.browser_not_support_pdf')}</p>
                       </iframe>
                     </object>
                     }
@@ -66,7 +66,7 @@ const ViewEducationMaterial = ({ showView, handleViewClose, educationMaterial })
                         href={`${process.env.REACT_APP_API_BASE_URL}/file/${educationMaterial.file.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="pl-2"
+                        className="ps-2"
                       >
                         {educationMaterial.file.fileName}
                       </a>

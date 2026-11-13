@@ -48,15 +48,15 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
     if (id && questionnaire.id) {
       if (_.isEmpty(editTranslation)) {
         setQuestionnaireData({
-          title: questionnaire.title,
-          description: questionnaire.description
+          title: questionnaire.title ?? '',
+          description: questionnaire.description ?? ''
         });
         setQuestions(questionnaire.questions);
         setShowFallbackText(false);
       } else {
         setQuestionnaireData({
-          title: editTranslation.title,
-          description: editTranslation.description
+          title: editTranslation.title ?? '',
+          description: editTranslation.description ?? ''
         });
         setQuestions(editTranslation.questions);
         setShowFallbackText(true);
@@ -130,20 +130,20 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
         {/* <Form onKeyPress={(e) => handleFormSubmit(e)}> */}
         <Row>
           <Col sm={6} xl={6}>
-            <Form.Group controlId="formTitle">
+            <Form.Group controlId="formTitle" className="mb-3">
               <Form.Label>{translate('questionnaire.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               {showFallbackText && questionnaire.fallback &&
                   <FallbackText translate={translate} text={questionnaire.fallback.title} />
               }
               <Form.Control
                 name="title"
                 onChange={handleChange}
-                value={questionnaireData.title}
+                value={questionnaireData.title ?? ''}
                 placeholder={translate('questionnaire.title.placeholder')}
                 isInvalid={titleError}
                 maxLength={255}
-                aria-label="Title"
+                aria-label={translate('common.title')}
                 disabled={disabled}
               />
               <Form.Control.Feedback type="invalid">
@@ -152,7 +152,7 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
             </Form.Group>
           </Col>
           <Col sm={6} xl={6}>
-            <Form.Group controlId="formLanguage">
+            <Form.Group controlId="formLanguage" className="mb-3">
               <Form.Label>{translate('common.show_language.version')}</Form.Label>
               {!isTranslating ? (
                 <Select
@@ -163,7 +163,7 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
                   options={languages}
                   onChange={(e) => setLanguage(e.id)}
                   styles={customSelectStyles}
-                  aria-label="Language"
+                  aria-label={translate('common.language')}
                 />
               ) : (
                 <SelectLanguage
@@ -181,7 +181,7 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
         </Row>
         <Row>
           <Col sm={12} xl={12}>
-            <Form.Group controlId={'formDescription'}>
+            <Form.Group controlId={'formDescription'} className="mb-3">
               <Form.Label>{translate('questionnaire.description')}</Form.Label>
               {showFallbackText && questionnaire.fallback &&
                   <FallbackText translate={translate} text={questionnaire.fallback.description} />
@@ -190,7 +190,7 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
                 name="description"
                 as="textarea" rows={3}
                 placeholder={translate('questionnaire.description.placeholder')}
-                value={questionnaireData.description}
+                value={questionnaireData.description ?? ''}
                 onChange={handleChange}
                 disabled={disabled}
               />
@@ -198,7 +198,7 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
           </Col>
         </Row>
         <Row>
-          <Col sm={12} xl={12} className="question-wrapper">
+          <Col sm={12} xl={12}>
             <Question
               questions={questions}
               setQuestions={setQuestions}
@@ -213,9 +213,9 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
               disabled={disabled}
             />
             {enableButtons() &&
-              <div className="py-1 px-1">
+              <div className="mb-3 ms-3">
                 <Button
-                  aria-label="Add question"
+                  aria-label={translate('question.add')}
                   variant="link btn-lg"
                   onClick={handleAddQuestion}
                   className="py-1"

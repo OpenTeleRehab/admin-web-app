@@ -19,7 +19,6 @@ import AdherenceTab from './TabContents/adherenceTab';
 import _ from 'lodash';
 import { renderStatusBadge } from '../../utils/treatmentPlan';
 import GoalTrackingTab from './TabContents/goalTrakingTab';
-import EllipsisText from 'react-ellipsis-text';
 import ActivitySection from './_Partials/activitySection';
 import customColorScheme from '../../utils/customColorScheme';
 
@@ -54,7 +53,7 @@ const ViewTreatmentPlan = () => {
   useEffect(() => {
     if (id && countries.length) {
       // Fetch treatment plan details
-      dispatch(getTreatmentPlansDetail({ id, lang: profile && profile.language_id, therapist_id: profile && profile.id, country_id: countryId }));
+      dispatch(getTreatmentPlansDetail({ treatment_plan_id: id, lang: profile && profile.language_id, therapist_id: profile && profile.id, country_id: countryId }));
     }
   }, [id, patientId, dispatch, profile, countryId, countries]);
 
@@ -94,11 +93,11 @@ const ViewTreatmentPlan = () => {
       <div>
         <div className="d-flex align-self-center">
           <h4>{formFields.name}</h4>
-          <span className="mb-2 ml-3">
+          <span className="mb-2 ms-3">
             {renderStatusBadge(treatmentPlansDetail)}
           </span>
           <Button
-            className="ml-auto"
+            className="ms-auto"
             variant="outline-primary"
             as={Link}
             to={ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', patientId).replace(':countryId', countryId)}
@@ -107,20 +106,20 @@ const ViewTreatmentPlan = () => {
           </Button>
         </div>
         <div className="patient-info">
-          <span className="mr-4">
+          <span className="me-4">
             <strong>{translate('common.description')}:</strong>&nbsp;
             {formFields.description && (
               <OverlayTrigger
                 overlay={<Tooltip id="button-tooltip-2">{ formFields.description }</Tooltip>}
               >
                 <span className="card-title">
-                  <EllipsisText text={formFields.description} length={settings.noteMaxLength} />
+                  {_.truncate(formFields.description, { length: settings.noteMaxLength })}
                 </span>
               </OverlayTrigger>
             )}
           </span>
-          <span className="mr-4"><strong>{translate('common.start_date')}:</strong> {formFields.start_date}</span>
-          <span className="mr-4"><strong>{translate('common.end_date')}:</strong> {formFields.end_date}</span>
+          <span className="me-4"><strong>{translate('common.start_date')}:</strong> {formFields.start_date}</span>
+          <span className="me-4"><strong>{translate('common.end_date')}:</strong> {formFields.end_date}</span>
         </div>
       </div>
       <div className="mt-lg-5">

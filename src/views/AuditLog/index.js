@@ -52,15 +52,15 @@ const AuditLog = () => {
           <Select
             classNamePrefix="filter"
             value={settings.platforms.options.filter(option => option.value === filterPlatform)}
-            getOptionLabel={option => option.text}
+            getOptionLabel={option => translate(option.text)}
             options={settings.platforms.options}
             onChange={handlePlatformChange}
             styles={customSelectStyles}
-            aria-label="Platform"
+            aria-label={translate('setting.translations.platform')}
           />
         </div>
         {filterPlatform === PLATFORMS.PATIENT_APP && profile.type === USER_GROUPS.ORGANIZATION_ADMIN && (
-          <div className="mb-3 col-md-2 p-0 ml-2">
+          <div className="mb-3 col-md-2 p-0 ms-2">
             <Select
               classNamePrefix="filter"
               value={countries.filter(option => option.id === selectedCountry)}
@@ -68,7 +68,7 @@ const AuditLog = () => {
               options={countries}
               onChange={(value) => setSelectedCountry(value.id)}
               styles={customSelectStyles}
-              aria-label="Country"
+              aria-label={translate('common.country')}
             />
           </div>
         )}

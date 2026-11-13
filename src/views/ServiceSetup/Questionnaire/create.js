@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { Button, Col, Form, Row, Accordion, Card } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   approveTranslation,
@@ -36,7 +37,7 @@ import { useEditableLanguage } from '../../../hooks/useEditableLanguage';
 
 const CreateQuestionnaire = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { keycloak } = useKeycloak();
   const { id } = useParams();
   const isTranslating = keycloak.hasRealmRole(USER_ROLES.TRANSLATE_QUESTIONNAIRE);
@@ -94,8 +95,8 @@ const CreateQuestionnaire = ({ translate }) => {
     if (id && questionnaire.id) {
       if (_.isEmpty(editTranslation)) {
         setFormFields({
-          title: questionnaire.title,
-          description: questionnaire.description,
+          title: questionnaire.title ?? '',
+          description: questionnaire.description ?? '',
           include_at_the_start: questionnaire.include_at_the_start,
           include_at_the_end: questionnaire.include_at_the_end,
           share_with_phc_worker: questionnaire.share_with_phc_worker,
@@ -105,8 +106,8 @@ const CreateQuestionnaire = ({ translate }) => {
         setShowFallbackText(false);
       } else {
         setFormFields({
-          title: editTranslation.title,
-          description: editTranslation.description,
+          title: editTranslation.title ?? '',
+          description: editTranslation.description ?? '',
           include_at_the_start: editTranslation.include_at_the_start,
           include_at_the_end: editTranslation.include_at_the_end,
           share_to_hi_library: editTranslation.share_to_hi_library
@@ -220,7 +221,7 @@ const CreateQuestionnaire = ({ translate }) => {
         dispatch(updateQuestionnaire(id, { ...formFields, categories: serializedSelectedCats, lang: language, questions }))
           .then(result => {
             if (result) {
-              history.push(ROUTES.SERVICE_SETUP_QUESTIONNAIRE);
+              navigate(ROUTES.SERVICE_SETUP_QUESTIONNAIRE);
             }
             setIsLoading(false);
           });
@@ -228,7 +229,7 @@ const CreateQuestionnaire = ({ translate }) => {
         dispatch(createQuestionnaire({ ...formFields, categories: serializedSelectedCats, lang: language, questions }))
           .then(result => {
             if (result) {
-              history.push(ROUTES.SERVICE_SETUP_QUESTIONNAIRE);
+              navigate(ROUTES.SERVICE_SETUP_QUESTIONNAIRE);
             }
             setIsLoading(false);
           });
@@ -389,9 +390,9 @@ const CreateQuestionnaire = ({ translate }) => {
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <Row>
           <Col sm={6} xl={6}>
-            <Form.Group controlId="formTitle">
+            <Form.Group controlId="formTitle" className="mb-3">
               <Form.Label>{translate('questionnaire.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               {showFallbackText && questionnaire.fallback &&
                   <FallbackText translate={translate} text={questionnaire.fallback.title} />
               }
@@ -402,7 +403,7 @@ const CreateQuestionnaire = ({ translate }) => {
                 placeholder={translate('questionnaire.title.placeholder')}
                 isInvalid={titleError}
                 maxLength={255}
-                aria-label="Title"
+                aria-label={translate('common.title')}
                 disabled={!isEditableLanguage}
               />
               <Form.Control.Feedback type="invalid">
@@ -411,7 +412,7 @@ const CreateQuestionnaire = ({ translate }) => {
             </Form.Group>
           </Col>
           <Col sm={6} xl={5}>
-            <Form.Group controlId="formLanguage">
+            <Form.Group controlId="formLanguage" className="mb-3">
               <Form.Label>{translate('common.show_language.version')}</Form.Label>
               {!isTranslating ? (
                 <Select
@@ -422,7 +423,7 @@ const CreateQuestionnaire = ({ translate }) => {
                   options={languages}
                   onChange={(e) => setLanguage(e.id)}
                   styles={customSelectStyles}
-                  aria-label="Language"
+                  aria-label={translate('common.language')}
                 />
               ) : (
                 <SelectLanguage
@@ -440,7 +441,7 @@ const CreateQuestionnaire = ({ translate }) => {
         </Row>
         <Row>
           <Col sm={12} xl={11}>
-            <Form.Group controlId={'formDescription'}>
+            <Form.Group controlId={'formDescription'} className="mb-3">
               <Form.Label>{translate('questionnaire.description')}</Form.Label>
               {showFallbackText && questionnaire.fallback &&
                   <FallbackText translate={translate} text={questionnaire.fallback.description} />
@@ -462,15 +463,15 @@ const CreateQuestionnaire = ({ translate }) => {
               {
                 categoryTreeData.map((category, index) => (
                   <Card key={index}>
-                    <Accordion.Toggle eventKey={(index + 1).toString()} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslating}>
+                    <AccordionToggle eventKey={(index + 1).toString()} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslating}>
                       {category.label}
-                      <div className="ml-auto">
-                        <span className="mr-3">
+                      <div className="ms-auto">
+                        <span className="me-3">
                           {selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('category.selected')}
                         </span>
                         <ContextAwareToggle eventKey={(index + 1).toString()} />
                       </div>
-                    </Accordion.Toggle>
+                    </AccordionToggle>
                     <Accordion.Collapse eventKey={!isTranslating ? (index + 1).toString() : ''}>
                       <Card.Body>
                         <CheckboxTree
@@ -498,12 +499,12 @@ const CreateQuestionnaire = ({ translate }) => {
         </Row>
         <Row>
           <Col sm={3} xs={3}>
-            <Form.Group controlId="formIncludeAtTheStart">
+            <Form.Group controlId="formIncludeAtTheStart" className="mb-3">
               <Form.Check
                 name="include_at_the_start"
                 onChange={handleCheck}
                 value={true}
-                checked={formFields.include_at_the_start}
+                checked={!!formFields.include_at_the_start}
                 label={translate('questionnaire.include_at_the_start')}
                 disabled={!keycloak.hasRealmRole(USER_ROLES.SETUP_QUESTIONNAIRE)}
               />
@@ -512,12 +513,12 @@ const CreateQuestionnaire = ({ translate }) => {
         </Row>
         <Row>
           <Col sm={3} xs={3}>
-            <Form.Group controlId="formIncludeAtTheEnd">
+            <Form.Group controlId="formIncludeAtTheEnd" className="mb-3">
               <Form.Check
                 name="include_at_the_end"
                 onChange={handleCheck}
                 value={true}
-                checked={formFields.include_at_the_end}
+                checked={!!formFields.include_at_the_end}
                 label={translate('questionnaire.include_at_the_end')}
                 disabled={!keycloak.hasRealmRole(USER_ROLES.SETUP_QUESTIONNAIRE)}
               />
@@ -542,33 +543,33 @@ const CreateQuestionnaire = ({ translate }) => {
               <div className="sticky-btn d-flex justify-content-between">
                 <div className="py-1 px-1">
                   <Button
-                    aria-label="Add question"
+                    aria-label={translate('question.add')}
                     variant="link btn-lg"
                     onClick={handleAddQuestion}
                     className="py-1"
                     onKeyPress={(e) => handleNewQuestion(e)}
                   >
-                    <BsPlusCircle size={20} /> {translate('questionnaire.new.question')}
+                    <BsPlusCircle size={20} className="mb-1" /> {translate('questionnaire.new.question')}
                   </Button>
                 </div>
                 <div className="d-flex align-items-center py-2 px-3 questionnaire-save-cancel-wrapper">
                   {keycloak.hasRealmRole(USER_ROLES.SUPER_ADMIN) &&
                     <>
-                      <Form.Group controlId="shareWithPhcWorker" className="mb-0 mr-4">
+                      <Form.Group controlId="shareWithPhcWorker" className="mb-0 me-4">
                         <Form.Check
                           name="share_with_phc_worker"
                           label={translate('common.share_with_phc_worker')}
-                          checked={formFields.share_with_phc_worker}
+                          checked={!!formFields.share_with_phc_worker}
                           onChange={handleCheck}
                           disabled={isTranslating}
                         />
                       </Form.Group>
-                      <Form.Group controlId="shareToHiLibrary" className="mb-0 mr-4">
+                      <Form.Group controlId="shareToHiLibrary" className="mb-0 me-4">
                         <Form.Check
                           name="share_to_hi_library"
                           label={translate('common.share_to_hi_library')}
                           value={true}
-                          checked={formFields.share_to_hi_library}
+                          checked={!!formFields.share_to_hi_library}
                           onChange={handleCheck}
                           disabled={isTranslating}
                         />
@@ -576,15 +577,15 @@ const CreateQuestionnaire = ({ translate }) => {
                     </>
                   }
                   <Button
-                    aria-label="Save"
+                    aria-label={translate('common.save')}
                     onClick={isUsed ? handleShowConfirm : handleSave}
                     disabled={isLoading}
                   >
                     {translate('common.save')}
                   </Button>
                   <Button
-                    aria-label="Cancel"
-                    className="ml-2"
+                    aria-label={translate('common.cancel')}
+                    className="ms-2"
                     variant="outline-dark"
                     as={Link}
                     to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE}
@@ -608,7 +609,7 @@ const CreateQuestionnaire = ({ translate }) => {
                       </Button>
                       <Button
                         onClick={handleReject}
-                        className="ml-2"
+                        className="ms-2"
                         variant="outline-primary"
                         disabled={isLoading}
                       >
@@ -617,16 +618,16 @@ const CreateQuestionnaire = ({ translate }) => {
                     </>
                   }
                   <Button
-                    className="ml-2"
-                    aria-label="Save"
+                    className="ms-2"
+                    aria-label={translate('common.save')}
                     onClick={handleSave}
                     disabled={isLoading || !(isEditableLanguage && !enableRejectApprove())}
                   >
                     {translate('common.save')}
                   </Button>
                   <Button
-                    aria-label="Cancel"
-                    className="ml-2"
+                    aria-label={translate('common.cancel')}
+                    className="ms-2"
                     variant="outline-dark"
                     as={Link}
                     to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE}

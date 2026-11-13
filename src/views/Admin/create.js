@@ -265,8 +265,8 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <fieldset>
-          <legend className="d-none">Admin type</legend>
-          <Form.Group as={Row}>
+          <legend className="d-none">{translate('common.admin_type')}</legend>
+          <Form.Group as={Row} className="mb-3">
             { keycloak.hasRealmRole(USER_ROLES.MANAGE_ORGANIZATION_ADMIN) && (
               <Col md={6}>
                 <Form.Check
@@ -311,12 +311,12 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
             )}
           </Form.Group>
         </fieldset>
-        <p className="text-muted font-italic">
+        <p className="text-muted fst-italic">
           { hintMessage }
         </p>
-        <Form.Group controlId="formEmail">
+        <Form.Group controlId="formEmail" className="mb-3">
           <Form.Label>{translate('common.email')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
             name="email"
             onChange={handleChange}
@@ -331,9 +331,9 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
           </Form.Control.Feedback>
         </Form.Group>
         {(formFields.type === USER_GROUPS.COUNTRY_ADMIN) && (
-          <Form.Group controlId="formCountry">
+          <Form.Group controlId="formCountry" className="mb-3">
             <Form.Label>{translate('common.country')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Select
               placeholder={translate('placeholder.country')}
               classNamePrefix="filter"
@@ -349,7 +349,7 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
               ]}
               onChange={(e) => handleSingleSelectChange('country_id', e.id)}
               styles={customSelectStyles}
-              aria-label="Country"
+              aria-label={translate('common.country')}
             />
             <Form.Control.Feedback type="invalid">
               { errorCountryMessage }
@@ -358,9 +358,9 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
         )}
         {(formFields.type === USER_GROUPS.CLINIC_ADMIN) && (
           <>
-            <Form.Group controlId="formRegion">
+            <Form.Group controlId="formRegion" className="mb-3">
               <Form.Label>{translate('common.region')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Select
                 placeholder={translate('placeholder.region')}
                 options={regionOptions}
@@ -369,15 +369,15 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
                 styles={customSelectStyles}
                 classNamePrefix="filter"
                 className={errorRegion ? 'is-invalid' : ''}
-                aria-label="Region"
+                aria-label={translate('common.region')}
               />
               <Form.Control.Feedback type="invalid">
                 { translate('error.region') }
               </Form.Control.Feedback>
             </Form.Group>
-            <Form.Group controlId="formProvince">
+            <Form.Group controlId="formProvince" className="mb-3">
               <Form.Label>{translate('common.province')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Select
                 placeholder={translate('placeholder.province')}
                 options={provinceOptions}
@@ -386,7 +386,7 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
                 styles={customSelectStyles}
                 classNamePrefix="filter"
                 className={errorProvince ? 'is-invalid' : ''}
-                aria-label="Province"
+                aria-label={translate('common.province')}
                 isDisabled={!formFields.region_id}
               />
               <Form.Control.Feedback type="invalid">
@@ -396,9 +396,9 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
           </>
         )}
         {formFields.type === USER_GROUPS.CLINIC_ADMIN && (
-          <Form.Group controlId="formClinic">
+          <Form.Group controlId="formClinic" className="mb-3">
             <Form.Label>{translate('common.clinic')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Select
               placeholder={translate('placeholder.clinic')}
               classNamePrefix="filter"
@@ -409,7 +409,7 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
               options={clinics?.data || []}
               onChange={(e) => handleSingleSelectChange('clinic_id', e ? e.id : '')}
               styles={customSelectStyles}
-              aria-label="Clinic"
+              aria-label={translate('common.clinic')}
               isDisabled={!formFields.province_id}
             />
             <Form.Control.Feedback type="invalid">
@@ -417,10 +417,10 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
             </Form.Control.Feedback>
           </Form.Group>
         )}
-        <Form.Row>
-          <Form.Group as={Col} controlId="formLastName">
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="formLastName" className="mb-3">
             <Form.Label>{translate('common.last_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="last_name"
               onChange={handleChange}
@@ -432,9 +432,9 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
               {translate('error.last_name')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group as={Col} controlId="formFirstName">
+          <Form.Group as={Col} controlId="formFirstName" className="mb-3">
             <Form.Label>{translate('common.first_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="first_name"
               onChange={handleChange}
@@ -446,7 +446,7 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
               {translate('error.first_name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

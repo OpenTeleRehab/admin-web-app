@@ -8,6 +8,13 @@ const getStaticPagesSuccess = (data, filters) => ({
   filters
 });
 
+const getPaginatedStaticPagesSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_STATIC_PAGES_SUCCESS',
+  data,
+  totalCount,
+  params
+});
+
 const getStaticPagesFail = () => ({
   type: 'GET_STATIC_PAGES_FAIL'
 });
@@ -65,6 +72,7 @@ const getFaqPageFail = () => ({
 export const mutation = {
   getStaticPagesRequest,
   getStaticPagesSuccess,
+  getPaginatedStaticPagesSuccess,
   getStaticPagesFail,
   createStaticPageRequest,
   createStaticPageSuccess,

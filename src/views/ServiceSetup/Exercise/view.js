@@ -43,7 +43,7 @@ const ViewExercise = ({ showView, handleViewClose, id }) => {
                 { exercise.files.map((mediaUpload, index) => (
                   <Carousel.Item key={index}>
                     { mediaUpload.fileType === 'audio/mpeg' &&
-                      <div className="img-thumbnail w-100 pt-2 pl-5 pr-5 bg-light audio-wrapper">
+                      <div className="img-thumbnail w-100 pt-2 ps-5 pe-5 bg-light audio-wrapper">
                         <audio controls className="w-100 mt-4">
                           <source src={mediaUpload.url || `${process.env.REACT_APP_API_BASE_URL}/file/${mediaUpload.id}`} type="audio/ogg" />
                         </audio>

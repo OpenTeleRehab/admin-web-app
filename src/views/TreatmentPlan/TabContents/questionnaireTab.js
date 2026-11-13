@@ -12,7 +12,7 @@ const QuestionnaireTab = ({ activities }) => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(60);
   const [questionnaires, setQuestionnaires] = useState([]);
   const [show, setShow] = useState(false);
   const [questionnaire, setQuestionnaire] = useState([]);

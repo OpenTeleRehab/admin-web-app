@@ -6,21 +6,23 @@ import { withLocalize } from 'react-localize-redux';
 import BasicTable from 'components/Table/basic';
 import { EditAction } from 'components/ActionIcons';
 import Dialog from 'components/Dialog';
-import { deleteOrganization, getOrganizations } from 'store/organization/actions';
+import { deleteOrganization, getPaginatedOrganizations } from 'store/organization/actions';
 import { renderStatusBadge } from '../../../utils/organization';
 import customColorScheme from '../../../utils/customColorScheme';
 import _ from 'lodash';
 
 const Organization = ({ translate, handleRowEdit }) => {
-  const { organizations } = useSelector((state) => state.organization);
+  const { paginatedOrganizations: organizations, totalCount } = useSelector((state) => state.organization);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const [deleteId, setDeleteId] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(getOrganizations());
-  }, [dispatch]);
+    dispatch(getPaginatedOrganizations({ page: currentPage + 1, page_size: pageSize }));
+  }, [dispatch, currentPage, pageSize]);
 
   const handleDeleteDialogClose = () => {
     setDeleteId(null);
@@ -50,14 +52,20 @@ const Organization = ({ translate, handleRowEdit }) => {
   ]);
 
   return (
-    <div className="card">
+    <>
       <BasicTable
+        showPagination={true}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalCount={totalCount}
         rows={organizations.map((organization, index) => {
           const action = (
             <EditAction onClick={() => handleRowEdit(organization.id)}/>
           );
           return {
-            id: index + 1,
+            id: currentPage * pageSize + index + 1,
             name: organization.name,
             admin_email: organization.admin_email,
             max_number_of_therapist: organization.max_number_of_therapist,
@@ -83,7 +91,7 @@ const Organization = ({ translate, handleRowEdit }) => {
         <p>{translate('common.delete_confirmation_message')}</p>
       </Dialog>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

@@ -8,7 +8,7 @@ import { JOB_STATUS } from 'variables/jobStatus';
 import { mutation } from 'store/mfaSetting/mutations';
 import CreateMfaPolicy from './create';
 import { EditAction, DeleteAction } from 'components/ActionIcons';
-import { getMfaSettings } from 'store/mfaSetting/actions';
+import { getPaginatedMfaSettings, refreshPaginatedMfaSettings } from 'store/mfaSetting/actions';
 import { USER_GROUPS } from 'variables/user';
 import customColorScheme from 'utils/customColorScheme';
 import { useDelete } from 'hooks/useDelete';
@@ -23,18 +23,20 @@ import _ from 'lodash';
 const MfaPolicy = ({ translate }) => {
   const dispatch = useDispatch();
   const { profile } = useSelector(state => state.auth);
-  const mfaSettings = useSelector(state => state.mfaSetting.mfaSettings);
+  const { paginatedMfaSettings: mfaSettings, totalCount } = useSelector(state => state.mfaSetting);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const [showEdit, setShowEdit] = useState(false);
-  const [editingMfa, setEditingMfa] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
   const { mutate: deleteMfa } = useDelete(END_POINTS.MFA_SETTING);
   const { showAlert } = useAlertDialog();
   const { showToast } = useToast();
   const { closeDialog } = useDialog();
 
   useEffect(() => {
-    dispatch(getMfaSettings());
-  }, []);
+    dispatch(getPaginatedMfaSettings({ page: currentPage + 1, page_size: pageSize }));
+  }, [dispatch, currentPage, pageSize]);
 
   useEffect(() => {
     const channel = pusher.subscribe(`user.${profile.id}.mfa`);
@@ -76,8 +78,8 @@ const MfaPolicy = ({ translate }) => {
     { name: 'action', title: translate('common.action') }
   ], [translate]);
 
-  const handleEdit = (record) => {
-    setEditingMfa(record);
+  const handleEdit = (id) => {
+    setEditingId(id);
     setShowEdit(true);
   };
 
@@ -90,7 +92,7 @@ const MfaPolicy = ({ translate }) => {
         dispatch(showSpinner(true));
         deleteMfa(id, {
           onSuccess: (res) => {
-            dispatch(getMfaSettings());
+            dispatch(refreshPaginatedMfaSettings());
             dispatch(showSpinner(false));
             closeDialog();
             showToast({
@@ -109,64 +111,68 @@ const MfaPolicy = ({ translate }) => {
 
   return (
     <>
-      <div className='no-gutters bg-white p-md-3'>
-        <BasicTable
-          rows={mfaSettings.map((mfaSetting) => {
-            const action = (
-              <div className='d-flex justify-content-center'>
-                <EditAction onClick={() => handleEdit(mfaSetting)} disabled={[JOB_STATUS.RUNNING, JOB_STATUS.QUEUED].includes(mfaSetting.progress_status)} />
-                <DeleteAction onClick={() => handleDelete(mfaSetting.id)} disabled={[JOB_STATUS.RUNNING, JOB_STATUS.QUEUED].includes(mfaSetting.progress_status)} />
-              </div>
-            );
+      <BasicTable
+        showPagination={true}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalCount={totalCount}
+        rows={mfaSettings.map((mfaSetting) => {
+          const action = (
+            <div className="d-flex justify-content-center gap-1">
+              <EditAction onClick={() => handleEdit(mfaSetting.id)} disabled={[JOB_STATUS.RUNNING, JOB_STATUS.QUEUED].includes(mfaSetting.progress_status)} />
+              <DeleteAction onClick={() => handleDelete(mfaSetting.id)} disabled={[JOB_STATUS.RUNNING, JOB_STATUS.QUEUED].includes(mfaSetting.progress_status)} />
+            </div>
+          );
 
-            return {
-              role: <Translate id={`common.${mfaSetting.role}`} />,
-              organizations: mfaSetting.organizations_name.join(', '),
-              countries: mfaSetting.countries.join(', '),
-              regions: mfaSetting.regions?.join(', '),
-              clinics: mfaSetting.clinics.join(', '),
-              phc_services: mfaSetting.phc_services?.join(', '),
-              attributes: (
-                <ul style={{ paddingLeft: '1rem', marginTop: 0, marginBottom: 0 }}>
+          return {
+            role: <Translate id={`common.${mfaSetting.role}`} />,
+            organizations: mfaSetting.organizations_name.join(', '),
+            countries: mfaSetting.countries.join(', '),
+            regions: mfaSetting.regions?.join(', '),
+            clinics: mfaSetting.clinics.join(', '),
+            phc_services: mfaSetting.phc_services?.join(', '),
+            attributes: (
+              <ul style={{ paddingLeft: '1rem', marginTop: 0, marginBottom: 0 }}>
+                <li>
+                  <strong>{translate('mfa.mfa_enforcement')}</strong>:{' '}
+                  <Translate id={`mfa.enforcement.${mfaSetting.mfa_enforcement}`} />
+                </li>
+                {mfaSetting && mfaSetting.mfa_expiration_duration && (
                   <li>
-                    <strong>{translate('mfa.mfa_enforcement')}</strong>:{' '}
-                    <Translate id={`mfa.enforcement.${mfaSetting.mfa_enforcement}`} />
+                    <strong>{translate('mfa.mfa_expiration_duration')}</strong>: {mfaSetting.mfa_expiration_duration} {mfaSetting.mfa_expiration_unit}
                   </li>
-                  {mfaSetting && mfaSetting.mfa_expiration_duration && (
-                    <li>
-                      <strong>{translate('mfa.mfa_expiration_duration')}</strong>: {mfaSetting.mfa_expiration_duration} {mfaSetting.mfa_expiration_unit}
-                    </li>
-                  )}
-                  {mfaSetting && mfaSetting.skip_mfa_setup_duration && (
-                    <li>
-                      <strong>{translate('mfa.skip_mfa_setup_duration')}</strong>: {mfaSetting.skip_mfa_setup_duration} {mfaSetting.skip_mfa_setup_unit}
-                    </li>
-                  )}
-                </ul>
-              ),
-              progress_status: mfaSetting.progress_status === JOB_STATUS.COMPLETED ? (
-                <Badge pill variant="success">
-                  {translate('mfa.progress.status.completed')}
-                </Badge>
-              ) : mfaSetting.progress_status === JOB_STATUS.FAILED ? (
-                <Badge pill variant="danger">
-                  {translate('mfa.progress.status.failed')}
-                </Badge>
-              ) : (
-                <Spinner animation="border" size="sm" variant="primary" />
-              ),
-              action
-            };
-          })}
-          columns={columns}
-        />
-      </div>
+                )}
+                {mfaSetting && mfaSetting.skip_mfa_setup_duration && (
+                  <li>
+                    <strong>{translate('mfa.skip_mfa_setup_duration')}</strong>: {mfaSetting.skip_mfa_setup_duration} {mfaSetting.skip_mfa_setup_unit}
+                  </li>
+                )}
+              </ul>
+            ),
+            progress_status: mfaSetting.progress_status === JOB_STATUS.COMPLETED ? (
+              <Badge pill bg="success">
+                {translate('mfa.progress.status.completed')}
+              </Badge>
+            ) : mfaSetting.progress_status === JOB_STATUS.FAILED ? (
+              <Badge pill bg="danger">
+                {translate('mfa.progress.status.failed')}
+              </Badge>
+            ) : (
+              <Spinner animation="border" size="sm" variant="primary" />
+            ),
+            action
+          };
+        })}
+        columns={columns}
+      />
 
-      {showEdit && editingMfa && (
+      {showEdit && editingId && (
         <CreateMfaPolicy
           show={showEdit}
           handleClose={() => setShowEdit(false)}
-          initialData={editingMfa}
+          editId={editingId}
         />
       )}
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }

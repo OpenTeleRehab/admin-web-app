@@ -169,7 +169,7 @@ const ActionRepeater = ({
                 </Col>
                 <Col xs={2} lg={2}>
                   <Button
-                    aria-label="Remove action"
+                    aria-label={translate('screening_questionnaire.action.remove')}
                     variant="outline-danger"
                     className="remove-btn d-flex align-items-center justify-content-center mt-1"
                     disabled={index < fields.length - 1 || untranslatable}
@@ -184,7 +184,7 @@ const ActionRepeater = ({
         )}
         <Card.Footer>
           <Button
-            aria-label="Add action"
+            aria-label={translate('screening_questionnaire.action.add')}
             className="px-0"
             variant="link"
             disabled={disableAddAction()}

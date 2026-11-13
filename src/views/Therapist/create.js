@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Col, Form } from 'react-bootstrap';
+import { Col, Form, Row } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate, Translate } from 'react-localize-redux';
@@ -222,9 +222,9 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formEmail">
+        <Form.Group controlId="formEmail" className="mb-3">
           <Form.Label>{translate('common.email')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
             name="email"
             onChange={handleChange}
@@ -238,7 +238,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
             {translate('error.email')}
           </Form.Control.Feedback>
         </Form.Group>
-        <Form.Group controlId="formPhone">
+        <Form.Group controlId="formPhone" className="mb-3">
           <label htmlFor="phone">{translate('common.phone')}</label>
           <PhoneInput
             inputProps={{
@@ -256,7 +256,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
             }}
           />
         </Form.Group>
-        <Form.Row>
+        <Row className="gx-2">
           <Form.Group as={Col} controlId="formCountry" className="mb-0">
             <Form.Label>{translate('common.country')}</Form.Label>
             <Form.Control
@@ -266,7 +266,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               disabled
             />
           </Form.Group>
-          <Form.Group controlId="formRegion">
+          <Form.Group controlId="formRegion" className="mb-3 col-auto">
             <Form.Label>{translate('common.region')}</Form.Label>
             <Form.Control
               name="region"
@@ -275,7 +275,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               disabled
             />
           </Form.Group>
-          <Form.Group controlId="formProvince">
+          <Form.Group controlId="formProvince" className="mb-3 col-auto">
             <Form.Label>{translate('common.province')}</Form.Label>
             <Form.Control
               name="province"
@@ -291,7 +291,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
                 data={{ defaultLimitedPatients: defaultOnGoingLimitPatient }}
               />
             </Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="limit_patient"
               type="number"
@@ -313,11 +313,11 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               />
             </p>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formLastName">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="formLastName" className="mb-3">
             <Form.Label>{translate('common.last_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="last_name"
               onChange={handleChange}
@@ -329,9 +329,9 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               {translate('error.last_name')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group as={Col} controlId="formFirstName">
+          <Form.Group as={Col} controlId="formFirstName" className="mb-3">
             <Form.Label>{translate('common.first_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="first_name"
               onChange={handleChange}
@@ -343,9 +343,9 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               {translate('error.first_name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formProfession">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="formProfession" className="mb-3">
             <Form.Label>{translate('common.profession')}</Form.Label>
             <Select
               placeholder={translate('placeholder.profession')}
@@ -361,10 +361,10 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               ]}
               onChange={(e) => handleSingleSelectChange('profession', e.id)}
               styles={customSelectStyles}
-              aria-label="Profession"
+              aria-label={translate('common.profession')}
             />
           </Form.Group>
-          <Form.Group as={Col} controlId="clinic">
+          <Form.Group as={Col} controlId="clinic" className="mb-3">
             <Form.Label>{translate('common.clinic')}</Form.Label>
             <Form.Control
               name="clinic"
@@ -373,9 +373,9 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               disabled
             />
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formLanguage">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="formLanguage" className="mb-3">
             <Form.Label>{translate('common.language')}</Form.Label>
             <Select
               placeholder={translate('placeholder.language')}
@@ -385,10 +385,10 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               options={[{ id: '', name: translate('placeholder.language') }, ...languages]}
               onChange={(e) => handleSingleSelectChange('language_id', e.id)}
               styles={customSelectStyles}
-              aria-label="Language"
+              aria-label={translate('common.language')}
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

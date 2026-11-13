@@ -6,7 +6,7 @@ import { useList } from 'hooks/useList';
 import { useTranslate } from 'hooks/useTranslate';
 import { useUpdate } from 'hooks/useUpdate';
 import { IApiClientResource } from 'interfaces/IApiClient';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Badge, Button } from 'react-bootstrap';
 import { END_POINTS } from 'variables/endPoint';
 import EditApiClient from './_Partials/createOrEdit';
@@ -25,7 +25,9 @@ const ApiClient = () => {
   const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const { showToast } = useToast();
   const { showAlert } = useAlertDialog();
-  const { data: apiClients } = useList<IApiClientResource>(END_POINTS.API_CLIENT);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
+  const { data: apiClients } = useList<IApiClientResource>(END_POINTS.API_CLIENT, { page: currentPage + 1, page_size: pageSize });
   const { mutate: updateApiClient } = useUpdate(`${END_POINTS.API_CLIENT}`);
   const { mutate: deleteApiClient } = useDelete(`${END_POINTS.API_CLIENT}`);
 
@@ -46,10 +48,10 @@ const ApiClient = () => {
     });
   };
 
-  const handleEdit = (apiClient: IApiClientResource) => {
+  const handleEdit = (id: number) => {
     openDialog({
       title: t('api_client.edit.title'),
-      content: <EditApiClient apiClient={apiClient} />
+      content: <EditApiClient apiClientId={id} />
     });
   };
 
@@ -105,19 +107,19 @@ const ApiClient = () => {
   const apiClientRows = useMemo(() => {
     return (apiClients?.data ?? []).map((ac) => {
       const action = (
-        <>
+        <div className="d-flex justify-content-center gap-1">
           {ac.active
             ? <EnabledAction onClick={() => handleSwitchStatus(ac.id)} />
             : <DisabledAction onClick={() => handleSwitchStatus(ac.id)} />
           }
-          <EditAction onClick={() => handleEdit(ac)} />
+          <EditAction onClick={() => handleEdit(ac.id)} />
           <DeleteAction onClick={() => handleDelete(ac.id)} />
-        </>
+        </div>
       );
 
       const allowIps = ac.allow_ips?.length ? ac.allow_ips.join(' / ') : null;
       const status = (
-        <Badge pill variant={ac.active ? 'success' : 'light'}>
+        <Badge pill bg={ac.active ? 'success' : 'light'}>
           {ac.active ? t('common.active') : t('common.inactive')}
         </Badge>
       );
@@ -139,16 +141,20 @@ const ApiClient = () => {
   }, [apiClients]);
 
   return (
-    <div className="card">
+    <>
       <CustomTable
         rows={apiClientRows}
         columns={columns}
         columnExtensions={columnExtensions}
         hideSearchFilter
-        hidePagination
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalCount={apiClients?.total ?? 0}
       />
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

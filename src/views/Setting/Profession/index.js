@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
 import { withLocalize } from 'react-localize-redux';
 
-import BasicTable from 'components/Table/basic';
+import CustomTable from 'components/Table';
 import { EditAction, DeleteAction } from 'components/ActionIcons';
 import { deleteProfession } from 'store/profession/actions';
 import Dialog from 'components/Dialog';
@@ -24,8 +24,8 @@ const Profession = ({ translate, handleRowEdit }) => {
   const [filters, setFilters] = useState([]);
   const dispatch = useDispatch();
   const invalidate = useInvalidate();
-  const { data: professions } = useList('profession/list', {
-    page: currentPage,
+  const { data: professions } = useList(END_POINTS.PROFESSION_LIST, {
+    page: currentPage + 1,
     page_size: pageSize,
     search: searchValue,
     filters
@@ -35,11 +35,7 @@ const Profession = ({ translate, handleRowEdit }) => {
     if (professions) {
       setTotalCount(professions.total);
     }
-  }, [professions]);
-
-  useEffect(() => {
-    setCurrentPage(0);
-  }, [pageSize, searchValue]);
+  }, [professions, pageSize, currentPage, searchValue, filters]);
 
   const handleDelete = (id) => {
     setDeleteId(id);
@@ -69,13 +65,13 @@ const Profession = ({ translate, handleRowEdit }) => {
 
   return (
     <div>
-      <BasicTable
+      <CustomTable
         rows={(professions?.data || []).map(profession => {
           const action = (
-            <>
+            <div className="d-flex justify-content-center gap-1">
               <EditAction onClick={() => handleRowEdit(profession.id)}/>
-              <DeleteAction className="ml-1" onClick={() => handleDelete(profession.id)} disabled={profession.isUsed}/>
-            </>
+              <DeleteAction onClick={() => handleDelete(profession.id)} disabled={profession.isUsed}/>
+            </div>
           );
           return {
             identity: profession.identity,
@@ -85,9 +81,6 @@ const Profession = ({ translate, handleRowEdit }) => {
           };
         })}
         columns={columns}
-        showSearch={true}
-        showPagination={true}
-        showFilter={true}
         pageSize={pageSize}
         setPageSize={setPageSize}
         currentPage={currentPage}

@@ -46,7 +46,7 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
 
   useEffect(() => {
     if (editId && healthConditionGroup) {
-      setFormFields({ ...formFields, health_condition_group: healthConditionGroup.title });
+      setFormFields({ ...formFields, health_condition_group: healthConditionGroup.title ?? '' });
     }
     // eslint-disable-next-line
   }, [editId, healthConditionGroup]);
@@ -124,7 +124,7 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
       disabled={!isEditableLanguage}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.show_language.version')}</Form.Label>
           <Select
             isDisabled={!editId}
@@ -137,9 +137,9 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
             aria-label={translate('common.show_language.version')}
           />
         </Form.Group>
-        <Form.Group>
+        <Form.Group className="mb-3">
           <Form.Label>{translate('setting.health_condition_group.title')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
             type="text"
             name="health_condition_group"
@@ -156,9 +156,9 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
           </Form.Control.Feedback>
         </Form.Group>
         {!editId &&
-          <Form.Group>
+          <Form.Group className="mb-3">
             <Form.Label>{translate('setting.health_condition_group.health_condition_value')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               type="text"
               name="health_condition_value"

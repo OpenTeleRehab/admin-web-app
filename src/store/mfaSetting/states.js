@@ -1,4 +1,6 @@
 export const initialState = {
-  mfaSettings: [],
-  mfaEnforcementValidation: null
+  mfaEnforcementValidation: null,
+  paginatedMfaSettings: [],
+  totalCount: 0,
+  tableParams: null
 };

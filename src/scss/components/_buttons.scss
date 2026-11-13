@@ -42,3 +42,13 @@ button {
 		}
 	}
 }
+
+// Match Bootstrap 4's button text color (see yiq-contrast in custom.scss).
+@each $color, $value in $theme-colors {
+	.btn-#{$color} {
+		--#{$prefix}btn-color: #{yiq-contrast($value)};
+		--#{$prefix}btn-hover-color: #{yiq-contrast($value)};
+		--#{$prefix}btn-active-color: #{yiq-contrast($value)};
+		--#{$prefix}btn-disabled-color: #{yiq-contrast($value)};
+	}
+}

@@ -133,10 +133,10 @@ const QuestionSetting = ({
     <div className="question-setting-popover">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div className="d-flex align-items-center">
-          <BsFillGearFill size={20} /> <span className="ml-2">{translate('setting')}</span>
+          <BsFillGearFill size={20} /> <span className="ms-2">{translate('setting')}</span>
         </div>
         <CloseButton
-          aria-label="Close question setting"
+          aria-label={translate('question.setting.close')}
           onClick={() => onClose(false)}
         />
       </div>
@@ -226,10 +226,10 @@ const QuestionSetting = ({
                     </Col>
                     <Col xs={1} sm={1}>
                       <Button
-                        aria-label="Remove condition"
+                        aria-label={translate('question.condition.remove')}
                         variant="link"
                         size="sm"
-                        className="text-danger px-0 ml-2"
+                        className="text-danger px-0 ms-2"
                         onClick={() => remove(index)}
                       >
                         <BsTrash size={20} />
@@ -238,7 +238,7 @@ const QuestionSetting = ({
                   </Row>
                 ))}
                 <Button
-                  aria-label="Add another condition"
+                  aria-label={translate('question.add_another_condition')}
                   onClick={handleAddCondition}
                 >
                   <BsPlus size={16} /> {translate('question.add_another_condition')}

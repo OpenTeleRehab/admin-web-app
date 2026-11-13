@@ -1,4 +1,21 @@
 /* make the customizations */
+@import '~bootstrap/scss/functions';
+
+@function yiq-contrast($background) {
+  $yiq: (red($background) * 299 + green($background) * 587 + blue($background) * 114) * 0.001;
+  @return if($yiq >= 150, $gray-900, $white);
+}
+
+// Newer dart-sass prints mixed colors as `rgb(50%, ...)`; encode `%` first so the
+// SVG data URIs built by escape-svg() stay valid.
+$escaped-characters: (
+  ("%", "%25"),
+  ("<", "%3c"),
+  (">", "%3e"),
+  ("#", "%23"),
+  ("(", "%28"),
+  (")", "%29"),
+);
 
 // Font
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
@@ -22,17 +39,6 @@ $light-grey: #cacfcc;
 $orange: #E35205;
 $error: #DC3545;
 $light-grey1: #ced4da;
-
-$theme-colors: (
-	"primary": $primary,
-	"secondary": $secondary,
-	"success": $green,
-	"info": $info,
-	"danger": $danger,
-	"light": $light,
-	"dark": $dark,
-	"info-light": $info-light
-);
 
 :export {
 	primary: $primary;
@@ -67,6 +73,30 @@ $zindex-toast: 1080;
 // Font size
 $h1-font-size: 1.5rem;
 $headings-line-height: 1.5rem;
+
+// Keep Bootstrap 4 defaults that Bootstrap 5 changed
+$grid-gutter-width: 30px;
+$link-decoration: none;
+$link-hover-decoration: underline;
+// Bootstrap 4's close "×" was smaller than Bootstrap 5's 1em .btn-close icon
+$btn-close-width: .75em;
+// Bootstrap 4's lighter card border (Bootstrap 5 uses rgba($black, .175))
+$card-border-color: rgba(#000, .125);
+// Bootstrap 4 card spacing (Bootstrap 5 shrank it to 1rem / .5rem 1rem)
+$card-spacer-y: 1.25rem;
+$card-spacer-x: 1.25rem;
+$card-cap-padding-y: .75rem;
+$card-cap-padding-x: 1.25rem;
+// Bootstrap 4 input border; Bootstrap 5's default checkbox/radio border is barely visible
+$input-border-color: #ced4da;
+$form-check-input-border: 1px solid rgba(#000, .25);
+
+@import '~bootstrap/scss/variables';
+@import '~bootstrap/scss/variables-dark';
+
+$theme-colors: map-merge($theme-colors, (
+	"info-light": $info-light
+));
 
 /* import bootstrap to set changes */
 @import '~bootstrap/scss/bootstrap';

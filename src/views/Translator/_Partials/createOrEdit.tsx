@@ -6,7 +6,7 @@ import { useTranslate } from 'hooks/useTranslate';
 import { ILanguageResource } from 'interfaces/ILanguage';
 import { ITranslatorRequest, ITranslatorResource } from 'interfaces/ITranslator';
 import { useEffect, useMemo } from 'react';
-import { Button, Col, Form } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import useDialog from 'components/V2/Dialog';
@@ -84,7 +84,7 @@ const CreateOrEditTranslator = ({ translator }: CreateOrEditTranslatorProps) => 
           placeholder={t('placeholder.edit_languages')}
           rules={{ required: t('error.edit_language') }}
         />
-        <Form.Row>
+        <Row className="gx-2">
           <Input
             as={Col}
             control={control}
@@ -101,7 +101,7 @@ const CreateOrEditTranslator = ({ translator }: CreateOrEditTranslatorProps) => 
             placeholder={t('placeholder.first_name')}
             rules={{ required: t('error.first_name') }}
           />
-        </Form.Row>
+        </Row>
       </DialogBody>
       <DialogFooter>
         <Button variant="primary" type='submit'>

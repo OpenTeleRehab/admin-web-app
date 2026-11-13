@@ -7,6 +7,13 @@ const getTermAndConditionsSuccess = (data) => ({
   data
 });
 
+const getPaginatedTermAndConditionsSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_TERM_AND_CONDITIONS_SUCCESS',
+  data,
+  totalCount,
+  params
+});
+
 const getTermAndConditionsFail = () => ({
   type: 'GET_TERM_AND_CONDITIONS_FAIL'
 });
@@ -64,6 +71,7 @@ const getPublishTermConditionFail = () => ({
 export const mutation = {
   getTermAndConditionsRequest,
   getTermAndConditionsSuccess,
+  getPaginatedTermAndConditionsSuccess,
   getTermAndConditionsFail,
   getTermAndConditionRequest,
   getTermAndConditionSuccess,

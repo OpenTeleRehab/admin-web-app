@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslate } from 'hooks/useTranslate';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { EditAction, DeleteAction } from 'components/V2/ActionIcons';
 import customColorScheme from '../../../utils/customColorScheme';
 import { useList } from 'hooks/useList';
@@ -20,7 +21,7 @@ import { useInvalidate } from 'hooks/useInvalidate';
 const PhcService = () => {
   const t = useTranslate();
   const { colorScheme } = useSelector((state: any) => state.colorScheme);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { showToast } = useToast();
   const { openDialog, closeDialog } = useDialog();
   const { showAlert } = useAlertDialog();
@@ -30,7 +31,7 @@ const PhcService = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [searchValue, setSearchValue] = useState('');
   const [filters, setFilters] = useState([]);
-  const { data: phcServices } = useList<IPHCService>(END_POINTS.PHC_SERVICES, { page_size: pageSize, search_value: searchValue, filters });
+  const { data: phcServices } = useList<IPHCService>(END_POINTS.PHC_SERVICES, { page: currentPage + 1, page_size: pageSize, search_value: searchValue, filters });
   const { mutate: deletePhcService } = useDelete(END_POINTS.PHC_SERVICES);
 
   useEffect(() => {
@@ -48,10 +49,10 @@ const PhcService = () => {
     { name: 'action', title: t('common.action') }
   ], [t]);
 
-  const handleEdit = (phcService: IPHCService) => {
+  const handleEdit = (phcServiceId: number) => {
     openDialog({
       title: t('phc_service.edit'),
-      content: <CreatePhcService phcService={phcService} />
+      content: <CreatePhcService phcServiceId={phcServiceId} />
     });
   };
 
@@ -96,10 +97,10 @@ const PhcService = () => {
   const rows = useMemo(() =>
     (phcServices?.data || []).map((phcService) => {
       const action = (
-        <>
-          <EditAction onClick={() => handleEdit(phcService)} />
+        <div className="d-flex justify-content-center gap-1">
+          <EditAction onClick={() => handleEdit(phcService.id)} />
           <DeleteAction onClick={() => handleDelete(phcService.id)} />
-        </>
+        </div>
       );
 
       return {

@@ -69,7 +69,7 @@ const HealthConditionCard = ({ activeHealthConditionGroup, active, setActive }) 
   return (
     <>
       <Card>
-        <Card.Header className="pl-4 d-flex justify-content-between align-items-start">
+        <Card.Header className="ps-4 d-flex justify-content-between align-items-start">
           <h5 className="m-0 text-truncate">{activeHealthConditionGroup.title}</h5>
           {keycloak.hasRealmRole(USER_ROLES.MANAGE_HEALTH_CONDITION) && (
             <Button

@@ -7,6 +7,13 @@ const getScreeningQuestionnairesSuccess = (data) => ({
   data
 });
 
+const getPaginatedScreeningQuestionnairesSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_SCREENING_QUESTIONNAIRES_SUCCESS',
+  data,
+  totalCount,
+  params
+});
+
 const getScreeningQuestionnairesFail = () => ({
   type: 'GET_SCREENING_QUESTIONNAIRES_FAIL'
 });
@@ -77,6 +84,7 @@ const deleteScreeningQuestionnaireFail = () => ({
 export const mutation = {
   getScreeningQuestionnairesRequest,
   getScreeningQuestionnairesSuccess,
+  getPaginatedScreeningQuestionnairesSuccess,
   getScreeningQuestionnairesFail,
   getScreeningQuestionnaireRequest,
   getScreeningQuestionnaireSuccess,
