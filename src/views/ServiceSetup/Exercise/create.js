@@ -575,6 +575,12 @@ const CreateExercise = ({ translate }) => {
                             placeholder={translate('exercise.sets.placeholder')}
                             value={formFields.sets}
                             onChange={handleChange}
+                            onKeyDown={(e) => {
+                              if (e.key === '-' || e.key === 'e') {
+                                e.preventDefault();
+                              }
+                            }}
+                            min={1}
                             isInvalid={setsError}
                             disabled={isTranslating}
                           />
@@ -591,6 +597,12 @@ const CreateExercise = ({ translate }) => {
                             placeholder={translate('exercise.reps.placeholder')}
                             value={formFields.reps}
                             onChange={handleChange}
+                            onKeyDown={(e) => {
+                              if (e.key === '-' || e.key === 'e') {
+                                e.preventDefault();
+                              }
+                            }}
+                            min={1}
                             isInvalid={repsError}
                             disabled={isTranslating}
                           />
