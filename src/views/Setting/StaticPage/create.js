@@ -204,14 +204,6 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
     }
   };
 
-  const platformOptions = [
-    {
-      value: '',
-      text: 'placeholder.platform'
-    },
-    ...settings.platforms.options
-  ];
-
   const customSelectStyles = {
     option: (provided) => ({
       ...provided,
@@ -275,7 +267,7 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
             className={errorPlatform ? 'is-invalid' : ''}
             value={settings.platforms.options.filter(option => option.value === formFields.platform)}
             getOptionLabel={option => translate(option.text)}
-            options={platformOptions}
+            options={settings.platforms.options}
             onChange={(e) => handleSingleSelectChange('platform', e.value)}
             styles={customSelectStyles}
             aria-label={translate('setting.translations.platform')}

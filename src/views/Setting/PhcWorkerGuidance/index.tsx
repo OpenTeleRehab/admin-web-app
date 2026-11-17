@@ -73,7 +73,7 @@ const PhcWorkerGuidance = () => {
     openDialog({
       title: t('phc_worker_guidance.title.edit'),
       content: <CreateEditPhcWorkerGuidance editId={id} />,
-      props: { size: 'lg' }
+      props: { size: 'lg', enforceFocus: false }
     });
   };
 
