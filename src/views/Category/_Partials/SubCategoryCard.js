@@ -27,6 +27,11 @@ const SubCategoryCard = ({ type, activeCategory, categories, active, setActive, 
     }
   }, [activeCategory, categories]);
 
+  // Clear the search value when switching tabs
+  useEffect(() => {
+    setSearchValue('');
+  }, [type]);
+
   // Filter categories by search value
   useEffect(() => {
     const value = searchValue.trim();

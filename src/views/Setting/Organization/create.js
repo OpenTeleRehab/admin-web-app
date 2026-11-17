@@ -79,6 +79,12 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
     setFormFields({ ...formFields, [name]: value });
   };
 
+  const handleNumberKeyDown = e => {
+    if (e.key === '-' || e.key === 'e') {
+      e.preventDefault();
+    }
+  };
+
   const handleConfirm = () => {
     let canSave = true;
 
@@ -255,6 +261,7 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
             <Form.Control
               name="max_number_of_therapist"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_number_of_therapist')}
@@ -273,6 +280,7 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
             <Form.Control
               name="max_number_of_phc_worker"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_number_of_phc_worker')}
@@ -291,6 +299,7 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
             <Form.Control
               name="max_ongoing_treatment_plan"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_ongoing_treatment_plan')}
@@ -309,6 +318,7 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
             <Form.Control
               name="max_phc_ongoing_treatment_plan"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_phc_ongoing_treatment_plan')}
@@ -327,6 +337,7 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
             <Form.Control
               name="max_sms_per_week"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_sms_per_week')}
@@ -345,6 +356,7 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
             <Form.Control
               name="max_phc_sms_per_week"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.phc_worker_max_sms_per_week')}

@@ -203,7 +203,7 @@ const Setting = ({ translate }) => {
         openDialog({
           title: translate('phc_worker_guidance.new'),
           content: <CreateEditPhcWorkerGuidance />,
-          props: { size: 'lg' }
+          props: { size: 'lg', enforceFocus: false }
         });
         break;
       case VIEW_API_CLIENT:

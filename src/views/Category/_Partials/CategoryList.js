@@ -38,6 +38,7 @@ const CategoryList = ({ type, translate }) => {
       setActiveCategory('');
       setActiveSub1(undefined);
       setActiveSub2(undefined);
+      setSearchValue('');
     }
   }, [type, dispatch]);
 

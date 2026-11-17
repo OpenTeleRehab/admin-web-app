@@ -28,6 +28,8 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
   const [errorCode, setErrorCode] = useState(false);
   const [errorName, setErrorName] = useState(false);
   const isEditableLanguage = useEditableLanguage(language);
+  const languageObj = languages.find(item => item.id === parseInt(language, 10));
+  const isDefaultLanguage = !!languageObj && languageObj.code === languageObj.fallback;
 
   const [formFields, setFormFields] = useState({
     code: '',
@@ -172,7 +174,7 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
               isInvalid={errorCode}
               value={formFields.code}
               maxLength={settings.textMaxLength}
-              disabled={!keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY)}
+              disabled={!keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY) || !isDefaultLanguage}
             />
             <Form.Control.Feedback type="invalid">
               {translate('error.assistive_technology.code')}
