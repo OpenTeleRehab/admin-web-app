@@ -294,7 +294,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                         {showFallbackText && answer.fallback &&
                                             <FallbackText translate={translate} text={questionnaire.questions[index].answers[answerIndex].fallback.description} />
                                         }
-                                        <Form.Check.Input type={translate('question.type.checkbox')} className="mt-3" disabled aria-label={translate('question.type.checkbox')} />
+                                        <Form.Check.Input type="checkbox" className="mt-3" disabled aria-label={translate('question.type.checkbox')} />
                                         <Form.Check.Label className="w-100">
                                           <Form.Group controlId={`formValue${answerIndex}`} className="mb-3">
                                             <Form.Control
@@ -493,7 +493,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                 </Form.Group>
                             }
                             <Form.Group controlId={`formCheckbox${index}`} className="mb-3">
-                              <Form.Check checked={question.mandatory} onChange={(event) => handleCheckboxChange(index, event)} type={translate('question.type.checkbox')} label={translate('question.mandatory')} aria-label={translate('question.type.checkbox')} disabled={disabled} />
+                              <Form.Check checked={question.mandatory} onChange={(event) => handleCheckboxChange(index, event)} type="checkbox" label={translate('question.mandatory')} aria-label={translate('question.type.checkbox')} disabled={disabled} />
                             </Form.Group>
                           </div>
                         </Card.Body>
