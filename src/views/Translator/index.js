@@ -184,7 +184,7 @@ const Translator = () => {
               )}
               <EditAction onClick={() => handleEdit(translator)} />
               <DeleteAction className="ms-1" onClick={() => handleDelete(translator.id)} disabled={parseInt(translator.id) === parseInt(profile.id) || translator.enabled} />
-              <MailSendAction onClick={() => handleSendMail(translator.id)} disabled={translator.last_login} />
+              {!isFederatedUser && <MailSendAction onClick={() => handleSendMail(translator.id)} disabled={translator.last_login} />}
             </>
           );
 
