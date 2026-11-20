@@ -1,4 +1,4 @@
-export const REFERRAL_STATUS = {
+export const REFERRAL_STATUS: any = {
   INVITED: 'invited',
   DECLINED: 'declined',
 };
