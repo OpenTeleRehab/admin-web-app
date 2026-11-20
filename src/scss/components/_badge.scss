@@ -4,3 +4,13 @@
 		color: yiq-contrast($value);
 	}
 }
+
+.badge.bg-invited {
+	background-color: $orangeDark;
+	color: $white;
+}
+
+.badge.bg-declined {
+	background-color: $danger;
+	color: $white;
+}

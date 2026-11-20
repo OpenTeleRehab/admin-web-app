@@ -128,13 +128,8 @@ const GuidancePage = ({ translate, handleRowEdit }) => {
                             )}
                           </div>
                         </Card.Header>
-                        <Card.Body className="d-flex justify-content-between">
+                        <Card.Body>
                           <div dangerouslySetInnerHTML={{ __html: guidancePage.content }} />
-                          <>
-                            <div>
-
-                            </div>
-                          </>
                         </Card.Body>
                       </Card>
                     </div>
