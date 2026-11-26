@@ -281,12 +281,12 @@ const Questionnaire = ({ translate }) => {
                 </>
               );
               return {
-                title: <span
-                  className="questionnaire-title"
-                  dangerouslySetInnerHTML={{
-                    __html: `<strong>${questionnaire.title}</strong><div class="description">${questionnaire.description}</div>`
-                  }}
-                />,
+                title: (
+                  <span className="questionnaire-title">
+                    <strong>{questionnaire.title}</strong>
+                    <div className="description">{questionnaire.description}</div>
+                  </span>
+                ),
                 number_of_question: questionnaire.questions.length,
                 action
               };

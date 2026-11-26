@@ -38,7 +38,7 @@ const settings = {
   },
   tinymce: {
     height: 500,
-    plugins: 'advlist autolink lists link image code charmap preview anchor searchreplace visualblocks fullscreen insertdatetime media table help wordcount',
+    plugins: 'advlist autolink lists link image code charmap preview searchreplace visualblocks fullscreen insertdatetime media table help wordcount',
     contentStyle: 'body { font-size:14px; }',
     toolbar: 'undo redo | blocks | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image | code | help',
     relativeUrls: false,
