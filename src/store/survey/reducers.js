@@ -7,6 +7,13 @@ export const survey = (state = initialState, action) => {
         surveys: action.data
       });
     }
+    case 'GET_PAGINATED_SURVEYS_SUCCESS': {
+      return Object.assign({}, state, {
+        paginatedSurveys: action.data,
+        totalCount: action.totalCount,
+        tableParams: action.params
+      });
+    }
     case 'GET_SURVEY_SUCCESS': {
       return Object.assign({}, state, {
         survey: action.data

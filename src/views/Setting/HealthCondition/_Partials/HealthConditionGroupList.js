@@ -44,6 +44,8 @@ const HealthConditionGroupList = ({ resultHealthConditionGroups, healthCondition
           return (
             <ListGroup.Item
               action
+              as="div"
+              role="button"
               key={healthConditionGroup.id}
               active={active && active.id === healthConditionGroup.id}
               onClick={() => setActive ? setActive(healthConditionGroup) : undefined}
@@ -52,7 +54,7 @@ const HealthConditionGroupList = ({ resultHealthConditionGroups, healthCondition
               <div>
                 {healthConditionGroup.title}{setActive ? ` (${healthConditionGroup.children})` : ''}
                 {!healthConditionGroup.is_used && (
-                  <Badge pill variant="light" className="ml-2">
+                  <Badge pill bg="light" className="ms-2">
                     {translate('setting.health_condition_group.not_inused')}
                   </Badge>
                 )}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { withLocalize } from 'react-localize-redux';
 import { Button, Col, Form, Row } from 'react-bootstrap';
+import FileInput from 'components/Form/FileInput';
 import { formatFileSize, toMB } from '../../../utils/file';
 import settings from '../../../settings';
 import { BsDownload } from 'react-icons/bs';
@@ -65,27 +66,26 @@ const UploadDisease = ({ translate, handleCloseUploadDialog, showUploadDialog, s
         { isLoading && <Spinner className="loading-icon" animation="border" variant="primary" /> }
         <Row>
           <Col>
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>{translate('disease.bulk_upload.instruction')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Row>
                 <Col sm={6} xl={5}>
-                  <Form.File custom>
-                    <Form.File.Input
-                      name='file'
-                      onChange={handleFileChange}
-                      isInvalid={fileError}
-                      accept="application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                      aria-label="File"
-                    />
-                    <Form.File.Label>{renderUploadFileName()}</Form.File.Label>
+                  <FileInput
+                    label={renderUploadFileName()}
+                    name='file'
+                    onChange={handleFileChange}
+                    isInvalid={fileError}
+                    accept="application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    aria-label={translate('common.file')}
+                  >
                     <Form.Control.Feedback type="invalid">
                       {file === undefined
                         ? translate('disease.bulk_upload.file.required')
                         : translate('disease.bulk_upload.file.max_size', { size: maxFileSize })
                       }
                     </Form.Control.Feedback>
-                  </Form.File>
+                  </FileInput>
                 </Col>
                 <Col sm={6} xl={5}>
                   <Button
@@ -93,7 +93,7 @@ const UploadDisease = ({ translate, handleCloseUploadDialog, showUploadDialog, s
                     download
                     href={TEMPLATE_URL.DISEASE}
                   >
-                    <BsDownload className="mr-3" size={30} />
+                    <BsDownload className="me-3" size={30} />
                     {translate('disease.bulk_upload.download_template')}
                   </Button>
                 </Col>

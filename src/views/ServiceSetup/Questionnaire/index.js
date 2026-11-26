@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { Row, Col, Card, Form, Accordion } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import Dialog from 'components/Dialog';
 import * as ROUTES from 'variables/routes';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import CustomTable from 'components/Table';
 import {
@@ -38,7 +39,7 @@ import customColorScheme from '../../../utils/customColorScheme';
 let timer = null;
 const Questionnaire = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { keycloak } = useKeycloak();
   const isTranslating = keycloak.hasRealmRole(USER_ROLES.TRANSLATE_QUESTIONNAIRE);
 
@@ -119,7 +120,7 @@ const Questionnaire = ({ translate }) => {
   };
 
   const handleEdit = (id) => {
-    history.push(ROUTES.QUESTIONNAIRE_EDIT.replace(':id', id));
+    navigate(ROUTES.QUESTIONNAIRE_EDIT.replace(':id', id));
   };
 
   const columns = [
@@ -193,7 +194,7 @@ const Questionnaire = ({ translate }) => {
             </Card.Header>
             <Card.Body>
               {isTranslating &&
-                <Form.Group>
+                <Form.Group className="mb-3">
                   <Form.Check
                     custom
                     type="checkbox"
@@ -204,7 +205,7 @@ const Questionnaire = ({ translate }) => {
                   />
                 </Form.Group>
               }
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
                 <Select
                   classNamePrefix="filter"
@@ -213,22 +214,22 @@ const Questionnaire = ({ translate }) => {
                   options={languages}
                   onChange={(e) => setLanguage(e.id)}
                   styles={customSelectStyles}
-                  aria-label="Language"
+                  aria-label={translate('common.language')}
                 />
               </Form.Group>
               <Accordion>
                 {
                   categoryTreeData.map(category => (
                     <Card key={category.value} className="mb-3 rounded">
-                      <Accordion.Toggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
-                        <span className="text-truncate pr-2">{category.label}</span>
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
+                      <AccordionToggle eventKey={category.value} className="d-flex align-items-center card-header border-0">
+                        <span className="text-truncate pe-2">{category.label}</span>
+                        <div className="ms-auto text-nowrap">
+                          <span className="me-3">
                             {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
                           </span>
                           <ContextAwareToggle eventKey={category.value.toString()} />
                         </div>
-                      </Accordion.Toggle>
+                      </AccordionToggle>
                       <Accordion.Collapse eventKey={category.value}>
                         <Card.Body>
                           <CheckboxTree
@@ -268,24 +269,24 @@ const Questionnaire = ({ translate }) => {
               const action = (
                 <>
                   { isTranslating && !!questionnaire.children &&
-                    <TranslateAction className="mr-1" onClick={() => {}} tooltip={'common.translation_suggested'} />
+                    <TranslateAction className="me-1" onClick={() => {}} tooltip={'common.translation_suggested'} />
                   }
                   <ViewAction onClick={() => handleView(questionnaire)} />
                   { (keycloak.hasRealmRole(USER_ROLES.SETUP_QUESTIONNAIRE) || isTranslating) &&
-                    <EditAction className="ml-1" onClick={() => handleEdit(questionnaire.id)} />
+                    <EditAction className="ms-1" onClick={() => handleEdit(questionnaire.id)} />
                   }
                   { keycloak.hasRealmRole(USER_ROLES.SETUP_QUESTIONNAIRE) && !isTranslating &&
-                    <DeleteAction className="ml-1" onClick={() => handleDelete(questionnaire.id)} />
+                    <DeleteAction className="ms-1" onClick={() => handleDelete(questionnaire.id)} />
                   }
                 </>
               );
               return {
-                title: <span
-                  className="questionnaire-title"
-                  dangerouslySetInnerHTML={{
-                    __html: `<strong>${questionnaire.title}</strong><div class="description">${questionnaire.description}</div>`
-                  }}
-                />,
+                title: (
+                  <span className="questionnaire-title">
+                    <strong>{questionnaire.title}</strong>
+                    <div className="description">{questionnaire.description}</div>
+                  </span>
+                ),
                 number_of_question: questionnaire.questions.length,
                 action
               };

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Form } from 'react-bootstrap';
+import { Button, Form, Row } from 'react-bootstrap';
 import { getTranslate } from 'react-localize-redux';
 import { useDispatch, useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { FaGlobe } from 'react-icons/fa';
 import { updateUserProfile } from 'store/auth/actions';
 import { USER_GROUPS } from 'variables/user';
@@ -17,7 +17,7 @@ const EdiInformation = ({ editId }) => {
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
-  const history = useHistory();
+  const navigate = useNavigate();
   const { profile } = useSelector((state) => state.auth);
   const countries = useSelector(state => state.country.countries);
   const languages = useSelector(state => state.language.languages);
@@ -57,7 +57,7 @@ const EdiInformation = ({ editId }) => {
   };
 
   const handleCancel = () => {
-    history.goBack();
+    navigate(-1);
   };
 
   const handleSave = () => {
@@ -83,7 +83,7 @@ const EdiInformation = ({ editId }) => {
       dispatch(updateUserProfile(data))
         .then((result) => {
           if (result) {
-            history.goBack();
+            navigate(-1);
           }
         });
     }
@@ -110,10 +110,10 @@ const EdiInformation = ({ editId }) => {
   return (
     <>
       <Form onKeyPress={(e) => handleFormSubmit(e)} className="my-4">
-        <Form.Row >
-          <Form.Group className="col-sm-2 md-4" controlId="formLastName">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-2 md-4" controlId="formLastName">
             <Form.Label>{translate('common.last_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="last_name"
               placeholder={translate('placeholder.last_name')}
@@ -125,9 +125,9 @@ const EdiInformation = ({ editId }) => {
               {translate('error.last_name')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group className="col-sm-2 md-4" controlId="formFirstName">
+          <Form.Group className="mb-3 col-sm-2 md-4" controlId="formFirstName">
             <Form.Label>{translate('common.first_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="first_name"
               placeholder={translate('placeholder.first_name')}
@@ -139,9 +139,9 @@ const EdiInformation = ({ editId }) => {
               {translate('error.first_name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formEmail">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formEmail">
             <Form.Label>{translate('common.email')}</Form.Label>
             <Form.Control
               name="email"
@@ -153,9 +153,9 @@ const EdiInformation = ({ editId }) => {
               {translate('error.email')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formGender">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formGender">
             <Form.Label>{translate('gender')}</Form.Label>
             <Select
               placeholder={translate('placeholder.gender')}
@@ -164,14 +164,14 @@ const EdiInformation = ({ editId }) => {
               getOptionLabel={option => translate(option.value)}
               options={[{ value: '', text: translate('placeholder.gender') }, ...settings.genders.options]}
               onChange={(e) => handleSingleSelectChange('gender', e.value)}
-              aria-label="Gender"
+              aria-label={translate('gender')}
             />
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formLanguage">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formLanguage">
             <Form.Label>
-              <FaGlobe className="mr-1" />
+              <FaGlobe className="me-1" />
               {translate('common.language')}
             </Form.Label>
             <Select
@@ -182,14 +182,14 @@ const EdiInformation = ({ editId }) => {
               options={[{ id: '', name: translate('placeholder.language') }, ...languages]}
               onChange={(e) => handleSingleSelectChange('language_id', e.id)}
               styles={customSelectStyles}
-              aria-label="Language"
+              aria-label={translate('common.language')}
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
 
         { profile.type !== USER_GROUPS.ORGANIZATION_ADMIN && (
-          <Form.Row>
-            <Form.Group className="col-sm-4 md-4" controlId="formCountry">
+          <Row className="gx-2">
+            <Form.Group className="mb-3 col-sm-4 md-4" controlId="formCountry">
               <Form.Label>{translate('common.country')}</Form.Label>
               <Select
                 isDisabled={true}
@@ -199,15 +199,15 @@ const EdiInformation = ({ editId }) => {
                 getOptionLabel={option => option.name}
                 options={countries}
                 styles={customSelectStyles}
-                aria-label="Country"
+                aria-label={translate('common.country')}
               />
             </Form.Group>
-          </Form.Row>
+          </Row>
         )}
 
         {profile.type === USER_GROUPS.CLINIC_ADMIN && (
-          <Form.Row>
-            <Form.Group className="col-sm-4 md-4" controlId="formClinic">
+          <Row className="gx-2">
+            <Form.Group className="mb-3 col-sm-4 md-4" controlId="formClinic">
               <Form.Label>{translate('common.clinic')}</Form.Label>
               <Select
                 isDisabled={true}
@@ -217,28 +217,28 @@ const EdiInformation = ({ editId }) => {
                 getOptionLabel={option => option.name}
                 options={clinics}
                 styles={customSelectStyles}
-                aria-label="Clinic"
+                aria-label={translate('common.clinic')}
               />
             </Form.Group>
-          </Form.Row>
+          </Row>
         )}
 
         {[USER_GROUPS.CLINIC_ADMIN, USER_GROUPS.PHC_SERVICE_ADMIN].includes(profile.type) && (
-          <Form.Row>
-            <Form.Group className="col-sm-4 md-4" controlId="formNotifiable">
+          <Row className="gx-2">
+            <Form.Group className="mb-3 col-sm-4 md-4" controlId="formNotifiable">
               <Form.Check
                 name="notifiable"
                 aria-label={translate('common.turn_on_notification')}
                 label={translate('common.turn_on_notification')}
                 type="checkbox"
-                checked={formFields.notifiable}
+                checked={!!formFields.notifiable}
                 onChange={handleCheckBoxChange}
               />
             </Form.Group>
-          </Form.Row>
+          </Row>
         )}
 
-        <Form.Row>
+        <div className="d-flex">
           <Button
             disabled={disabled}
             type="button"
@@ -249,13 +249,13 @@ const EdiInformation = ({ editId }) => {
           </Button>
 
           <Button
-            className="ml-2"
+            className="ms-2"
             variant="outline-dark"
             onClick={handleCancel}
           >
             {translate('common.cancel')}
           </Button>
-        </Form.Row>
+        </div>
       </Form>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>

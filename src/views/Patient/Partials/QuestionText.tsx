@@ -5,8 +5,8 @@ const QuestionText = ({ questionText, required }: { questionText: string, requir
 
   return (
     <div className='mb-2'>
-      <span dangerouslySetInnerHTML={{ __html: questionText }}/>
-      {isRequired && <span className="text-danger ml-1">*</span>}
+      <span>{questionText}</span>
+      {isRequired && <span className="text-danger ms-1">*</span>}
     </div>
   );
 };

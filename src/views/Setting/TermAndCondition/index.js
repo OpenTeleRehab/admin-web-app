@@ -11,7 +11,7 @@ import BasicTable from 'components/Table/basic';
 import { EditAction, PublishAction, ViewAction } from 'components/ActionIcons';
 import {
   getTermAndCondition,
-  getTermAndConditions,
+  getPaginatedTermAndConditions,
   publishTermAndCondition
 } from 'store/termAndCondition/actions';
 import { STATUS_VARIANTS, STATUSES } from 'variables/termAndCondition';
@@ -25,12 +25,14 @@ import GoogleTranslationAttribute from '../../../components/GoogleTranslationAtt
 
 const TermAndCondition = ({ translate, handleRowEdit }) => {
   const dispatch = useDispatch();
-  const { termAndConditions, termAndCondition } = useSelector(state => state.termAndCondition);
+  const { paginatedTermAndConditions: termAndConditions, totalCount, termAndCondition } = useSelector(state => state.termAndCondition);
   const { languages } = useSelector(state => state.language);
   const { profile } = useSelector(state => state.auth);
   const { colorScheme } = useSelector(state => state.colorScheme);
 
   const [termsConditionsData, setTermsConditionsData] = useState([]);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
   const [showPublishedDialog, setShowPublishedDialog] = useState(false);
   const [publishedId, setPublishedId] = useState(null);
   const [showViewDialog, setShowViewDialog] = useState(false);
@@ -63,8 +65,8 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
   }, [viewId, language, dispatch]);
 
   useEffect(() => {
-    dispatch(getTermAndConditions());
-  }, [dispatch]);
+    dispatch(getPaginatedTermAndConditions({ page: currentPage + 1, page_size: pageSize }));
+  }, [dispatch, currentPage, pageSize]);
 
   useEffect(() => {
     setTermsConditionsData(termAndConditions);
@@ -111,23 +113,29 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
   };
 
   return (
-    <div className="card">
+    <>
       <BasicTable
+        showPagination={true}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalCount={totalCount}
         rows={termsConditionsData.map(term => {
           const publishedDate = term.published_date;
           const action = (
-            <>
+            <div className="d-flex justify-content-center gap-1">
               <ViewAction onClick={() => handleViewContent(term.id)} />
               { (keycloak.hasRealmRole(USER_ROLES.MANAGE_TERM_CONDITION) || keycloak.hasRealmRole(USER_ROLES.TRANSLATE_TERM_CONDITION)) && (
-                <EditAction className="ml-1" onClick={() => handleRowEdit(term.id)} />
+                <EditAction onClick={() => handleRowEdit(term.id)} />
               )}
               { keycloak.hasRealmRole(USER_ROLES.MANAGE_TERM_CONDITION) && (
-                <PublishAction className="ml-1" onClick={() => handlePublish(term.id)} disabled={publishedDate} />
+                <PublishAction onClick={() => handlePublish(term.id)} disabled={publishedDate} />
               )}
-            </>
+            </div>
           );
           const status = term.status && (
-            <Badge pill variant={STATUS_VARIANTS[term.status]}>
+            <Badge pill bg={STATUS_VARIANTS[term.status]}>
               {translate('term_and_condition.status_' + term.status)}
             </Badge>
           );
@@ -158,7 +166,7 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
         cancelLabel={translate('common.close')}
         onCancel={handleViewContentClose}
       >
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.language')}</Form.Label>
           <Select
             placeholder={translate('placeholder.language')}
@@ -168,7 +176,7 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
             options={languages}
             onChange={(e) => setLanguage(e.id)}
             styles={customSelectStyles}
-            aria-label="Language"
+            aria-label={translate('common.language')}
           />
         </Form.Group>
         <div dangerouslySetInnerHTML={{ __html: termAndCondition.content }} />
@@ -177,7 +185,7 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
         )}
       </Dialog>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

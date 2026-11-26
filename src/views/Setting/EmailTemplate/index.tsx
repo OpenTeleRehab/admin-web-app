@@ -48,7 +48,7 @@ const EmailTemplate = () => {
   };
 
   return (
-    <div className="card">
+    <>
       <CustomTable
         rows={rows}
         columns={columns}
@@ -57,7 +57,7 @@ const EmailTemplate = () => {
         hidePagination
       />
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

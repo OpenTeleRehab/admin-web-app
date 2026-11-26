@@ -14,7 +14,8 @@ import { IRegionalAdminRequest, IUser } from 'interfaces/IUser';
 import { useEffect, useMemo } from 'react';
 import { Button, Col, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import { END_POINTS } from 'variables/endPoint';
 import { USER_GROUPS } from 'variables/user';
@@ -25,7 +26,7 @@ type CreateOrEditProps = {
 
 const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
   const t = useTranslate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
@@ -118,7 +119,7 @@ const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
   return (
     <Form onSubmit={onSubmit}>
       <DialogBody>
-        <Form.Group as={Row}>
+        <Form.Group as={Row} className="mb-3">
           <Col md={6}>
             <Form.Check
               name="type"
@@ -131,7 +132,7 @@ const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
             />
           </Col>
         </Form.Group>
-        <p className="text-muted font-italic">
+        <p className="text-muted fst-italic">
           {t('admin.hint_message_regional_admin')}
         </p>
         <Input

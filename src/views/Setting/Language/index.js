@@ -9,7 +9,7 @@ import Dialog from 'components/Dialog';
 import {
   autoTranslateLanguage,
   deleteLanguage,
-  getLanguages
+  getPaginatedLanguages
 } from 'store/language/actions';
 import customColorScheme from '../../../utils/customColorScheme';
 import _ from 'lodash';
@@ -17,7 +17,9 @@ import settings from '../../../settings';
 
 const Language = ({ translate, handleRowEdit }) => {
   const dispatch = useDispatch();
-  const languages = useSelector(state => state.language.languages);
+  const { paginatedLanguages: languages, totalCount } = useSelector(state => state.language);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
   const { colorScheme } = useSelector(state => state.colorScheme);
 
   const [columns] = useState([
@@ -33,8 +35,8 @@ const Language = ({ translate, handleRowEdit }) => {
   const [showAutoTranslateDialog, setShowAutoTranslateDialog] = useState(false);
 
   useEffect(() => {
-    dispatch(getLanguages());
-  }, [dispatch]);
+    dispatch(getPaginatedLanguages({ page: currentPage + 1, page_size: pageSize }));
+  }, [dispatch, currentPage, pageSize]);
 
   const handleDelete = (id) => {
     setDeleteId(id);
@@ -73,22 +75,27 @@ const Language = ({ translate, handleRowEdit }) => {
   };
 
   return (
-    <div className="card">
+    <>
       <BasicTable
+        showPagination={true}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalCount={totalCount}
         rows={languages.map(language => {
           const action = (
-            <>
+            <div className="d-flex justify-content-center gap-1">
               <TranslateAction
                 onClick={() => handleAutoTranslate(language.id)}
                 disabled={language.auto_translated || settings.autoTranslationExceptions.includes(language.code)}
               />
-              <EditAction className="ml-1" onClick={() => handleRowEdit(language.id)} />
+              <EditAction onClick={() => handleRowEdit(language.id)} />
               <DeleteAction
-                className="ml-1"
                 onClick={() => handleDelete(language.id)}
                 disabled={language.is_used}
               />
-            </>
+            </div>
           );
           return {
             id: language.id,
@@ -120,7 +127,7 @@ const Language = ({ translate, handleRowEdit }) => {
         <p>{translate('common.auto_translate_confirmation_message')}</p>
       </Dialog>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

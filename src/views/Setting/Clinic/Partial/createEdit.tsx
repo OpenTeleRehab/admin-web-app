@@ -9,9 +9,10 @@ import { useUpdate } from 'hooks/useUpdate';
 import { useOne } from 'hooks/useOne';
 import { useTranslate } from 'hooks/useTranslate';
 import { useEffect, useMemo } from 'react';
-import { Button, Form, Row, Col } from 'react-bootstrap';
+import { Button, Form, Row, Col, Spinner } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import PhoneInput from 'components/V2/Form/PhoneInput';
 import { END_POINTS } from 'variables/endPoint';
@@ -21,8 +22,9 @@ import { useList } from 'hooks/useList';
 import { IProvinceResource } from 'interfaces/IProvince';
 import { IRegion } from 'interfaces/IRegion';
 
-const CreateEditClinic = ({ clinic }: { clinic: any }) => {
-  const dispatch = useDispatch();
+const CreateEditClinic = ({ clinicId }: { clinicId?: number }) => {
+  const { data: clinic } = useOne<any>(END_POINTS.CLINIC, clinicId ?? null, { enabled: !!clinicId });
+  const dispatch = useAppDispatch();
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
@@ -80,10 +82,10 @@ const CreateEditClinic = ({ clinic }: { clinic: any }) => {
   }, [reset, clinic, setValue]);
 
   useEffect(() => {
-    if (profile && !clinic) {
+    if (profile && !clinicId) {
       setValue('region_id', profile.region_id);
     }
-  }, [profile, setValue, clinic]);
+  }, [profile, setValue, clinicId]);
 
   useEffect(() => {
     if (regionId) {
@@ -142,6 +144,16 @@ const CreateEditClinic = ({ clinic }: { clinic: any }) => {
     });
     }
   });
+
+  if (clinicId && !clinic) {
+    return (
+      <DialogBody>
+        <div className="text-center py-4">
+          <Spinner animation="border" />
+        </div>
+      </DialogBody>
+    );
+  }
 
   return (
     <Form onSubmit={onSubmit}>

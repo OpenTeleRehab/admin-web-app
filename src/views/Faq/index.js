@@ -4,8 +4,11 @@ import { getFaqPage } from 'store/staticPage/actions';
 import customColorScheme from '../../utils/customColorScheme';
 import _ from 'lodash';
 import GoogleTranslationAttribute from '../../components/GoogleTranslationAttribute';
+import { useTranslate } from 'hooks/useTranslate';
 
 const FaqPage = () => {
+  const t = useTranslate();
+
   const dispatch = useDispatch();
   const { profile } = useSelector(state => state.auth);
   const { faqPage } = useSelector(state => state.staticPage);
@@ -24,7 +27,7 @@ const FaqPage = () => {
         <div className="page-wrapper">
           {faqPage.file ? (
             <div className="position-relative">
-              <img src={`${process.env.REACT_APP_API_BASE_URL}/file/${faqPage.file_id}`} alt="banner" className="image-size"/>
+              <img src={`${process.env.REACT_APP_API_BASE_URL}/file/${faqPage.file_id}`} alt={t('common.banner')} className="image-size"/>
               <div className="p-3 position-absolute title-wrapper">
                 {faqPage.title}
               </div>

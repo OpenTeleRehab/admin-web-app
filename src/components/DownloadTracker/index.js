@@ -39,8 +39,8 @@ const DownloadTracker = ({ showDownloadTrackers, setShowDownloadTrackers }) => {
       <Modal.Header closeButton>
         <div className="d-flex justify-content-between align-items-center w-100">
           <Modal.Title>{ translate('common.download.history') }</Modal.Title>
-          <Button aria-label="Clear history" variant="primary" className="mr-3" onClick={handleClearHistory}>
-            <BsFillTrashFill size={20} className="mr-2" />
+          <Button aria-label={translate('common.download.history.clear')} disabled={downloadTrackers.length === 0} variant="primary" className="me-3" onClick={handleClearHistory}>
+            <BsFillTrashFill size={20} className="me-2" />
             { translate('common.download.history.clear') }
           </Button>
         </div>
@@ -56,14 +56,14 @@ const DownloadTracker = ({ showDownloadTrackers, setShowDownloadTrackers }) => {
                 className="d-flex justify-content-between align-items-start"
               >
                 <div className="ms-2 me-auto">
-                  <div className="font-weight-bold">{translate('export.name.' + downloadTracker.type)}</div>
+                  <div className="fw-bold">{translate('export.name.' + downloadTracker.type)}</div>
                   {moment(downloadTracker.created_at).local().format(settings.date_format + ' HH:mm:ss')}
                 </div>
                 {downloadTracker.status === ExportStatus.SUCCESS ? (
                   <OverlayTrigger
                     overlay={<Tooltip><Translate id="common.download" /></Tooltip>}
                   >
-                    <Button aria-label="Download" variant="link" className="p-0" onClick={() => handleDownload(downloadTracker)}>
+                    <Button aria-label={translate('common.download')} variant="link" className="p-0" onClick={() => handleDownload(downloadTracker)}>
                       <BsCloudDownload size={20} />
                     </Button>
                   </OverlayTrigger>
@@ -73,7 +73,7 @@ const DownloadTracker = ({ showDownloadTrackers, setShowDownloadTrackers }) => {
                   <OverlayTrigger
                     overlay={<Tooltip><Translate id="common.download.failed" /></Tooltip>}
                   >
-                    <Button aria-label="Download" variant="link" className="p-0">
+                    <Button aria-label={translate('common.download')} variant="link" className="p-0">
                       <BsFileBreak size={20} />
                     </Button>
                   </OverlayTrigger>

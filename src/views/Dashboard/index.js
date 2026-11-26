@@ -28,7 +28,7 @@ const Dashboard = () => {
 
   return (
     <>
-      <Button className="float-right mb-3" variant="primary" onClick={handleDownloadQuestionnaireResults}>
+      <Button className="float-end mb-3" variant="primary" onClick={handleDownloadQuestionnaireResults}>
         {translate('questionnaire.download_report')}
       </Button>
       <SupersetDashboard />

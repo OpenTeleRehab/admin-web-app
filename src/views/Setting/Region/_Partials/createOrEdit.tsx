@@ -14,19 +14,21 @@ import { ICountryResource } from 'interfaces/ICountry';
 import { ILimitation } from 'interfaces/ILimitation';
 import { IRegionResource } from 'interfaces/IRegion';
 import { useEffect, useMemo } from 'react';
-import { Button, Col, Form, Row } from 'react-bootstrap';
+import { Button, Col, Form, Row, Spinner } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import { END_POINTS } from 'variables/endPoint';
 import { USER_GROUPS } from 'variables/user';
 
 type CreateOrEditRegionProps = {
-  regionData: IRegionResource;
+  regionId?: number;
 }
 
-const CreateOrEditRegion = ({ regionData }: CreateOrEditRegionProps) => {
-  const dispatch = useDispatch();
+const CreateOrEditRegion = ({ regionId }: CreateOrEditRegionProps) => {
+  const { data: regionData } = useOne<IRegionResource>(END_POINTS.REGION, regionId ?? null, { enabled: !!regionId });
+  const dispatch = useAppDispatch();
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
@@ -89,6 +91,16 @@ const CreateOrEditRegion = ({ regionData }: CreateOrEditRegionProps) => {
       }
     });
   });
+
+  if (regionId && !regionData) {
+    return (
+      <DialogBody>
+        <div className="text-center py-4">
+          <Spinner animation="border" />
+        </div>
+      </DialogBody>
+    );
+  }
 
   return (
     <Form onSubmit={onSubmit}>

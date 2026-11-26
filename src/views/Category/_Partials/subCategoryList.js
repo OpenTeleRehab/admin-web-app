@@ -46,6 +46,8 @@ const SubCategoryList = ({ type, subCategories, categories, active, setActive, h
           return (
             <ListGroup.Item
               action
+              as="div"
+              role="button"
               key={sub.id}
               active={active && active.id === sub.id}
               onClick={() => setActive ? setActive(sub) : undefined}
@@ -54,7 +56,7 @@ const SubCategoryList = ({ type, subCategories, categories, active, setActive, h
               <div>
                 {sub.title}{setActive ? ` (${childSubCategories.length})` : ''}
                 {!sub.is_used && (
-                  <Badge pill variant="light" className="ml-2">
+                  <Badge pill bg="light" className="ms-2">
                     {translate('category.not_inused')}
                   </Badge>
                 )}

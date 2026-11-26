@@ -44,7 +44,7 @@ const ProfessionFilterCell = ({ filter, onFilter }) => {
         onChange={(e) => handleFilter(e.id)}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Profession"
+        aria-label={translate('common.profession')}
       />
     </th>
   );

@@ -27,7 +27,7 @@ const Checkbox = <T extends FieldValues>({
         const sanitizedControlId = name.replace(/\./g, '_');
 
         return (
-          <Form.Group controlId={sanitizedControlId}>
+          <Form.Group controlId={sanitizedControlId} className="mb-3">
             <Form.Check
               {...props}
               label={label}

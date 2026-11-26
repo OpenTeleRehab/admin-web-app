@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Col, Form, InputGroup } from 'react-bootstrap';
+import { Col, Form, InputGroup, Row } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
@@ -50,16 +50,16 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
   useEffect(() => {
     if (editId && organization.id) {
       setFormFields({
-        organization_name: organization.name,
+        organization_name: organization.name ?? '',
         type: organization.type,
-        admin_email: organization.admin_email,
-        sub_domain_name: organization.sub_domain_name,
-        max_number_of_therapist: organization.max_number_of_therapist,
-        max_number_of_phc_worker: organization.max_number_of_phc_worker,
-        max_ongoing_treatment_plan: organization.max_ongoing_treatment_plan,
-        max_phc_ongoing_treatment_plan: organization.max_phc_ongoing_treatment_plan,
-        max_sms_per_week: organization.max_sms_per_week,
-        max_phc_sms_per_week: organization.max_phc_sms_per_week
+        admin_email: organization.admin_email ?? '',
+        sub_domain_name: organization.sub_domain_name ?? '',
+        max_number_of_therapist: organization.max_number_of_therapist ?? '',
+        max_number_of_phc_worker: organization.max_number_of_phc_worker ?? '',
+        max_ongoing_treatment_plan: organization.max_ongoing_treatment_plan ?? '',
+        max_phc_ongoing_treatment_plan: organization.max_phc_ongoing_treatment_plan ?? '',
+        max_sms_per_week: organization.max_sms_per_week ?? '',
+        max_phc_sms_per_week: organization.max_phc_sms_per_week ?? ''
       });
     }
     // eslint-disable-next-line
@@ -77,6 +77,12 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
   const handleChange = e => {
     const { name, value } = e.target;
     setFormFields({ ...formFields, [name]: value });
+  };
+
+  const handleNumberKeyDown = e => {
+    if (e.key === '-' || e.key === 'e') {
+      e.preventDefault();
+    }
   };
 
   const handleConfirm = () => {
@@ -190,10 +196,10 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formName">
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="formName" className="mb-3">
             <Form.Label>{translate('organization.name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="organization_name"
               onChange={handleChange}
@@ -207,11 +213,11 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
               {translate('error.organization.name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formEmail">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="formEmail" className="mb-3">
             <Form.Label>{translate('organization.admin_email')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="admin_email"
               onChange={handleChange}
@@ -225,11 +231,11 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
               {translate('error.email')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="subDomainName">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="subDomainName" className="mb-3">
             <Form.Label>{translate('organization.sub_domain_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <InputGroup className="mb-3">
               <Form.Control
                 name="sub_domain_name"
@@ -241,22 +247,21 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
                 maxLength={settings.textMaxLength}
                 disabled={!!editId}
               />
-              <InputGroup.Append className="show-hide-password-btn">
-                <InputGroup.Text id="basic-addon1">.opentelerehab.com</InputGroup.Text>
-              </InputGroup.Append>
+              <InputGroup.Text id="basic-addon1">.opentelerehab.com</InputGroup.Text>
               <Form.Control.Feedback type="invalid">
                 {translate('error.organization.sub_domain_name')}
               </Form.Control.Feedback>
             </InputGroup>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="maxNumberOfTherapist">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="maxNumberOfTherapist" className="mb-3">
             <Form.Label>{translate('organization.max_number_of_therapist')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="max_number_of_therapist"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_number_of_therapist')}
@@ -267,14 +272,15 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
               {translate(errorMaxNumberOfTherapist || '')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="maxNumberOfPhcWorker">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="maxNumberOfPhcWorker" className="mb-3">
             <Form.Label>{translate('organization.max_number_of_phc_worker')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="max_number_of_phc_worker"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_number_of_phc_worker')}
@@ -285,14 +291,15 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
               {translate(errorMaxNumberOfPhcWorker || '')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="maxOngoingTreatmentPlan">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="maxOngoingTreatmentPlan" className="mb-3">
             <Form.Label>{translate('organization.max_ongoing_treatment_plan')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="max_ongoing_treatment_plan"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_ongoing_treatment_plan')}
@@ -303,14 +310,15 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
               {translate('error.organization.max_ongoing_treatment_plan')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="maxPhcOngoingTreatmentPlan">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="maxPhcOngoingTreatmentPlan" className="mb-3">
             <Form.Label>{translate('organization.max_phc_ongoing_treatment_plan')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="max_phc_ongoing_treatment_plan"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_phc_ongoing_treatment_plan')}
@@ -321,14 +329,15 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
               {translate('error.organization.max_phc_ongoing_treatment_plan')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="maxSmsPerWeek">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="maxSmsPerWeek" className="mb-3">
             <Form.Label>{translate('organization.max_sms_per_week')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="max_sms_per_week"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.max_sms_per_week')}
@@ -339,14 +348,15 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
               {translate('error.organization.max_sms_per_week')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="phcWorkerMaxSmsPerWeek">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="phcWorkerMaxSmsPerWeek" className="mb-3">
             <Form.Label>{translate('organization.max_phc_sms_per_week')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="max_phc_sms_per_week"
               onChange={handleChange}
+              onKeyDown={handleNumberKeyDown}
               type="number"
               min={0}
               placeholder={translate('placeholder.organization.phc_worker_max_sms_per_week')}
@@ -357,7 +367,7 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
               {translate('error.organization.phc_worker_max_sms_per_week')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

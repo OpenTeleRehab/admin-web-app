@@ -1,5 +1,8 @@
 export const initialState = {
   screeningQuestionnaires: [],
   screeningQuestionnaire: {},
-  publishQuestionnaires: []
+  publishQuestionnaires: [],
+  paginatedScreeningQuestionnaires: [],
+  totalCount: 0,
+  tableParams: null
 };

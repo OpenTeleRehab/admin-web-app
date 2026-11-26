@@ -7,6 +7,13 @@ const getDiseasesSuccess = (data) => ({
   data
 });
 
+const getPaginatedDiseasesSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_DISEASES_SUCCESS',
+  data,
+  totalCount,
+  params
+});
+
 const getDiseasesFail = () => ({
   type: 'GET_DISEASES_FAIL'
 });
@@ -78,6 +85,7 @@ export const mutation = {
   getDiseasesRequest,
   getDiseasesFail,
   getDiseasesSuccess,
+  getPaginatedDiseasesSuccess,
   createDiseaseRequest,
   createDiseaseSuccess,
   createDiseaseFail,

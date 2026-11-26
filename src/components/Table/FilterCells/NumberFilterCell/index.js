@@ -13,7 +13,7 @@ const NumberFilterCell = ({ filter, onFilter }) => {
         className="form-control"
         onChange={(e) => onFilter(e.target.value ? { value: e.target.value } : null)}
         placeholder={translate('common.search.placeholder')}
-        aria-label="Number"
+        aria-label={translate('common.number')}
         min={0}
         onKeyDown={(e) => {
           // Prevent typing minus or scientific notation

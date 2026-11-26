@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect, useRef } from 'react';
+import Chart from 'chart.js/auto';
 import { Bar } from 'react-chartjs-2';
 import DateRangePicker from 'react-bootstrap-daterangepicker';
 import settings from '../../../settings';
@@ -7,6 +8,7 @@ import { getTranslate } from 'react-localize-redux';
 import moment from 'moment';
 import _ from 'lodash';
 import { Accordion, Card, AccordionContext } from 'react-bootstrap';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { BsChevronRight, BsChevronDown } from 'react-icons/bs';
 import PropTypes from 'prop-types';
 import scssColors from 'scss/custom.scss';
@@ -75,8 +77,10 @@ const AdherenceTab = () => {
             type: 'line',
             label: translate('common.pain_level') + ' (%)',
             borderColor: scssColors.orange,
+            backgroundColor: scssColors.orange,
             borderWidth: 4,
             fill: false,
+            tension: 0.4,
             data: lineData
           },
           {
@@ -106,8 +110,8 @@ const AdherenceTab = () => {
   return (
     <div className="mb-3">
       <div className="card mt-4">
-        <div className="card-header form-row">
-          <div className="form-group col-xs-5">
+        <div className="card-header row gx-2">
+          <div className="mb-3 col-5">
             <label>{translate('common.time_range')}</label>
             <DateRangePicker
               ref={dateRangePickerRef}
@@ -125,7 +129,7 @@ const AdherenceTab = () => {
                 type="text"
                 className="form-control"
                 placeholder={translate('common.timerange.placeholder')}
-                aria-label="Time range"
+                aria-label={translate('common.time_range')}
               />
             </DateRangePicker>
           </div>
@@ -135,10 +139,29 @@ const AdherenceTab = () => {
             {graphData
               ? <Bar
                 data={graphData}
-                legend={{
-                  position: 'top',
-                  align: 'end',
-                  reverse: true
+                options={{
+                  plugins: {
+                    legend: {
+                      position: 'top',
+                      align: 'end',
+                      reverse: true,
+                      labels: {
+                        // Same white 2px box border for every item, regardless of the line's 4px orange border
+                        generateLabels: (chart) => Chart.defaults.plugins.legend.labels.generateLabels(chart)
+                          .map(item => ({ ...item, strokeStyle: 'white', lineWidth: 2 }))
+                      }
+                    },
+                    tooltip: {
+                      callbacks: {
+                        // Same for the tooltip color box
+                        labelColor: (context) => ({
+                          borderColor: 'white',
+                          backgroundColor: context.dataset.backgroundColor,
+                          borderWidth: 2
+                        })
+                      }
+                    }
+                  }
                 }}
               />
               : <div className="py-5 h5">{translate('common.no_data')}</div>
@@ -152,10 +175,10 @@ const AdherenceTab = () => {
             <div className="col-sm-6 mt-3" key={index}>
               <Accordion>
                 <Card>
-                  <Accordion.Toggle as={Card.Header} eventKey={index + 1} className="bg-blue-light-2 text-primary font-weight-bold d-flex align-items-center">
+                  <AccordionToggle as={Card.Header} eventKey={index + 1} className="bg-blue-light-2 text-primary fw-bold d-flex align-items-center">
                     <span>{moment(key).format(settings.date_format)}</span>
                     <ContextAwareToggle eventKey={(index + 1).toString()} />
-                  </Accordion.Toggle>
+                  </AccordionToggle>
                   <Accordion.Collapse eventKey={index + 1}>
                     <Card.Body>
                       <div className="row">
@@ -163,10 +186,10 @@ const AdherenceTab = () => {
                           completedExercises[key].map(exercise => {
                             return (
                               <div className="col-sm-6" key={index}>
-                                <span className="text-primary font-weight-bold">{exercise.title}</span>
-                                <ul className="pl-3 pt-3">
-                                  <li><span className="font-weight-bold">{translate('common.completed')}:</span> {exercise.sets || 0} {translate('common.sets')}, {exercise.reps || 0} {translate('common.reps')}</li>
-                                  <li><span className="font-weight-bold">{translate('common.pain_level')}:</span> {exercise.pain_level || 0}</li>
+                                <span className="text-primary fw-bold">{exercise.title}</span>
+                                <ul className="ps-3 pt-3">
+                                  <li><span className="fw-bold">{translate('common.completed')}:</span> {exercise.sets || 0} {translate('common.sets')}, {exercise.reps || 0} {translate('common.reps')}</li>
+                                  <li><span className="fw-bold">{translate('common.pain_level')}:</span> {exercise.pain_level || 0}</li>
                                 </ul>
                               </div>
                             );
@@ -188,13 +211,13 @@ const AdherenceTab = () => {
 export default AdherenceTab;
 
 const ContextAwareToggle = ({ eventKey }) => {
-  const currentEventKey = useContext(AccordionContext);
+  const { activeEventKey: currentEventKey } = useContext(AccordionContext);
 
-  if (currentEventKey === eventKey) {
-    return <BsChevronDown className="ml-auto" />;
+  if (currentEventKey != null && String(currentEventKey) === String(eventKey)) {
+    return <BsChevronDown className="ms-auto" />;
   }
 
-  return <BsChevronRight className="ml-auto" />;
+  return <BsChevronRight className="ms-auto" />;
 };
 
 ContextAwareToggle.propTypes = {

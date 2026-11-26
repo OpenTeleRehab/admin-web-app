@@ -66,7 +66,7 @@ const SectionRepeater = ({
                 {translate('questionnaire.section_number', { number: index + 1 })}
               </Card.Title>
               <Button
-                aria-label="Remove Section"
+                aria-label={translate('screening_questionnaire.delete_section')}
                 variant="link"
                 size="sm"
                 className="text-danger px-0"
@@ -81,7 +81,7 @@ const SectionRepeater = ({
             <Input
               control={control}
               name={`sections.${index}.title`}
-              label="Title"
+              label={translate('common.title')}
               placeholder={translate('questionnaire.title.placeholder')}
               disabled={!isEditableLanguage}
               rules={{ required: translate('questionnaire.title.required') }}
@@ -104,7 +104,7 @@ const SectionRepeater = ({
         </Card>
       ))}
       <Button
-        aria-label="Add Section"
+        aria-label={translate('questionnaire.new.section')}
         className="px-0"
         variant="link"
         disabled={untranslatable}

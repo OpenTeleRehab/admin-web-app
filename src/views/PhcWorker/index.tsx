@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { BsPlus } from 'react-icons/bs';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import CustomTable from 'components/Table';
 import EnabledStatus from 'components/EnabledStatus';
 import { DeleteAction, EditAction, EnabledAction, DisabledAction, MailSendAction, ResetUserOTPAction } from 'components/V2/ActionIcons';
@@ -36,7 +37,7 @@ import { useRole } from 'hooks/useRole';
 import { resetUserOTP } from 'store/mfaSetting/actions';
 
 const PhcWorker = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const t = useTranslate();
   const { showToast } = useToast();
   const { openDialog, closeDialog } = useDialog();
@@ -209,7 +210,7 @@ const PhcWorker = () => {
     (phcWorkers?.data || []).map(phcWorker => {
       const isFederatedUser = checkFederatedUser(phcWorker.email);
       const action = (
-        <>
+        <div className="d-flex gap-1">
           {keycloak.hasRealmRole(USER_ROLES.MANAGE_PHC_WORKER) && (
             // TODO: Disable enabled/disabled action if have patients as in therapist
             <>
@@ -218,7 +219,7 @@ const PhcWorker = () => {
                 : <DisabledAction onClick={() => handleSwitchStatus(phcWorker)} disabled={!!getTotalPatientByPhcWorker(phcWorker.id, patients?.data) || !phcWorker.last_login} />
               }
               <EditAction onClick={() => handleEdit(phcWorker)} />
-              <DeleteAction className="ml-1" onClick={() => handleDelete(phcWorker)} />
+              <DeleteAction onClick={() => handleDelete(phcWorker)} />
               {!isFederatedUser && (
                 <ResetUserOTPAction onClick={() => handleResetUserOTP(phcWorker.id)} />
               )}
@@ -226,9 +227,9 @@ const PhcWorker = () => {
             </>
           )}
           {keycloak.hasRealmRole(USER_ROLES.DELETE_PHC_WORKER) && (
-            <DeleteAction className="ml-1" onClick={() => handleDelete(phcWorker)} />
+            <DeleteAction onClick={() => handleDelete(phcWorker)} />
           )}
-        </>
+        </div>
       );
 
       return {
@@ -260,7 +261,7 @@ const PhcWorker = () => {
         {totalPhcWorkers != null && totalPhcWorkers < (profile?.phc_service?.phc_worker_limit ?? 0) && (
           <div className="btn-toolbar mb-2 mb-md-0">
             <Button variant="primary" onClick={handleCreate}>
-              <BsPlus size={20} className="mr-1" />
+              <BsPlus size={20} className="me-1" />
               {t('phc_worker.new')}
             </Button>
           </div>

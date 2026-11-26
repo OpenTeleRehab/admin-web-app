@@ -128,19 +128,19 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
       disabled={!isEditableLanguage}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.show_language.version')}</Form.Label>
-          <Form.Control as="select" value={editId ? language : ''} onChange={handleLanguageChange} disabled={!editId}>
+          <Form.Select value={editId ? language : ''} onChange={handleLanguageChange} disabled={!editId}>
             {languages.map((language, index) => (
               <option key={index} value={language.id}>
                 {language.name} {language.code === language.fallback && `(${translate('common.default')})`}
               </option>
             ))}
-          </Form.Control>
+          </Form.Select>
         </Form.Group>
-        <Form.Group controlId="title">
+        <Form.Group controlId="title" className="mb-3">
           <Form.Label>{translate('static_page.title')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
             name="title"
             onChange={handleChange}
@@ -155,9 +155,9 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
             {translate('error.static_page.title')}
           </Form.Control.Feedback>
         </Form.Group>
-        <Form.Group controlId="content">
+        <Form.Group controlId="content" className="mb-3">
           <Form.Label>{translate('term_and_condition.content')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Editor
             key={language}
             apiKey={process.env.REACT_APP_TYNIMCE_API_KEY}
@@ -197,7 +197,10 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
               height: settings.tinymce.height,
               plugins: settings.tinymce.plugins,
               content_style: settings.tinymce.contentStyle,
-              toolbar: settings.tinymce.toolbar
+              toolbar: settings.tinymce.toolbar,
+              relative_urls: settings.tinymce.relativeUrls,
+              remove_script_host: settings.tinymce.removeScriptHost,
+              promotion: false
             }}
             disabled={!isEditableLanguage}
             onEditorChange={handleEditorChange}

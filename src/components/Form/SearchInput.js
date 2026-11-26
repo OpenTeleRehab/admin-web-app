@@ -2,16 +2,19 @@ import React from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { BsSearch, BsX } from 'react-icons/bs';
 import PropTypes from 'prop-types';
+import { useTranslate } from 'hooks/useTranslate';
 
 const SearchInput = ({ name, value, placeholder, onChange, onClear }) => {
+  const t = useTranslate();
+
   return (
-    <Form.Group className="search-box-with-icon">
+    <Form.Group className="mb-3 search-box-with-icon">
       <BsSearch className="search-icon" />
       <Button
         variant="light"
         className="clear-btn"
         onClick={onClear}
-        aria-label="Clear"
+        aria-label={t('common.clear')}
       >
         <BsX size={18} />
       </Button>
@@ -20,7 +23,7 @@ const SearchInput = ({ name, value, placeholder, onChange, onClear }) => {
         value={value}
         placeholder={placeholder}
         onChange={onChange}
-        aria-label="Search"
+        aria-label={t('common.search.placeholder')}
       />
     </Form.Group>
   );

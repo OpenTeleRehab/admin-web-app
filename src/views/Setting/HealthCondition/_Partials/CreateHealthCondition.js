@@ -44,7 +44,7 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
 
   useEffect(() => {
     if (editId && healthCondition) {
-      setFormFields({ ...formFields, health_condition_value: healthCondition.title });
+      setFormFields({ ...formFields, health_condition_value: healthCondition.title ?? '' });
     }
     // eslint-disable-next-line
   }, [editId, healthCondition]);
@@ -119,7 +119,7 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
       disabled={!isEditableLanguage}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.show_language.version')}</Form.Label>
           <Select
             isDisabled={!editId}
@@ -133,24 +133,24 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
           />
         </Form.Group>
         {!editId && (
-          <Form.Group>
+          <Form.Group className="mb-3">
             <Form.Label>{translate('setting.health_condition_group.title')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               disabled
               type="text"
               name="health_condition_group"
               placeholder={translate('placeholder.enter_health_condition_group_name')}
-              value={activeHealthConditionGroup.title}
+              value={activeHealthConditionGroup.title ?? ''}
               aria-label={translate('placeholder.enter_health_condition_group_name')}
             />
           </Form.Group>
         )}
-        <Form.Group>
+        <Form.Group className="mb-3">
           {editId ? (
             <>
               <Form.Label>{translate('setting.health_condition.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 type="text"
                 name="health_condition_value"
@@ -169,7 +169,7 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
           ) : (
             <>
               <Form.Label>{translate('setting.health_condition.health_condition_value')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               <Form.Control
                 type="text"
                 name="health_condition_value"

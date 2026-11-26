@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   Form,
   InputGroup,
-  FormControl
+  FormControl,
+  Row
 } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
@@ -14,7 +15,7 @@ import { toMB } from '../../../utils/file';
 import { BsUpload, BsXCircle } from 'react-icons/bs';
 import { Editor } from '@tinymce/tinymce-react';
 
-import { SketchPicker } from 'react-color';
+import SketchPicker from '@uiw/react-color-sketch';
 import Select from 'react-select';
 import { File } from '../../../services/file';
 import scssColors from '../../../scss/custom.scss';
@@ -23,6 +24,8 @@ import GoogleTranslationAttribute from '../../../components/GoogleTranslationAtt
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
 import keycloak from '../../../utils/keycloak';
 import { useRole } from 'hooks/useRole';
+import { getManageableStaticPageTypes } from 'variables/staticPage';
+import { isRichTextEmpty } from 'utils/richText';
 
 const CreateStaticPage = ({ show, editId, handleClose }) => {
   const localize = useSelector((state) => state.localize);
@@ -39,13 +42,17 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
   const { languages } = useSelector(state => state.language);
   const { profile } = useSelector((state) => state.auth);
 
-  const { staticPage, filters } = useSelector(state => state.staticPage);
+  const { staticPage, filters, pageType } = useSelector(state => state.staticPage);
+
+  // New pages use the type selected in the list, if the user is allowed to manage it.
+  const manageableTypes = getManageableStaticPageTypes(hasAnyRole);
+  const createType = manageableTypes.includes(pageType) ? pageType : (manageableTypes[0] || '');
 
   const [language, setLanguage] = useState('');
   const isEditableLanguage = useEditableLanguage(language);
   const [formFields, setFormFields] = useState({
     platform: '',
-    url: keycloak.hasRealmRole(USER_ROLES.MANAGE_FAQ_STATIC_PAGE) ? 'faq' : keycloak.hasRealmRole(USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE) ? 'about-us' : '',
+    url: createType,
     private: false,
     title: '',
     background_color: '#fff',
@@ -72,12 +79,13 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
 
   useEffect(() => {
     if (editId && language) {
-      dispatch(getStaticPage(editId, language));
+      dispatch(getStaticPage(editId, language, pageType));
     }
-  }, [editId, language, dispatch]);
+  }, [editId, language, pageType, dispatch]);
 
   useEffect(() => {
-    if (editId && staticPage.id) {
+    // Only fill the form from the record being edited, never a stale one left in the store.
+    if (editId && staticPage && String(staticPage.id) === String(editId)) {
       setFormFields({
         title: staticPage.title || '',
         platform: staticPage.platform || '',
@@ -173,7 +181,7 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
       setErrorUrl(false);
     }
 
-    if (formFields.content === '') {
+    if (isRichTextEmpty(content)) {
       canSave = false;
       setErrorContent(true);
     } else {
@@ -202,14 +210,6 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
       }
     }
   };
-
-  const platformOptions = [
-    {
-      value: '',
-      text: translate('placeholder.platform')
-    },
-    ...settings.platforms.options
-  ];
 
   const customSelectStyles = {
     option: (provided) => ({
@@ -241,7 +241,7 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.show_language.version')}</Form.Label>
           <Select
             isDisabled={!editId}
@@ -251,45 +251,43 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
             options={languages}
             onChange={(e) => handleLanguageChange(e.id)}
             styles={customSelectStyles}
-            aria-label="Language"
+            aria-label={translate('common.language')}
           />
         </Form.Group>
-        <Form.Group controlId="formPrivate">
+        <Form.Group controlId="formPrivate" className="mb-3">
           <Form.Check
             name="private"
             onChange={handleCheck}
             value={true}
-            checked={formFields.private}
+            checked={!!formFields.private}
             label={translate('static_page.private')}
             disabled={!hasAnyRole([USER_ROLES.MANAGE_FAQ_STATIC_PAGE, USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE])}
           />
         </Form.Group>
-        <Form.Group controlId="formPlateForm">
+        <Form.Group controlId="formPlateForm" className="mb-3">
           <Form.Label>{translate('setting.translations.platform')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Select
             isDisabled={!keycloak.hasRealmRole(USER_ROLES.MANAGE_FAQ_STATIC_PAGE) && !keycloak.hasRealmRole(USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE)}
             placeholder={translate('placeholder.platform')}
             classNamePrefix="filter"
             className={errorPlatform ? 'is-invalid' : ''}
             value={settings.platforms.options.filter(option => option.value === formFields.platform)}
-            getOptionLabel={option => option.text}
-            options={platformOptions}
+            getOptionLabel={option => translate(option.text)}
+            options={settings.platforms.options}
             onChange={(e) => handleSingleSelectChange('platform', e.value)}
             styles={customSelectStyles}
-            aria-label="Platform"
+            aria-label={translate('setting.translations.platform')}
           />
           <Form.Control.Feedback type="invalid">
             {translate('error.static_page.platform')}
           </Form.Control.Feedback>
         </Form.Group>
-        <Form.Group controlId="url">
+        <Form.Group controlId="url" className="mb-3">
           <Form.Label>{translate('static_page.url')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <InputGroup className="mb-3">
-            <InputGroup.Prepend>
-              <InputGroup.Text id="basic-addon1">/</InputGroup.Text>
-            </InputGroup.Prepend>
+            <InputGroup.Text id="basic-addon1">/</InputGroup.Text>
             <FormControl
               name="url"
               placeholder={translate('placeholder.static_page.url')}
@@ -305,7 +303,7 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
             </Form.Control.Feedback>
           </InputGroup>
         </Form.Group>
-        <Form.Group controlId="formFile">
+        <Form.Group controlId="formFile" className="mb-3">
           <Form.Label>{translate('static_page.image')}</Form.Label>
           <Form.Control.Feedback type="invalid">
             {formFields.file !== undefined
@@ -330,14 +328,14 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
             {hasAnyRole([USER_ROLES.MANAGE_FAQ_STATIC_PAGE, USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE]) && (
               <div className="btn btn-sm bg-white btn-outline-primary text-primary position-relative overflow-hidden" >
                 <BsUpload size={15}/> {translate('static_page.media_upload')}
-                <input type="file" name="file" className="position-absolute upload-btn" onChange={handleFileChange} accept="image/*" aria-label="Upload" />
+                <input type="file" name="file" className="position-absolute upload-btn" onChange={handleFileChange} accept="image/*" aria-label={translate('common.upload')} />
               </div>
             )}
           </div>
         </Form.Group>
-        <Form.Group controlId="title">
+        <Form.Group controlId="title" className="mb-3">
           <Form.Label>{translate('static_page.title')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
             name="title"
             onChange={handleChange}
@@ -353,26 +351,26 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
           </Form.Control.Feedback>
         </Form.Group>
         {hasAnyRole([USER_ROLES.MANAGE_FAQ_STATIC_PAGE, USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE]) && (
-          <Form.Row>
-            <Form.Group controlId="background-color" className="col-md-6">
+          <Row className="gx-2">
+            <Form.Group controlId="background-color" className="mb-3 col-md-6">
               <Form.Label>{translate('static_page.background_color')}</Form.Label>
               <SketchPicker
                 onChange={handleBackgroundColorChange}
                 color={formFields.background_color}
               />
             </Form.Group>
-            <Form.Group controlId="text-color" className="col-md-6">
+            <Form.Group controlId="text-color" className="mb-3 col-md-6">
               <Form.Label>{translate('static_page.text_color')}</Form.Label>
               <SketchPicker
                 onChange={handleTextColorChange}
                 color={formFields.text_color}
               />
             </Form.Group>
-          </Form.Row>
+          </Row>
         )}
-        <Form.Group controlId="content">
+        <Form.Group controlId="content" className="mb-3">
           <Form.Label>{translate('term_and_condition.content')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Editor
             key={language}
             apiKey={process.env.REACT_APP_TYNIMCE_API_KEY}
@@ -412,7 +410,10 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
               height: settings.tinymce.height,
               plugins: settings.tinymce.plugins,
               content_style: settings.tinymce.contentStyle,
-              toolbar: settings.tinymce.toolbar
+              toolbar: settings.tinymce.toolbar,
+              relative_urls: settings.tinymce.relativeUrls,
+              remove_script_host: settings.tinymce.removeScriptHost,
+              promotion: false
             }}
             onEditorChange={handleEditorChange}
             disabled={!isEditableLanguage && !hasAnyRole([USER_ROLES.MANAGE_FAQ_STATIC_PAGE, USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE])}

@@ -32,35 +32,35 @@ const SuccessDialog = ({ apiKey, secretKey }: SuccessDialogProps) => {
     <>
       <DialogBody>
         <Alert variant='warning'>{t('api_client.success_dialog.alert_message')}</Alert>
-        <Form.Group>
+        <Form.Group className="mb-3">
           <Form.Label>{t('api_client.api_key')}</Form.Label>
           <InputGroup>
             <FormControl
               readOnly
               value={apiKey}
-              aria-label="API Key"
+              aria-label={t('api_client.api_key')}
             />
             <Button
               variant="outline-secondary"
               onClick={() => copyToClipboard(apiKey, 'api')}
             >
-              {copiedApi ? t('copied') : t('copy')}
+              {copiedApi ? t('common.copied') : t('common.copy')}
             </Button>
           </InputGroup>
         </Form.Group>
-        <Form.Group>
+        <Form.Group className="mb-3">
           <Form.Label>{t('api_client.secret_key')}</Form.Label>
           <InputGroup>
             <FormControl
               readOnly
               value={secretKey}
-              aria-label="Secret Key"
+              aria-label={t('api_client.secret_key')}
             />
             <Button
               variant="outline-secondary"
               onClick={() => copyToClipboard(secretKey, 'secret')}
             >
-              {copiedSecret ? t('copied') : t('copy')}
+              {copiedSecret ? t('common.copied') : t('common.copy')}
             </Button>
           </InputGroup>
         </Form.Group>

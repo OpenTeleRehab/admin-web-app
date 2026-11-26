@@ -3,5 +3,9 @@ export const initialState = {
   staticPages: [],
   staticPage: {},
   loading: false,
-  faqPage: []
+  faqPage: [],
+  paginatedStaticPages: [],
+  totalCount: 0,
+  tableParams: null,
+  pageType: null
 };

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Col, Form } from 'react-bootstrap';
+import { Col, Form, Row } from 'react-bootstrap';
+import FileInput from 'components/Form/FileInput';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
@@ -27,6 +28,8 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
   const [errorCode, setErrorCode] = useState(false);
   const [errorName, setErrorName] = useState(false);
   const isEditableLanguage = useEditableLanguage(language);
+  const languageObj = languages.find(item => item.id === parseInt(language, 10));
+  const isDefaultLanguage = !!languageObj && languageObj.code === languageObj.fallback;
 
   const [formFields, setFormFields] = useState({
     code: '',
@@ -58,9 +61,9 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
   useEffect(() => {
     if (editId && assistiveTechnology.id) {
       setFormFields({
-        code: assistiveTechnology.code,
-        name: assistiveTechnology.name,
-        description: assistiveTechnology.description
+        code: assistiveTechnology.code ?? '',
+        name: assistiveTechnology.name ?? '',
+        description: assistiveTechnology.description ?? ''
       });
       setFile(assistiveTechnology.file);
     }
@@ -149,20 +152,20 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
       disabled={!isEditableLanguage}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group controlId="formLanguage" className="mb-3">
           <Form.Label>{translate('common.show_language.version')}</Form.Label>
-          <Form.Control as="select" value={editId ? language : ''} onChange={handleLanguageChange} disabled={!editId}>
+          <Form.Select value={editId ? language : ''} onChange={handleLanguageChange} disabled={!editId}>
             {languages.map((language, index) => (
               <option key={index} value={language.id}>
                 {language.name} {language.code === language.fallback && `(${translate('common.default')})`}
               </option>
             ))}
-          </Form.Control>
+          </Form.Select>
         </Form.Group>
-        <Form.Row>
-          <Form.Group as={Col} controlId="code">
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="code" className="mb-3">
             <Form.Label>{translate('assistive_technology.code')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="code"
               onChange={handleChange}
@@ -171,15 +174,15 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
               isInvalid={errorCode}
               value={formFields.code}
               maxLength={settings.textMaxLength}
-              disabled={!keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY)}
+              disabled={!keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY) || !isDefaultLanguage}
             />
             <Form.Control.Feedback type="invalid">
               {translate('error.assistive_technology.code')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group as={Col} controlId="name">
+          <Form.Group as={Col} controlId="name" className="mb-3">
             <Form.Label>{translate('assistive_technology.name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="name"
               onChange={handleChange}
@@ -194,21 +197,20 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
               {translate('error.assistive_technology.name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col}>
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} className="mb-3">
             <Form.Label>{translate('assistive_technology.upload_file')}</Form.Label>
-            <Form.File custom>
-              <Form.File.Input
-                name="file"
-                onChange={handleFileChange}
-                accept="image/*"
-                aria-label="Upload File"
-                id="file"
-                onKeyPress={(event) => handleFileUpload(event)}
-                disabled={!keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY)}
-              />
-              <Form.File.Label>{renderUploadFileName()}</Form.File.Label>
+            <FileInput
+              label={renderUploadFileName()}
+              name="file"
+              onChange={handleFileChange}
+              accept="image/*"
+              aria-label={translate('assistive_technology.upload_file')}
+              id="file"
+              onKeyPress={(event) => handleFileUpload(event)}
+              disabled={!keycloak.hasRealmRole(USER_ROLES.MANAGE_ASSISTIVE_TECHNOLOGY)}
+            >
               {formFields.file === undefined &&
                 <Form.Control.Feedback type="invalid">
                   {translate('education_material.upload_file.required')}
@@ -217,7 +219,7 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
               {file &&
                 <Form.Text className="text-muted">
                   <a
-                    className="pl-2"
+                    className="ps-2"
                     href={`${process.env.REACT_APP_API_BASE_URL}/file/${file.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -226,11 +228,11 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
                   </a>
                 </Form.Text>
               }
-            </Form.File>
+            </FileInput>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="description">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group as={Col} controlId="description" className="mb-3">
             <Form.Label>{translate('assistive_technology.description')}</Form.Label>
             <Form.Control
               name="description"
@@ -241,7 +243,7 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
               disabled={!isEditableLanguage}
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

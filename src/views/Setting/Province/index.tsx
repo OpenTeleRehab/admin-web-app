@@ -4,7 +4,8 @@ import { useTranslate } from 'hooks/useTranslate';
 import EditProvince from './_Partials/createOrEdit';
 import { useList } from 'hooks/useList';
 import { useDelete } from 'hooks/useDelete';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import useToast from 'components/V2/Toast';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import { useAlertDialog } from 'components/V2/AlertDialog';
@@ -19,7 +20,7 @@ import { getClinics } from 'store/clinic/actions';
 import _ from 'lodash';
 
 const Province = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const t = useTranslate();
   const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const { showToast } = useToast();
@@ -29,7 +30,7 @@ const Province = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [searchValue, setSearchValue] = useState('');
-  const { data: provinces } = useList<IProvinceResource>(END_POINTS.PROVINCE, { page_size: pageSize, search_value: searchValue });
+  const { data: provinces } = useList<IProvinceResource>(END_POINTS.PROVINCE, { page: currentPage + 1, page_size: pageSize, search_value: searchValue });
   const { mutate: deleteProvince } = useDelete(END_POINTS.PROVINCE);
   const invalidate = useInvalidate();
 
@@ -48,10 +49,10 @@ const Province = () => {
     { name: 'action', title: t('common.action') }
   ], [t]);
 
-  const handleEdit = (provinceData: IProvinceResource) => {
+  const handleEdit = (provinceId: number) => {
     openDialog({
       title: t('province.edit'),
-      content: <EditProvince provinceData={provinceData} />,
+      content: <EditProvince provinceId={provinceId} />,
       props: { size: 'lg' }
     });
   };
@@ -108,10 +109,10 @@ const Province = () => {
   const rows = useMemo(() =>
     (provinces?.data || []).map((province) => {
       const action = (
-        <>
-          <EditAction onClick={() => handleEdit(province)} />
+        <div className="d-flex justify-content-center gap-1">
+          <EditAction onClick={() => handleEdit(province.id)} />
           <DeleteAction onClick={() => showConfirmDelete(province.id)} />
-        </>
+        </div>
       );
 
       return {

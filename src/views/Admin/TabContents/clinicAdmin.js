@@ -109,7 +109,7 @@ const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
         rows={users.map(user => {
           const isFederatedUser = checkFederatedUser(user.email);
           const action = (
-            <div className='d-flex justify-content-start'>
+            <div className="d-flex gap-1">
               {user.enabled
                 ? <EnabledAction onClick={() => handleSwitchStatus(user.id, 0)} />
                 : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1)} disabled={!user.last_login} />
@@ -118,7 +118,7 @@ const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
                 <ResetUserOTPAction onClick={() => handleResetUserOTP(user.id)} />
               )}
               <EditAction onClick={() => handleEdit(user.id)} />
-              <DeleteAction className="ml-1" onClick={() => handleDelete(user.id)} disabled={user.enabled} />
+              <DeleteAction onClick={() => handleDelete(user.id)} disabled={user.enabled} />
               {!isFederatedUser && <MailSendAction onClick={() => handleSendMail(user.id)} disabled={user.last_login} />}
             </div>
           );

@@ -7,6 +7,13 @@ const getAssistiveTechnologiesSuccess = (data) => ({
   data
 });
 
+const getPaginatedAssistiveTechnologiesSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_ASSISTIVE_TECHNOLOGIES_SUCCESS',
+  data,
+  totalCount,
+  params
+});
+
 const getAssistiveTechnologiesFail = () => ({
   type: 'GET_ASSISTIVE_TECHNOLOGIES_FAIL'
 });
@@ -75,6 +82,7 @@ const getAssistiveTechnologyPatientsFail = () => ({
 });
 
 export const mutation = {
+  getPaginatedAssistiveTechnologiesSuccess,
   getAssistiveTechnologiesRequest,
   getAssistiveTechnologiesSuccess,
   getAssistiveTechnologiesFail,

@@ -63,7 +63,7 @@ const AuditLogChangeTypeFilterCell = ({ filter, onFilter }) => {
         onChange={(e) => handleFilter(e.value)}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Change type"
+        aria-label={translate('audit_logs.type_of_changes')}
       />
     </th>
   );

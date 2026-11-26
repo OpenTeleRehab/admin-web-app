@@ -57,7 +57,7 @@ const StatusFilterCell = ({ filter, onFilter }) => {
         options={treatmentStatusData}
         onChange={(e) => handleFilter(e.value)}
         styles={customSelectStyles}
-        aria-label="Treatment status"
+        aria-label={translate('report.patient_raw_data.treatment_status')}
       />
     </th>
   );

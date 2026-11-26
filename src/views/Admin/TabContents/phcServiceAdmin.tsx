@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import EnabledStatus from 'components/EnabledStatus';
 import {
   EditAction,
@@ -28,7 +28,7 @@ import { checkFederatedUser } from 'utils/user';
 import { resetUserOTP } from 'store/mfaSetting/actions';
 
 const PhcServiceAdmin = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const t = useTranslate();
   const { showToast } = useToast();
   const { openDialog, closeDialog } = useDialog();
@@ -79,7 +79,7 @@ const PhcServiceAdmin = () => {
       {
         onSuccess: async (res) => {
           showToast({
-            title: t('user.resend_email.toast_title'),
+            title: t('toast_title.resend_admin_account'),
             message: t(res?.message),
             color: 'success'
           });
@@ -177,7 +177,7 @@ const PhcServiceAdmin = () => {
       (phcServiceAdmins?.data || []).map((phcServiceAdmin) => {
         const isFederatedUser = checkFederatedUser(phcServiceAdmin.email);
         const action = (
-          <>
+          <div className="d-flex gap-1">
             {phcServiceAdmin.enabled ? (
               <EnabledAction
                 onClick={() => handleSwitchStatus(phcServiceAdmin)}
@@ -190,7 +190,6 @@ const PhcServiceAdmin = () => {
             )}
             <EditAction onClick={() => handleEdit(phcServiceAdmin)} />
             <DeleteAction
-              className="ml-1"
               onClick={() => handleDelete(phcServiceAdmin.id)}
               disabled={phcServiceAdmin.enabled}
             />
@@ -205,7 +204,7 @@ const PhcServiceAdmin = () => {
                 disabled={phcServiceAdmin.last_login}
               />
             )}
-          </>
+          </div>
         );
 
         return {
@@ -246,6 +245,7 @@ const PhcServiceAdmin = () => {
         setFilters={setFilters}
         filters={filters}
         columns={columns}
+        columnExtensions={[{ columnName: 'action', align: 'left' }]}
         rows={rows}
       />
     </div>

@@ -75,17 +75,18 @@ const PatientReferral = ({ translate }: PatientReferralProps) => {
     { columnName: 'action', align: 'right' }
   ];
 
+  // Returns React nodes (not an HTML string) so names are escaped when rendered.
   const formatLeadSupplementaryPhc = (workers: string[] = []) => {
     if (!workers || workers.length === 0) return '';
 
     const [first, ...rest] = workers;
-    let display = `<b>${first}</b>`;
 
-    if (rest.length > 0) {
-      display += ' / ' + rest.join(' / ');
-    }
-
-    return display;
+    return (
+      <>
+        <b>{first}</b>
+        {rest.length > 0 && ' / ' + rest.join(' / ')}
+      </>
+    );
   };
 
   const onAccept = (referralId: number) => {
@@ -118,7 +119,7 @@ const PatientReferral = ({ translate }: PatientReferralProps) => {
             size="sm"
             disabled={pr.status === REFERRAL_STATUS.INVITED}
             variant='danger'
-            className="ml-1 d-flex justify-content-center align-items-center"
+            className="ms-1 d-flex justify-content-center align-items-center"
             onClick={() => onDecline(pr.id)}
           >
             <IoClose size={18} /> {translate('common.declined')}
@@ -131,9 +132,9 @@ const PatientReferral = ({ translate }: PatientReferralProps) => {
         last_name: pr.last_name,
         first_name: pr.first_name,
         date_of_birth: pr.date_of_birth ? moment(pr.date_of_birth).format('DD/MM/YYYY') : '',
-        phc_workers: <span dangerouslySetInnerHTML={{ __html: formatLeadSupplementaryPhc(pr.lead_and_supplementary_phc) }}></span>,
+        phc_workers: <span>{formatLeadSupplementaryPhc(pr.lead_and_supplementary_phc)}</span>,
         referred_by: pr.referred_by,
-        referral_status: <Badge pill variant='light'>{pr.status ? translate(`common.${pr.status}`) : ''}</Badge>,
+        referral_status: <Badge pill bg={REFERRAL_STATUS[pr.status?.toUpperCase()]}>{pr.status ? translate(`common.${pr.status}`) : ''}</Badge>,
         request_reason: pr.request_reason,
         therapist_reason: pr.therapist_reason,
         interview_history: <p className="text-primary" style={{ cursor: 'pointer' }} onClick={() => handleViewHistory(pr.patient_id)}>{translate('common.view_history')}</p>,

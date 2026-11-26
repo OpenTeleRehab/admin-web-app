@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Col, Form, Row } from 'react-bootstrap';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { getCountryName, getCountryIdentity } from 'utils/country';
 import { Therapist as therapistService } from 'services/therapist';
 
@@ -25,7 +26,7 @@ import { useList } from 'hooks/useList';
 
 const CreateEditPhcWorker = ({ phcWorker } : {phcWorker?: IPhcWorker}) => {
   const t = useTranslate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { showToast } = useToast();
   const { closeDialog } = useDialog();
   const countries = useSelector((state: any) => state.country.countries);

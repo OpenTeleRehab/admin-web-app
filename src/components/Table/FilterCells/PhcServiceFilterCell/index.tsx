@@ -39,7 +39,7 @@ const PhcServiceFilterCell = ({ onFilter } : { onFilter: (value: any) => void })
         onChange={(e) => handleFilter(e ? e.id : '')}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="PHC Service"
+        aria-label={t('common.phc_service')}
       />
     </th>
   );

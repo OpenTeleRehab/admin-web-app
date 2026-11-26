@@ -5,15 +5,14 @@ import {
   updateGuidancePages, getGuidancePages, deleteGuidance
 } from 'store/guidancePage/actions';
 import { useDispatch, useSelector } from 'react-redux';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
-import { DeleteAction } from 'components/ActionIcons';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { DeleteAction, EditAction } from 'components/ActionIcons';
 
 import { BsArrowsMove } from 'react-icons/bs';
 import {
   Button,
   Card
 } from 'react-bootstrap';
-import { FaEdit } from 'react-icons/fa/index';
 import Dialog from '../../../components/Dialog';
 import customColorScheme from '../../../utils/customColorScheme';
 import _ from 'lodash';
@@ -115,35 +114,22 @@ const GuidancePage = ({ translate, handleRowEdit }) => {
                                     variant="link"
                                     size="sm"
                                     className="text-dark drag-button"
-                                    aria-label="Drag button"
+                                    aria-label={translate('common.drag')}
                                   >
                                     <BsArrowsMove size={20}/>
                                   </Button>
                                 </div>
 
-                                <DeleteAction className="mr-2" onClick={() => handleDelete(guidancePage.id)} key={guidancePage.id} />
+                                <DeleteAction className="me-2" onClick={() => handleDelete(guidancePage.id)} key={guidancePage.id} />
                               </>
                             )}
                             {(keycloak.hasRealmRole(USER_ROLES.MANAGE_GUIDANCE_PAGE) || keycloak.hasRealmRole(USER_ROLES.TRANSLATE_GUIDANCE_PAGE)) && (
-                              <Button
-                                variant="link"
-                                size="sm"
-                                className="text-primary p-0"
-                                onClick={() => handleRowEdit(guidancePage.id)}
-                                aria-label="Edit"
-                              >
-                                <FaEdit size={20} />
-                              </Button>
+                              <EditAction onClick={() => handleRowEdit(guidancePage.id)} />
                             )}
                           </div>
                         </Card.Header>
-                        <Card.Body className="d-flex justify-content-between">
+                        <Card.Body>
                           <div dangerouslySetInnerHTML={{ __html: guidancePage.content }} />
-                          <>
-                            <div>
-
-                            </div>
-                          </>
                         </Card.Body>
                       </Card>
                     </div>

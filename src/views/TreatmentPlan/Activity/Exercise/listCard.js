@@ -77,7 +77,7 @@ const ListExerciseCard = ({ translate, exerciseObjs, lang, customExercises }) =>
                         </audio>
                       </div>
                     ) : (
-                      <img className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}?thumbnail=1`} alt="Exercise" />
+                      <img className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}?thumbnail=1`} alt={translate('common.exercise')} />
                     )
                   )
                 }

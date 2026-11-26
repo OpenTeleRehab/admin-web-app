@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { Switch, Route, Redirect } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { Spinner } from 'react-bootstrap';
 
 import PageLayout from 'layout/layout';
@@ -37,7 +37,6 @@ const routes = [
     title: 'dashboard',
     path: ROUTES.DASHBOARD,
     component: DashboardPage,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.VIEW_DASHBOARD]
   },
@@ -45,7 +44,6 @@ const routes = [
     title: 'admin',
     path: ROUTES.ADMIN,
     component: AdminPage,
-    exact: true,
     type: PRIVATE,
     roles: [
       USER_ROLES.MANAGE_ORGANIZATION_ADMIN,
@@ -58,7 +56,6 @@ const routes = [
     title: 'translator',
     path: ROUTES.TRANSLATOR,
     component: TranslatorPage,
-    exact: true,
     type: PRIVATE,
     roles: [
       USER_ROLES.MANAGE_TRANSLATOR
@@ -68,7 +65,6 @@ const routes = [
     title: 'therapist',
     path: ROUTES.THERAPIST,
     component: Therapist,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.MANAGE_THERAPIST, USER_ROLES.VIEW_THERAPIST_LIST]
   },
@@ -76,7 +72,6 @@ const routes = [
     title: 'common.phc_worker',
     path: ROUTES.PHC_WORKER,
     component: PhcWorker,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.MANAGE_PHC_WORKER, USER_ROLES.VIEW_PHC_WORKER_LIST]
   },
@@ -84,7 +79,6 @@ const routes = [
     title: 'patient',
     path: ROUTES.PATIENT,
     component: Patient,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.MANAGE_GLOBAL_PATIENT]
   },
@@ -92,21 +86,18 @@ const routes = [
     title: 'patient.detail',
     path: ROUTES.VIEW_PATIENT_DETAIL,
     component: ViewPatient,
-    exact: true,
     type: PRIVATE
   },
   {
     title: 'treatment_plan.detail',
     path: ROUTES.VIEW_TREATMENT_PLAN_DETAIL,
     component: ViewTreatmentPlan,
-    exact: true,
     type: PRIVATE
   },
   {
     title: 'service_setup',
     path: ROUTES.SERVICE_SETUP,
     component: ServiceSetupPage,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.SETUP_EXERCISE, USER_ROLES.TRANSLATE_EXERCISE, USER_ROLES.TRANSLATE_QUESTIONNAIRE, USER_ROLES.TRANSLATE_EDUCATIONAL_MATERIAL, USER_ROLES.VIEW_EXERCISE_LIST, USER_ROLES.VIEW_EDUCATIONAL_MATERIAL_LIST, USER_ROLES.VIEW_QUESTIONNAIRE_LIST]
   },
@@ -114,7 +105,6 @@ const routes = [
     title: 'exercise.create',
     path: ROUTES.EXERCISE_CREATE,
     component: CreateExercise,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.SETUP_EXERCISE]
   },
@@ -122,7 +112,6 @@ const routes = [
     title: 'exercise.edit',
     path: ROUTES.EXERCISE_EDIT,
     component: CreateExercise,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.SETUP_EXERCISE, USER_ROLES.TRANSLATE_EXERCISE]
   },
@@ -130,7 +119,6 @@ const routes = [
     title: 'education_material.create',
     path: ROUTES.EDUCATION_MATERIAL_CREATE,
     component: CreateEducationMaterial,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.SETUP_EDUCATIONAL_MATERIAL]
   },
@@ -138,7 +126,6 @@ const routes = [
     title: 'education_material.edit',
     path: ROUTES.EDUCATION_MATERIAL_EDIT,
     component: CreateEducationMaterial,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.SETUP_EDUCATIONAL_MATERIAL, USER_ROLES.TRANSLATE_EDUCATIONAL_MATERIAL]
   },
@@ -146,7 +133,6 @@ const routes = [
     title: 'questionnaire.create',
     path: ROUTES.QUESTIONNAIRE_CREATE,
     component: CreateQuestionnaire,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.SETUP_QUESTIONNAIRE]
   },
@@ -154,7 +140,6 @@ const routes = [
     title: 'questionnaire.edit',
     path: ROUTES.QUESTIONNAIRE_EDIT,
     component: CreateQuestionnaire,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.SETUP_QUESTIONNAIRE, USER_ROLES.TRANSLATE_QUESTIONNAIRE]
   },
@@ -162,7 +147,6 @@ const routes = [
     title: 'category',
     path: ROUTES.CATEGORY,
     component: CategoryPage,
-    exact: true,
     type: PRIVATE,
     roles: [USER_ROLES.SETUP_CATEGORY, USER_ROLES.TRANSLATE_CATEGORY, USER_ROLES.VIEW_CATEGORY_LIST]
   },
@@ -170,7 +154,6 @@ const routes = [
     title: 'setting',
     path: ROUTES.SETTING,
     component: Setting,
-    exact: true,
     type: PRIVATE,
     roles: SETTING_ROLES
   },
@@ -178,35 +161,30 @@ const routes = [
     title: 'profile',
     path: ROUTES.PROFILE,
     component: ProfilePage,
-    exact: true,
     type: PRIVATE
   },
   {
     title: 'faq',
     path: ROUTES.FAQ,
     component: FaqPage,
-    exact: true,
     type: PRIVATE
   },
   {
     title: 'term-condition',
     path: ROUTES.TC,
     component: TermConditionPage,
-    exact: true,
     type: PRIVATE
   },
   {
     title: 'privacy-policy',
     path: ROUTES.PP,
     component: PrivacyPolicyPage,
-    exact: true,
     type: PRIVATE
   },
   {
     title: 'audit_logs',
     path: ROUTES.AUDIT_LOGS,
     component: AuditLog,
-    exact: true,
     type: PRIVATE
   },
   {
@@ -219,28 +197,31 @@ const routes = [
 
 const RouteSwitch = () => {
   const { profile } = useSelector(state => state.auth);
-  const routeComponents = routes.map(({ path, component, exact, type, title, roles }, key) => {
+  const routeComponents = routes.map(({ path, component, type, title, roles }, key) => {
+    if (path === ROUTES.DASHBOARD && profile && profile.type === USER_GROUPS.SUPER_ADMIN) {
+      return (
+        <Route
+          path={path}
+          key="redirect-route"
+          element={<PrivateRoute path={path}><Navigate to={ROUTES.ADMIN} replace /></PrivateRoute>}
+        />
+      );
+    }
+
+    const page = <PageLayout component={component} title={title} />;
+
     return type === PUBLIC ? (
-      <Route exact={!!exact} path={path} key={key}>
-        <PageLayout component={component} title={title} />
-      </Route>
+      <Route path={path} key={key} element={page} />
     ) : (
-      <PrivateRoute exact={!!exact} path={path} key={key} roles={roles}>
-        <PageLayout component={component} title={title} />
-      </PrivateRoute>
+      <Route path={path} key={key} element={<PrivateRoute path={path} roles={roles}>{page}</PrivateRoute>} />
     );
   });
 
   return (
     <Suspense fallback={<Spinner animation="border" />}>
-      <Switch>
-        {profile && profile.type === USER_GROUPS.SUPER_ADMIN && (
-          <PrivateRoute exact path="/" key="redirect-route">
-            <Redirect to={ROUTES.ADMIN} />
-          </PrivateRoute>
-        )}
+      <Routes>
         {routeComponents}
-      </Switch>
+      </Routes>
     </Suspense>
   );
 };

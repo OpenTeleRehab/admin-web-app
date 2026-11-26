@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { Button, Col, Form, Row, Accordion, Card } from 'react-bootstrap';
+import FileInput from 'components/Form/FileInput';
+import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   approveTranslation,
@@ -35,7 +37,7 @@ import { useEditableLanguage } from 'hooks/useEditableLanguage';
 
 const CreateEducationMaterial = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { keycloak } = useKeycloak();
   const { maxFileSize } = settings.educationMaterial;
@@ -167,7 +169,7 @@ const CreateEducationMaterial = ({ translate }) => {
         dispatch(updateEducationMaterial(id, { ...formFields, categories: serializedSelectedCats, lang: language }))
           .then(result => {
             if (result) {
-              history.push(ROUTES.SERVICE_SETUP_EDUCATION);
+              navigate(ROUTES.SERVICE_SETUP_EDUCATION);
             }
             setIsLoading(false);
           });
@@ -175,7 +177,7 @@ const CreateEducationMaterial = ({ translate }) => {
         dispatch(createEducationMaterial({ ...formFields, categories: serializedSelectedCats, lang: language }))
           .then(result => {
             if (result) {
-              history.push(ROUTES.SERVICE_SETUP_EDUCATION);
+              navigate(ROUTES.SERVICE_SETUP_EDUCATION);
             }
             setIsLoading(false);
           });
@@ -273,7 +275,7 @@ const CreateEducationMaterial = ({ translate }) => {
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <Row>
           <Col sm={12} xl={11}>
-            <Form.Group controlId="formLanguage">
+            <Form.Group controlId="formLanguage" className="mb-3">
               <Form.Label>{translate('common.show_language.version')}</Form.Label>
               {!isTranslating ? (
                 <Select
@@ -284,7 +286,7 @@ const CreateEducationMaterial = ({ translate }) => {
                   options={languages}
                   onChange={(e) => setLanguage(e.id)}
                   styles={customSelectStyles}
-                  aria-label="language"
+                  aria-label={translate('common.language')}
                 />
               ) : (
                 <SelectLanguage
@@ -298,9 +300,9 @@ const CreateEducationMaterial = ({ translate }) => {
                 />
               )}
             </Form.Group>
-            <Form.Group controlId="formTitle">
+            <Form.Group controlId="formTitle" className="mb-3">
               <Form.Label>{translate('education_material.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               {showFallbackText && educationMaterial.fallback &&
                   <FallbackText translate={translate} text={educationMaterial.fallback.title} />
               }
@@ -318,21 +320,20 @@ const CreateEducationMaterial = ({ translate }) => {
               </Form.Control.Feedback>
             </Form.Group>
 
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>{translate('education_material.upload_file')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
-              <Form.File custom>
-                <Form.File.Input
-                  name='file'
-                  onChange={handleFileChange}
-                  isInvalid={fileError}
-                  accept={settings.educationMaterial.acceptFileTypes}
-                  aria-label="File"
-                  id="file"
-                  onKeyPress={(event) => handleFileUpload(event)}
-                  disabled={isTranslating}
-                />
-                <Form.File.Label>{renderUploadFileName()}</Form.File.Label>
+              <span className="text-dark ms-1">*</span>
+              <FileInput
+                label={renderUploadFileName()}
+                name='file'
+                onChange={handleFileChange}
+                isInvalid={fileError}
+                accept={settings.educationMaterial.acceptFileTypes}
+                aria-label={translate('common.file')}
+                id="file"
+                onKeyPress={(event) => handleFileUpload(event)}
+                disabled={isTranslating}
+              >
                 <Form.Control.Feedback type="invalid">
                   {formFields.file === undefined
                     ? translate('education_material.upload_file.required')
@@ -344,7 +345,7 @@ const CreateEducationMaterial = ({ translate }) => {
                   <Form.Text className="text-muted">
                     {translate(materialFile.fileGroupType)}:
                     <a
-                      className="pl-2"
+                      className="ps-2"
                       href={`${process.env.REACT_APP_API_BASE_URL}/file/${materialFile.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -353,22 +354,22 @@ const CreateEducationMaterial = ({ translate }) => {
                     </a>
                   </Form.Text>
                 )}
-              </Form.File>
+              </FileInput>
             </Form.Group>
 
             <Accordion className="material-category-wrapper" defaultActiveKey={1}>
               {
                 categoryTreeData.map((category, index) => (
                   <Card key={index}>
-                    <Accordion.Toggle eventKey={(index + 1).toString()} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslating}>
+                    <AccordionToggle eventKey={(index + 1).toString()} className="d-flex align-items-center card-header border-0" onKeyPress={(event) => event.key === 'Enter' && event.stopPropagation()} disabled={isTranslating}>
                       {category.label}
-                      <div className="ml-auto">
-                        <span className="mr-3">
+                      <div className="ms-auto">
+                        <span className="me-3">
                           {selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('category.selected')}
                         </span>
                         <ContextAwareToggle eventKey={(index + 1).toString()} />
                       </div>
-                    </Accordion.Toggle>
+                    </AccordionToggle>
                     <Accordion.Collapse eventKey={!isTranslating ? (index + 1).toString() : ''}>
                       <Card.Body>
                         <CheckboxTree
@@ -400,21 +401,21 @@ const CreateEducationMaterial = ({ translate }) => {
               <div className="d-flex align-items-center py-2 px-3 questionnaire-save-cancel-wrapper">
                 {keycloak.hasRealmRole(USER_ROLES.SUPER_ADMIN) &&
                   <>
-                    <Form.Group controlId="shareWithPhcWorker" className="mb-0 mr-4">
+                    <Form.Group controlId="shareWithPhcWorker" className="mb-0 me-4">
                       <Form.Check
                         name="share_with_phc_worker"
                         label={translate('common.share_with_phc_worker')}
-                        checked={formFields.share_with_phc_worker}
+                        checked={!!formFields.share_with_phc_worker}
                         onChange={handleCheck}
                         disabled={isTranslating}
                       />
                     </Form.Group>
-                    <Form.Group controlId="shareToHiLibrary" className="mb-0 mr-4">
+                    <Form.Group controlId="shareToHiLibrary" className="mb-0 me-4">
                       <Form.Check
                         name="share_to_hi_library"
                         label={translate('common.share_to_hi_library')}
                         value={true}
-                        checked={formFields.share_to_hi_library}
+                        checked={!!formFields.share_to_hi_library}
                         onChange={handleCheck}
                         disabled={isTranslating}
                       />
@@ -431,7 +432,7 @@ const CreateEducationMaterial = ({ translate }) => {
                     </Button>
                     <Button
                       onClick={handleReject}
-                      className="ml-2"
+                      className="ms-2"
                       variant="outline-primary"
                       disabled={isLoading}
                     >
@@ -440,14 +441,14 @@ const CreateEducationMaterial = ({ translate }) => {
                   </>
                 }
                 <Button
-                  className="ml-2"
+                  className="ms-2"
                   onClick={handleSave}
                   disabled={isLoading || !(isEditableLanguage && !enableRejectApprove())}
                 >
                   {translate('common.save')}
                 </Button>
                 <Button
-                  className="ml-2"
+                  className="ms-2"
                   variant="outline-dark"
                   as={Link}
                   to={ROUTES.SERVICE_SETUP_EDUCATION}

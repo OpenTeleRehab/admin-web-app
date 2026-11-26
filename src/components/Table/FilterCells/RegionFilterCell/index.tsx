@@ -39,7 +39,7 @@ const RegionFilterCell = ({ onFilter } : { onFilter: (value: any) => void }) => 
                 onChange={(e) => handleFilter(e ? e.id : '')}
                 menuPortalTarget={document.body}
                 styles={customSelectStyles}
-                aria-label="Region"
+                aria-label={t('common.region')}
             />
         </th>
     );

@@ -47,9 +47,30 @@ const CustomTable = ({ rows, columns, columnExtensions = [], pageSize, setPageSi
   const tableColumnVisibilityColumnExtensions = [{ columnName: 'action', togglingEnabled: false }];
   const filteringStateColumnExtensions = [{ columnName: 'action', filteringEnabled: false }];
 
+  // Searching or filtering changes the result set, so always go back to the first page.
+  const resetCurrentPage = () => {
+    if (setCurrentPage) {
+      setCurrentPage(0);
+    }
+  };
+
+  const handleSearchValueChange = value => {
+    resetCurrentPage();
+    if (setSearchValue) {
+      setSearchValue(value);
+    }
+  };
+
+  const handleFiltersChange = value => {
+    resetCurrentPage();
+    if (setFilters) {
+      setFilters(value);
+    }
+  };
+
   const toggleFilter = () => {
     if (filters && filters.length) {
-      setFilters([]);
+      handleFiltersChange([]);
     }
     setShowFilter(!showFilter);
   };
@@ -63,8 +84,8 @@ const CustomTable = ({ rows, columns, columnExtensions = [], pageSize, setPageSi
     <Grid
       rows={rows}
       columns={columns}>
-      <SearchState onValueChange={setSearchValue} />
-      <FilteringState filters={filters} defaultFilters={[]} onFiltersChange={setFilters} columnExtensions={filteringStateColumnExtensions} />
+      <SearchState onValueChange={handleSearchValueChange} />
+      <FilteringState filters={filters} defaultFilters={[]} onFiltersChange={handleFiltersChange} columnExtensions={filteringStateColumnExtensions} />
       <PagingState
         currentPage={currentPage}
         onCurrentPageChange={setCurrentPage}

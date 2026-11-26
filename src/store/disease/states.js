@@ -1,5 +1,8 @@
 export const initialState = {
   diseases: [],
   disease: {},
-  filters: {}
+  filters: {},
+  paginatedDiseases: [],
+  totalCount: 0,
+  tableParams: null
 };

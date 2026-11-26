@@ -5,21 +5,23 @@ import { withLocalize } from 'react-localize-redux';
 
 import BasicTable from 'components/Table/basic';
 import { EditAction, DeleteAction } from 'components/ActionIcons';
-import { deleteDisease, getDiseases } from 'store/disease/actions';
+import { deleteDisease, getPaginatedDiseases } from 'store/disease/actions';
 import Dialog from 'components/Dialog';
 import customColorScheme from '../../../utils/customColorScheme';
 import _ from 'lodash';
 
 const Disease = ({ translate, handleRowEdit }) => {
-  const diseases = useSelector((state) => state.disease.diseases);
+  const { paginatedDiseases: diseases, totalCount } = useSelector((state) => state.disease);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const [deleteId, setDeleteId] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [pageSize, setPageSize] = useState(60);
+  const [currentPage, setCurrentPage] = useState(0);
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(getDiseases());
-  }, [dispatch]);
+    dispatch(getPaginatedDiseases({ page: currentPage + 1, page_size: pageSize }));
+  }, [dispatch, currentPage, pageSize]);
 
   const handleDelete = (id) => {
     setDeleteId(id);
@@ -46,17 +48,23 @@ const Disease = ({ translate, handleRowEdit }) => {
   ]);
 
   return (
-    <div className="card">
+    <>
       <BasicTable
+        showPagination={true}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalCount={totalCount}
         rows={diseases.map((disease, index) => {
           const action = (
-            <>
+            <div className="d-flex justify-content-center gap-1">
               <EditAction onClick={() => handleRowEdit(disease.id)}/>
-              <DeleteAction className="ml-1" onClick={() => handleDelete(disease.id)} disabled={disease.isUsed}/>
-            </>
+              <DeleteAction onClick={() => handleDelete(disease.id)} disabled={disease.isUsed}/>
+            </div>
           );
           return {
-            id: index + 1,
+            id: currentPage * pageSize + index + 1,
             name: disease.name,
             action
           };
@@ -74,7 +82,7 @@ const Disease = ({ translate, handleRowEdit }) => {
         <p>{translate('common.delete_confirmation_message')}</p>
       </Dialog>
       { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
-    </div>
+    </>
   );
 };
 

@@ -14,12 +14,12 @@ export const createTherapist = payload => async (dispatch, getState) => {
     dispatch(mutation.createTherapistSuccess());
     const filters = getState().therapist.filters;
     dispatch(getTherapists(filters));
-    dispatch(showSuccessNotification('New therapist', data.message));
+    dispatch(showSuccessNotification('therapist.new', data.message));
     dispatch(showSpinner(false));
     return true;
   } else {
     dispatch(mutation.createTherapistFail());
-    dispatch(showErrorNotification('New therapist', data.message));
+    dispatch(showErrorNotification('therapist.new', data.message));
     dispatch(showSpinner(false));
     return false;
   }

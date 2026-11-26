@@ -14,6 +14,23 @@ export const getSurveys = payload => async dispatch => {
   }
 };
 
+export const getPaginatedSurveys = params => async dispatch => {
+  const data = await Survey.getSurveys(params);
+  if (data.success) {
+    dispatch(mutation.getPaginatedSurveysSuccess(data.data, data.total, params));
+  } else {
+    dispatch(showErrorNotification('toast_title.error_message', data.message));
+  }
+};
+
+// Re-fetch the settings table page currently displayed, if any.
+const refreshPaginatedSurveys = () => (dispatch, getState) => {
+  const { tableParams } = getState().survey;
+  if (tableParams) {
+    dispatch(getPaginatedSurveys(tableParams));
+  }
+};
+
 export const getSurvey = (id) => async (dispatch) => {
   dispatch(mutation.getSurveyRequest());
   dispatch(showSpinner(true));
@@ -34,7 +51,7 @@ export const createSurvey = payload => async (dispatch) => {
   const data = await Survey.createSurvey(payload);
   if (data.success) {
     dispatch(mutation.createSurveySuccess());
-    dispatch(getSurveys());
+    dispatch(refreshPaginatedSurveys());
     dispatch(showSuccessNotification('toast_title.new_survey', data.message));
     dispatch(showSpinner(false));
     return true;
@@ -51,7 +68,7 @@ export const updateSurvey = (id, payload) => async (dispatch) => {
   const data = await Survey.updateSurvey(id, payload);
   if (data.success) {
     dispatch(mutation.updateSurveySuccess());
-    dispatch(getSurveys());
+    dispatch(refreshPaginatedSurveys());
     dispatch(showSuccessNotification('toast_title.edit_survey', data.message));
     return true;
   } else {
@@ -65,7 +82,7 @@ export const publishSurvey = id => async (dispatch) => {
   dispatch(mutation.publishSurveyRequest());
   const data = await Survey.publishSurvey(id);
   if (data.success) {
-    dispatch(getSurveys());
+    dispatch(refreshPaginatedSurveys());
     dispatch(showSuccessNotification('toast_title.publish_survey', data.message));
     return true;
   } else {

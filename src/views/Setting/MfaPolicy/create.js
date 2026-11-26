@@ -17,12 +17,13 @@ import { createMfaSetting, updateMfaSetting, getMfaEnforcementValidation } from 
 import { mutation } from 'store/mfaSetting/mutations';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
+import { useQuery } from '@tanstack/react-query';
+import axiosInstance from 'utils/axios';
 
-const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
+const CreateMfaPolicy = ({ show, handleClose, editId }) => {
   const { profile } = useSelector((state) => state.auth);
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
-  const mfaSettings = useSelector(state => state.mfaSetting.mfaSettings);
   const mfaEnforcementValidation = useSelector(state => state.mfaSetting.mfaEnforcementValidation);
   const organizations = useSelector((state) => state.organization.organizations);
   const countries = useSelector(state => state.country.countries);
@@ -34,6 +35,21 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
   const { control, watch, handleSubmit, reset, setValue } = useForm();
   const role = watch('role');
   const regionId = watch('region_id');
+
+  // gcTime 0: create/update/delete don't go through react-query, so never reuse a cached copy.
+  const { data: initialData } = useQuery({
+    queryKey: [END_POINTS.MFA_SETTING, 'detail', editId],
+    queryFn: async () => (await axiosInstance.get(`/${END_POINTS.MFA_SETTING}/${editId}`)).data.data,
+    enabled: !!editId,
+    gcTime: 0
+  });
+  // IDs already covered by other MFA policies of the selected role (excluding the one being edited).
+  const { data: usedEntities } = useQuery({
+    queryKey: [END_POINTS.MFA_SETTING, 'used-entities', role, editId],
+    queryFn: async () => (await axiosInstance.get(`/${END_POINTS.MFA_SETTING}/used-entities`, { params: { role, exclude_id: editId } })).data.data,
+    enabled: !!role,
+    gcTime: 0
+  });
 
   const durationUnits = [
     { label: 'Seconds', value: 'seconds' },
@@ -117,54 +133,34 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
   }, [dispatch, role, regionId]);
 
   const organizationOptions = useMemo(() => {
-    const usedOrganizationIds = new Set(
-      mfaSettings
-        ?.filter(setting => setting.role === role)
-        .flatMap(setting => setting.organizations)
-    );
+    const usedOrganizationIds = new Set(usedEntities?.organizations ?? []);
 
     return organizations?.filter(organization => !usedOrganizationIds.has(organization.id) || initialData?.organizations?.includes(organization.id));
-  }, [mfaSettings, organizations, initialData, role]);
+  }, [usedEntities, organizations, initialData, role]);
 
   const countryOptions = useMemo(() => {
-    const usedCountryIds = new Set(
-      mfaSettings
-        ?.filter(setting => setting.role === role)
-        .flatMap(setting => setting.country_ids)
-    );
+    const usedCountryIds = new Set(usedEntities?.country_ids ?? []);
 
     return countries?.filter(country => !usedCountryIds.has(country.id) || initialData?.country_ids?.includes(country.id));
-  }, [mfaSettings, countries, role, initialData]);
+  }, [usedEntities, countries, role, initialData]);
 
   const regionOptions = useMemo(() => {
-    const usedRegionIds = new Set(
-      mfaSettings
-        ?.filter(setting => setting.role === role)
-        .flatMap(setting => setting.region_ids)
-    );
+    const usedRegionIds = new Set(usedEntities?.region_ids ?? []);
 
     return regions?.data?.filter(region => !usedRegionIds.has(region.id) || initialData?.region_ids?.includes(region.id));
-  }, [mfaSettings, regions, role, initialData]);
+  }, [usedEntities, regions, role, initialData]);
 
   const phcServiceOptions = useMemo(() => {
-    const usedPhcServiceIds = new Set(
-      mfaSettings
-        ?.filter(setting => setting.role === role)
-        .flatMap(setting => setting.phc_service_ids)
-    );
+    const usedPhcServiceIds = new Set(usedEntities?.phc_service_ids ?? []);
 
     return phcServices?.data?.filter(phcService => phcService.province.region_id === regionId).filter(phcService => !usedPhcServiceIds.has(phcService.id) || initialData?.phc_service_ids?.includes(phcService.id));
-  }, [mfaSettings, phcServices, role, initialData, regionId]);
+  }, [usedEntities, phcServices, role, initialData, regionId]);
 
   const clinicOptions = useMemo(() => {
-    const usedClinicIds = new Set(
-      mfaSettings
-        ?.filter(setting => setting.role === role)
-        .flatMap(setting => setting.clinic_ids)
-    );
+    const usedClinicIds = new Set(usedEntities?.clinic_ids ?? []);
 
     return clinics?.filter(clinic => clinic?.region?.id === regionId).filter(clinic => !usedClinicIds.has(clinic.id) || initialData?.clinic_ids?.includes(clinic.id));
-  }, [mfaSettings, clinics, role, initialData, regionId]);
+  }, [usedEntities, clinics, role, initialData, regionId]);
 
   const onConfirm = handleSubmit(async (data) => {
     if (data.role) {
@@ -184,8 +180,8 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
       data.region_ids = [data.region_id];
     }
 
-    if (initialData && initialData.id) {
-      dispatch(updateMfaSetting(initialData.id, data));
+    if (editId) {
+      dispatch(updateMfaSetting(editId, data));
     } else {
       dispatch(createMfaSetting(data));
     }
@@ -205,12 +201,12 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
       title={translate('mfa_policy.new')}
       onCancel={handleClose}
       onConfirm={onConfirm}
-      confirmLabel={initialData ? translate('common.save') : translate('common.create')}
+      confirmLabel={editId ? translate('common.save') : translate('common.create')}
       size="xl"
     >
       <Form onKeyDown={(e) => handleFormSubmit(e)}>
         <CustomSelect
-          aria-label="role"
+          aria-label={translate('survey.role')}
           control={control}
           name="role"
           getOptionLabel={option => translate('common.' + option.value)}
@@ -222,7 +218,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
         />
         {profile.type === USER_GROUPS.REGIONAL_ADMIN && (
           <CustomSelect
-            aria-label="region"
+            aria-label={translate('common.region')}
             control={control}
             name="region_id"
             label={translate('common.region')}
@@ -248,7 +244,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             label={translate('survey.organization')}
             placeholder={translate('survey.placeholder.organization')}
             isClearable
-            aria-label="organization"
+            aria-label={translate('setting.organization')}
           />
         )}
         {profile.type === USER_GROUPS.ORGANIZATION_ADMIN && (
@@ -262,7 +258,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             rules={{ required: translate('error.country') }}
             isMulti
             isClearable
-            aria-label="country"
+            aria-label={translate('common.country')}
             label={translate('common.country')}
             placeholder={translate('placeholder.country')}
           />
@@ -278,7 +274,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             rules={{ required: translate('error.region') }}
             isMulti
             isClearable
-            aria-label="region"
+            aria-label={translate('common.region')}
             label={translate('common.region')}
             placeholder={translate('placeholder.region')}
           />
@@ -294,7 +290,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             rules={{ required: translate('error.clinic') }}
             isMulti
             isClearable
-            aria-label="clinic"
+            aria-label={translate('common.clinic')}
             label={translate('common.clinic')}
             placeholder={translate('placeholder.clinic')}
           />
@@ -310,7 +306,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             rules={{ required: translate('mfa.error.phc_service') }}
             isMulti
             isClearable
-            aria-label="phcService"
+            aria-label={translate('common.phc_service')}
             label={translate('common.phc_service')}
             placeholder={translate('placeholder.phc_service')}
           />
@@ -350,13 +346,13 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
         {watch('mfa_enforcement') && watch('mfa_enforcement') !== MFA_ENFORCEMENT.DISABLE && (profile && profile.type === USER_GROUPS.ORGANIZATION_ADMIN) && (
           <Row>
             <Col md={6}>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label className='mb-0'>{translate('mfa.mfa_expiration_duration.label')}</Form.Label>
                 <Form.Text className="text-muted mb-1">
                   {translate('mfa.expiration.duration.description')}
                 </Form.Text>
                 <Row>
-                  <Col md={6} className="pr-0">
+                  <Col md={6} className="pe-0">
                     <Input
                       control={control}
                       type="number"
@@ -371,7 +367,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
                       min={0}
                     />
                   </Col>
-                  <Col md={6} className="pl-0">
+                  <Col md={6} className="ps-0">
                     <CustomSelect
                       control={control}
                       rules={{ required: translate('error.mfa_expiration_unit') }}
@@ -385,13 +381,13 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
             </Col>
             {watch('mfa_enforcement') === MFA_ENFORCEMENT.RECOMMEND && (
               <Col md={6}>
-                <Form.Group>
+                <Form.Group className="mb-3">
                   <Form.Label className='mb-0'>{translate('mfa.skip_mfa_setup_duration.label')}</Form.Label>
                   <Form.Text className="text-muted mb-1">
                     {translate('mfa.skip.setup.duration.description')}
                   </Form.Text>
                   <Row>
-                    <Col md={6} className="pr-0">
+                    <Col md={6} className="pe-0">
                       <Input
                         control={control}
                         type="number"
@@ -406,7 +402,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
                         min={0}
                       />
                     </Col>
-                    <Col md={6} className="pl-0">
+                    <Col md={6} className="ps-0">
                       <CustomSelect
                         control={control}
                         rules={{ required: translate('error.skip_mfa_setup_unit') }}
@@ -429,7 +425,7 @@ const CreateMfaPolicy = ({ show, handleClose, initialData }) => {
 CreateMfaPolicy.propTypes = {
   show: PropTypes.bool,
   handleClose: PropTypes.func,
-  initialData: PropTypes.object
+  editId: PropTypes.number
 };
 
 export default CreateMfaPolicy;

@@ -42,7 +42,7 @@ const ProvinceFilterCell = ({ onFilter } : { onFilter: (value: any) => void }) =
         onChange={(e) => handleFilter(e ? e.id : '')}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Province"
+        aria-label={t('common.province')}
       />
     </th>
   );

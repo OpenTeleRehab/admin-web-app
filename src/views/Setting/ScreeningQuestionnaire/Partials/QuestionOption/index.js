@@ -78,8 +78,8 @@ const QuestionOption = ({
                   <Form.Check
                     disabled
                     type={question.question_type}
-                    className="mt-2"
-                    aria-label="Answer option"
+                    className="mt-2 me-2"
+                    aria-label={translate('question.option')}
                   />
                   <div className="w-100">
                     <Input
@@ -105,7 +105,7 @@ const QuestionOption = ({
               </Col>
               <Col xs={1} sm={1}>
                 <Button
-                  aria-label="Remove answer option"
+                  aria-label={translate('question.option.remove')}
                   variant="outline-danger"
                   className="remove-btn d-flex align-items-center justify-content-center mt-1"
                   disabled={disableRemoveOption(index)}
@@ -127,7 +127,7 @@ const QuestionOption = ({
           <Row>
             <Col xs={12}>
               <Button
-                aria-label="Add more option"
+                aria-label={translate('question.option.add')}
                 className="py-0"
                 disabled={untranslatable}
                 variant="link"

@@ -9,9 +9,10 @@ import { useUpdate } from 'hooks/useUpdate';
 import { useOne } from 'hooks/useOne';
 import { useTranslate } from 'hooks/useTranslate';
 import { useEffect, useMemo } from 'react';
-import { Button, Form, Row, Col } from 'react-bootstrap';
+import { Button, Form, Row, Col, Spinner } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import PhoneInput from 'components/V2/Form/PhoneInput';
 import { IPHCService } from 'interfaces/IPHCService';
@@ -22,8 +23,9 @@ import { useList } from 'hooks/useList';
 import { IProvinceResource } from 'interfaces/IProvince';
 import { IRegion } from 'interfaces/IRegion';
 
-const CreateEditPhcService = ({ phcService }: { phcService: IPHCService }) => {
-  const dispatch = useDispatch();
+const CreateEditPhcService = ({ phcServiceId }: { phcServiceId?: number }) => {
+  const { data: phcService } = useOne<IPHCService>(END_POINTS.PHC_SERVICES, phcServiceId ?? null, { enabled: !!phcServiceId });
+  const dispatch = useAppDispatch();
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
@@ -75,10 +77,10 @@ const CreateEditPhcService = ({ phcService }: { phcService: IPHCService }) => {
   }, [reset, phcService, setValue]);
 
   useEffect(() => {
-    if (profile && !phcService) {
+    if (profile && !phcServiceId) {
       setValue('region_id', profile.region_id);
     }
-  }, [profile, setValue, phcService]);
+  }, [profile, setValue, phcServiceId]);
 
   useEffect(() => {
      if (regionId) {
@@ -130,6 +132,16 @@ const CreateEditPhcService = ({ phcService }: { phcService: IPHCService }) => {
       }
     });
   });
+
+  if (phcServiceId && !phcService) {
+    return (
+      <DialogBody>
+        <div className="text-center py-4">
+          <Spinner animation="border" />
+        </div>
+      </DialogBody>
+    );
+  }
 
   return (
     <Form onSubmit={onSubmit}>

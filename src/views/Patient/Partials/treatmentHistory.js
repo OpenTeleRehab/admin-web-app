@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getTranslate } from 'react-localize-redux';
 import { Button } from 'react-bootstrap/esm/index';
 import CustomTable from 'components/Table';
@@ -14,7 +14,7 @@ const TreatmentHistory = () => {
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
-  const history = useHistory();
+  const navigate = useNavigate();
   const { patientId, countryId } = useParams();
   const { treatmentPlans } = useSelector(state => state.treatmentPlan);
   const { colorScheme } = useSelector(state => state.colorScheme);
@@ -26,7 +26,7 @@ const TreatmentHistory = () => {
     { name: 'start_date', title: translate('common.start_date') },
     { name: 'end_date', title: translate('common.end_date') }
   ];
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [searchValue, setSearchValue] = useState('');
@@ -58,7 +58,7 @@ const TreatmentHistory = () => {
   }, [dispatch, currentPage, pageSize, searchValue, filters, countryId, patientId, countries]);
 
   const handleRowClick = (row) => {
-    history.push(ROUTES.VIEW_TREATMENT_PLAN_DETAIL.replace(':patientId', patientId).replace(':countryId', countryId).replace(':id', row.id));
+    navigate(ROUTES.VIEW_TREATMENT_PLAN_DETAIL.replace(':patientId', patientId).replace(':countryId', countryId).replace(':id', row.id));
   };
 
   return (
@@ -68,7 +68,7 @@ const TreatmentHistory = () => {
           {translate('treatment_plan.treatment_history')}
         </h5>
         <Button
-          className="ml-auto"
+          className="ms-auto"
           variant="outline-primary"
           as={Link}
           to={ROUTES.PATIENT}

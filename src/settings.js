@@ -15,9 +15,9 @@ const settings = {
   },
   platforms: {
     options: [
-      { text: 'Admin portal', value: 'admin_portal' },
-      { text: 'Therapist portal', value: 'therapist_portal' },
-      { text: 'Patient app', value: 'patient_app' }
+      { text: 'common.admin_portal', value: 'admin_portal' },
+      { text: 'common.therapist_portal', value: 'therapist_portal' },
+      { text: 'common.patient_app', value: 'patient_app' }
     ]
   },
   contentTypes: {
@@ -38,13 +38,11 @@ const settings = {
   },
   tinymce: {
     height: 500,
-    plugins: [
-      'advlist autolink lists link image code charmap print preview anchor',
-      'searchreplace visualblocks code fullscreen',
-      'insertdatetime media table paste code help wordcount'
-    ],
+    plugins: 'advlist autolink lists link image code charmap preview searchreplace visualblocks fullscreen insertdatetime media table help wordcount',
     contentStyle: 'body { font-size:14px; }',
-    toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image | code | help'
+    toolbar: 'undo redo | blocks | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image | code | help',
+    relativeUrls: false,
+    removeScriptHost: false
   },
   minAge: 0,
   maxAge: 80,

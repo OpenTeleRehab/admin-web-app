@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink, withRouter } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Navbar, Nav, Dropdown } from 'react-bootstrap';
 import * as ROUTES from 'variables/routes';
 import PropTypes from 'prop-types';
@@ -107,12 +107,12 @@ const Navigation = ({ translate }) => {
           />
         </Link>
       </Navbar.Brand>
-      <span className="portal-name ml-3">
+      <span className="portal-name ms-3">
         {translate('portal.name')}
       </span>
       <Navbar.Toggle aria-controls="basic-navbar-nav ml-auto" />
       <Navbar.Collapse id="basic-navbar-nav">
-        <Nav className="ml-auto" variant="pills">
+        <Nav className="ms-auto" variant="pills">
           {
             navItems.map(({ label, to, exact, roles }, key) => {
               if (roles) {
@@ -128,7 +128,7 @@ const Navigation = ({ translate }) => {
               return (
                 <NavLink
                   to={to}
-                  exact={exact}
+                  end={exact}
                   key={key}
                   className="d-flex align-items-center nav-link"
                 >
@@ -146,9 +146,7 @@ const Navigation = ({ translate }) => {
                 {handleShowRole(profile.type)}
               </Dropdown.Toggle>
 
-              <Dropdown.Menu
-                alignRight={true}
-              >
+              <Dropdown.Menu align="end">
                 <Dropdown.Item as={Link} to={ROUTES.PROFILE}>
                   {translate('profile.setting')}
                 </Dropdown.Item>
@@ -193,4 +191,4 @@ Navigation.propTypes = {
   translate: PropTypes.func
 };
 
-export default withRouter(Navigation);
+export default Navigation;

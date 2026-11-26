@@ -1,6 +1,8 @@
-const getMfaSettingsSuccess = (data) => ({
-  type: 'GET_MFA_SETTINGS_SUCCESS',
-  data
+const getPaginatedMfaSettingsSuccess = (data, totalCount, params) => ({
+  type: 'GET_PAGINATED_MFA_SETTINGS_SUCCESS',
+  data,
+  totalCount,
+  params
 });
 
 const setMfaSettings = (data) => ({
@@ -23,7 +25,7 @@ const clearMfaEnforcementValidation = () => ({
 });
 
 export const mutation = {
-  getMfaSettingsSuccess,
+  getPaginatedMfaSettingsSuccess,
   getMfaEnforcementValidationSuccess,
   clearMfaEnforcementValidation,
   setMfaSettings,

@@ -20,6 +20,23 @@ export const getTermAndConditions = () => async dispatch => {
   }
 };
 
+export const getPaginatedTermAndConditions = params => async dispatch => {
+  const data = await termAndCondition.getTermAndConditions(params);
+  if (data.success) {
+    dispatch(mutation.getPaginatedTermAndConditionsSuccess(data.data, data.total, params));
+  } else {
+    dispatch(showErrorNotification('toast_title.error_message', data.message));
+  }
+};
+
+// Re-fetch the settings table page currently displayed, if any.
+const refreshPaginatedTermAndConditions = () => (dispatch, getState) => {
+  const { tableParams } = getState().termAndCondition;
+  if (tableParams) {
+    dispatch(getPaginatedTermAndConditions(tableParams));
+  }
+};
+
 export const getTermAndCondition = (id, language) => async (dispatch) => {
   dispatch(mutation.getTermAndConditionRequest());
   const res = await termAndCondition.getTermAndCondition(id, language);
@@ -39,6 +56,7 @@ export const createTermAndCondition = payload => async (dispatch) => {
   if (data.success) {
     dispatch(mutation.createTermAndConditionSuccess());
     dispatch(getTermAndConditions());
+    dispatch(refreshPaginatedTermAndConditions());
     dispatch(showSuccessNotification('toast_title.new_term_and_condition', data.message));
     dispatch(showSpinner(false));
     return true;
@@ -56,6 +74,7 @@ export const updateTermAndCondition = (id, payload) => async (dispatch) => {
   if (data.success) {
     dispatch(mutation.updateTermAndConditionSuccess());
     dispatch(getTermAndConditions());
+    dispatch(refreshPaginatedTermAndConditions());
     dispatch(showSuccessNotification('toast_title.edit_term_and_condition', data.message));
     return true;
   } else {
@@ -69,6 +88,7 @@ export const publishTermAndCondition = id => async (dispatch) => {
   const data = await termAndConditionAuth.publishTermAndCondition(id);
   if (data.success) {
     dispatch(getTermAndConditions());
+    dispatch(refreshPaginatedTermAndConditions());
     dispatch(showSuccessNotification('toast_title.publish_term_and_condition', data.message));
     return true;
   } else {

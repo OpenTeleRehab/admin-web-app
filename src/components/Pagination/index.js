@@ -31,7 +31,7 @@ const Pagination = ({ pageSize = 10, totalCount = 0, currentPage = 1, setCurrent
         />
       </span>
 
-      <div className="float-right mr-3 exercise-pagination">
+      <div className="float-end me-3 exercise-pagination">
         <ReactPaginate
           previousLabel={'⟨'}
           nextLabel={'⟩'}
@@ -46,15 +46,15 @@ const Pagination = ({ pageSize = 10, totalCount = 0, currentPage = 1, setCurrent
         />
       </div>
 
-      <Form inline className="float-right mr-5">
-        <Form.Control as="select" value={pageSize} onChange={handlePageSizeChange}>
+      <Form className="float-end me-5 d-flex align-items-center">
+        <Form.Select className="w-auto" value={pageSize} onChange={handlePageSizeChange}>
           {
             pageSizes.map(size => (
               <option key={size} value={size}>{size}</option>
             ))
           }
-        </Form.Control>
-        <span className="ml-2">
+        </Form.Select>
+        <span className="ms-2">
           <Translate id="common.paginate.per_page" />
         </span>
       </Form>

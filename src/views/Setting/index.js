@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Nav } from 'react-bootstrap';
-import { Link, useLocation, useHistory } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BsPlus, BsUpload } from 'react-icons/bs';
 import { useKeycloak } from '@react-keycloak/web';
 import { useSelector } from 'react-redux';
@@ -93,10 +93,11 @@ const Setting = ({ translate }) => {
   const { keycloak } = useKeycloak();
   const { hash } = useLocation();
   const { hasAnyRole } = useRole();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { profile } = useSelector((state) => state.auth);
   const { colorScheme } = useSelector(state => state.colorScheme);
-  const mfaSettings = useSelector(state => state.mfaSetting.mfaSettings);
+  // Total from the MFA table's paged fetch (same scope as the full list).
+  const mfaSettingsTotal = useSelector(state => state.mfaSetting.totalCount);
   const [view, setView] = useState(undefined);
   const [show, setShow] = useState(false);
   const [showUploadDialog, setShowUploadDialog] = useState(false);
@@ -152,7 +153,7 @@ const Setting = ({ translate }) => {
       setView(VIEW_EMAIL_TEMPLATE);
     } else {
       if (keycloak.hasRealmRole(USER_ROLES.TRANSLATE_TRANSLATION)) {
-        history.push(ROUTES.SETTING_TRANSLATIONS);
+        navigate(ROUTES.SETTING_TRANSLATIONS);
       }
       for (const role of SETTING_ROLES) {
         if (keycloak.hasRealmRole(role)) {
@@ -161,7 +162,7 @@ const Setting = ({ translate }) => {
         }
       }
     }
-  }, [hash, keycloak, history]);
+  }, [hash, keycloak, navigate]);
 
   const handleShow = () => {
     if (![VIEW_REGION, VIEW_PROVINCE, VIEW_PHC_SERVICE, VIEW_PHC_WORKER_GUIDANCE, VIEW_API_CLIENT, VIEW_CLINIC].includes(view)) {
@@ -202,7 +203,7 @@ const Setting = ({ translate }) => {
         openDialog({
           title: translate('phc_worker_guidance.new'),
           content: <CreateEditPhcWorkerGuidance />,
-          props: { size: 'lg' }
+          props: { size: 'lg', enforceFocus: false }
         });
         break;
       case VIEW_API_CLIENT:
@@ -264,7 +265,7 @@ const Setting = ({ translate }) => {
 
     if (
       view === VIEW_MFA_POLICY &&
-      mfaSettings.length &&
+      mfaSettingsTotal > 0 &&
       [USER_GROUPS.CLINIC_ADMIN, USER_GROUPS.PHC_SERVICE_ADMIN].includes(profile?.type)
     ) {
       return false;
@@ -287,9 +288,9 @@ const Setting = ({ translate }) => {
             return (
               <div key={v} className="d-flex">
                 {view === VIEW_DISEASE && keycloak.hasRealmRole(USER_ROLES.MANAGE_DISEASE) && (
-                  <div className="btn-toolbar mb-2 mb-md-0 mr-2">
+                  <div className="btn-toolbar mb-2 mb-md-0 me-2">
                     <Button variant="primary" onClick={handleShowUploadDialog}>
-                      <BsUpload size={20} className="mr-1" />
+                      <BsUpload size={20} className="me-1" />
                       { translate('disease.upload') }
                     </Button>
                   </div>
@@ -298,7 +299,7 @@ const Setting = ({ translate }) => {
                 <div className="btn-toolbar mb-2 mb-md-0">
                   {showCreateBtn() && (
                     <Button variant="primary" onClick={handleShow}>
-                      <BsPlus size={20} className="mr-1" />
+                      <BsPlus size={20} className="me-1" />
                       { translate(`${view}.new`) }
                     </Button>
                   )}
