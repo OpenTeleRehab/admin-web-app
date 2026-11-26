@@ -6,5 +6,6 @@ export const initialState = {
   faqPage: [],
   paginatedStaticPages: [],
   totalCount: 0,
-  tableParams: null
+  tableParams: null,
+  pageType: null
 };

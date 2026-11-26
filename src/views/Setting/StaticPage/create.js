@@ -24,6 +24,8 @@ import GoogleTranslationAttribute from '../../../components/GoogleTranslationAtt
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
 import keycloak from '../../../utils/keycloak';
 import { useRole } from 'hooks/useRole';
+import { getManageableStaticPageTypes } from 'variables/staticPage';
+import { isRichTextEmpty } from 'utils/richText';
 
 const CreateStaticPage = ({ show, editId, handleClose }) => {
   const localize = useSelector((state) => state.localize);
@@ -40,13 +42,17 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
   const { languages } = useSelector(state => state.language);
   const { profile } = useSelector((state) => state.auth);
 
-  const { staticPage, filters } = useSelector(state => state.staticPage);
+  const { staticPage, filters, pageType } = useSelector(state => state.staticPage);
+
+  // New pages use the type selected in the list, if the user is allowed to manage it.
+  const manageableTypes = getManageableStaticPageTypes(hasAnyRole);
+  const createType = manageableTypes.includes(pageType) ? pageType : (manageableTypes[0] || '');
 
   const [language, setLanguage] = useState('');
   const isEditableLanguage = useEditableLanguage(language);
   const [formFields, setFormFields] = useState({
     platform: '',
-    url: keycloak.hasRealmRole(USER_ROLES.MANAGE_FAQ_STATIC_PAGE) ? 'faq' : keycloak.hasRealmRole(USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE) ? 'about-us' : '',
+    url: createType,
     private: false,
     title: '',
     background_color: '#fff',
@@ -73,12 +79,13 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
 
   useEffect(() => {
     if (editId && language) {
-      dispatch(getStaticPage(editId, language));
+      dispatch(getStaticPage(editId, language, pageType));
     }
-  }, [editId, language, dispatch]);
+  }, [editId, language, pageType, dispatch]);
 
   useEffect(() => {
-    if (editId && staticPage.id) {
+    // Only fill the form from the record being edited, never a stale one left in the store.
+    if (editId && staticPage && String(staticPage.id) === String(editId)) {
       setFormFields({
         title: staticPage.title || '',
         platform: staticPage.platform || '',
@@ -174,7 +181,7 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
       setErrorUrl(false);
     }
 
-    if (formFields.content === '') {
+    if (isRichTextEmpty(content)) {
       canSave = false;
       setErrorContent(true);
     } else {

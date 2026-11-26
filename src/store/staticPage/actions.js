@@ -6,6 +6,8 @@ import {
 } from 'store/notification/actions';
 import { showSpinner } from '../spinnerOverlay/actions';
 
+export const setStaticPageType = pageType => mutation.setStaticPageType(pageType);
+
 export const getStaticPages = payload => async dispatch => {
   dispatch(mutation.getStaticPagesRequest());
   dispatch(showSpinner(true));
@@ -39,11 +41,13 @@ const refreshPaginatedStaticPages = () => (dispatch, getState) => {
   }
 };
 
-export const getStaticPage = (id, language) => async dispatch => {
+export const getStaticPage = (id, language, url) => async dispatch => {
   dispatch(mutation.getStaticPageRequest());
   dispatch(showSpinner(true));
-  const data = await staticPage.getStaticPage(id, language);
-  if (data) {
+  const data = await staticPage.getStaticPage(id, language, url);
+  // The show endpoint returns a bare API resource ({ data: {...} }) with no `success` flag;
+  // error bodies ({ message } or { success: false, message }) have no `data`.
+  if (data && data.data && data.success !== false) {
     dispatch(mutation.getStaticPageSuccess(data.data));
     dispatch(showSpinner(false));
   } else {
