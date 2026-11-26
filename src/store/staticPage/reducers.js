@@ -27,6 +27,11 @@ export const staticPage = (state = initialState, action) => {
         tableParams: action.params
       });
     }
+    case 'SET_STATIC_PAGE_TYPE': {
+      return Object.assign({}, state, {
+        pageType: action.pageType
+      });
+    }
     default:
       return state;
   }

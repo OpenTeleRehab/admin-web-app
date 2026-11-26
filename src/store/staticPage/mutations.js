@@ -69,7 +69,13 @@ const getFaqPageFail = () => ({
   type: 'GET_FAQ_PAGE_FAIL'
 });
 
+const setStaticPageType = (pageType) => ({
+  type: 'SET_STATIC_PAGE_TYPE',
+  pageType
+});
+
 export const mutation = {
+  setStaticPageType,
   getStaticPagesRequest,
   getStaticPagesSuccess,
   getPaginatedStaticPagesSuccess,
