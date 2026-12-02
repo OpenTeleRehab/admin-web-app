@@ -98,6 +98,7 @@ export const USER_ROLES = {
   MANAGE_API_CLIENT: 'manage_api_client',
   VIEW_DEFAULT_LIMITED_PATIENT: 'view_default_limited_patient',
   VIEW_EXERCISE_LIST: 'view_exercise_list',
+  EXPORT_EXERCISE: 'export_exercise',
   VIEW_EDUCATIONAL_MATERIAL_LIST: 'view_educational_material_list',
   VIEW_QUESTIONNAIRE_LIST: 'view_questionnaire_list',
   VIEW_AUDIT_LOG: 'view_audit_log',

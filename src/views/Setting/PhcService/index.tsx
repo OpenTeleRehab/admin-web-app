@@ -73,6 +73,7 @@ const PhcService = () => {
                   onSuccess: async (res: any) => {
                     dispatch(showSpinner(false));
                     invalidate(END_POINTS.PHC_WORKERS);
+                    invalidate(END_POINTS.ADMIN);
                     closeDialog();
                     closeDialog();
                     showToast({
