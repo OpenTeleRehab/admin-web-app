@@ -634,7 +634,7 @@ const CreateExercise = ({ translate }) => {
                     />
                   </Form.Group>
 
-                  <Accordion className="mb-3" defaultActiveKey={1}>
+                  <Accordion className="mb-3" defaultActiveKey={id ? null : '1'}>
                     {
                       categoryTreeData.map((category, index) => (
                         <Card key={index}>
