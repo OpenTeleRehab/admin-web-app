@@ -267,9 +267,11 @@ const Exercise = ({ translate }) => {
                   ))
                 }
               </Accordion>
-              <Button aria-label={translate('exercise.download')} className="w-100" onClick={() => handleDownload()} disabled={downloading}>
-                {translate('exercise.download')}
-              </Button>
+              { keycloak.hasRealmRole(USER_ROLES.EXPORT_EXERCISE) && (
+                <Button aria-label={translate('exercise.download')} className="w-100" onClick={() => handleDownload()} disabled={downloading}>
+                  {translate('exercise.download')}
+                </Button>
+              )}
             </Card.Body>
           </Card>
         </Col>

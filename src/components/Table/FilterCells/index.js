@@ -52,7 +52,7 @@ const FilterCell = (props) => {
     return <TherapistProfessionFilterCell {...props} />;
   } else if (column.name === 'phc_worker_profession') {
     return <PhcWorkerProfessionFilterCell {...props} />;
-  } else if (column.name === 'age' || column.name === 'limit_patient' || column.name === 'phc_worker_limit') {
+  } else if (['age', 'limit_patient', 'phc_worker_limit', 'therapist_limit'].includes(column.name)) {
     return <NumberFilterCell {...props} />;
   } else if (column.name === 'gender') {
     return <GenderFilterCell {...props} />;
