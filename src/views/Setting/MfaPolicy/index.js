@@ -43,6 +43,10 @@ const MfaPolicy = ({ translate }) => {
 
     channel.bind('progress', (data) => {
       dispatch(mutation.setMfaSettings(data));
+
+      if (data.isDeleting && data.status === JOB_STATUS.COMPLETED) {
+        dispatch(refreshPaginatedMfaSettings());
+      }
     });
 
     return () => {
