@@ -25,7 +25,6 @@ const CreateCountry = ({ show, editId, handleClose }) => {
     defaultValues: {
       name: '',
       language_id: '',
-      therapist_limit: 50
     }
   });
   const { data: country } = useOne(END_POINTS.COUNTRY, editId);
