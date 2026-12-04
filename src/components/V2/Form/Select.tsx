@@ -41,6 +41,7 @@ const Select = <
   isMulti = false,
   getOptionLabel = (opt) => opt.label,
   getOptionValue = (opt: any) => opt.value,
+  styles,
   ...props
 }: SelectProps<TFieldValues, TValue, TExtra>) => {
   return (
@@ -85,6 +86,13 @@ const Select = <
               }}
               onBlur={field.onBlur}
               classNamePrefix="select"
+              styles={{
+                ...styles,
+                menu: (base, state) => {
+                  const menu = { ...base, zIndex: 1000 };
+                  return styles?.menu ? styles.menu(menu, state) : menu;
+                },
+              }}
               className={fieldState.error ? 'is-invalid' : ''}
             />
 
