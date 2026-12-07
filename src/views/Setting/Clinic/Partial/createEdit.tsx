@@ -14,6 +14,7 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
+import { getClinics } from 'store/clinic/actions';
 import PhoneInput from 'components/V2/Form/PhoneInput';
 import { END_POINTS } from 'variables/endPoint';
 import { ILimitation } from 'interfaces/ILimitation';
@@ -130,6 +131,7 @@ const CreateEditClinic = ({ clinicId }: { clinicId?: number }) => {
         dispatch(showSpinner(false));
         invalidate(END_POINTS.PROVINCE_LIMITATION);
         invalidate(END_POINTS.CLINIC_BY_PROVINCE);
+        dispatch(getClinics());
         showToast({
           title: t('toast_title.new_clinic'),
           message: t(res?.message),
