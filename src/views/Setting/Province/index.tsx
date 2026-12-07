@@ -69,6 +69,8 @@ const Province = () => {
             invalidate(END_POINTS.PHC_SERVICES);
             invalidate(END_POINTS.ADMIN);
             invalidate(END_POINTS.PHC_WORKERS);
+            invalidate(END_POINTS.CLINIC);
+            invalidate(END_POINTS.CLINIC_BY_PROVINCE);
             dispatch(getClinics());
             closeDialog();
             closeDialog();
