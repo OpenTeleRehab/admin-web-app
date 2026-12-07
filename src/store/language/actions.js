@@ -45,6 +45,7 @@ export const createLanguage = payload => async (dispatch) => {
   if (data.success) {
     dispatch(mutation.createLanguageSuccess());
     dispatch((getLanguages()));
+    dispatch(refreshPaginatedLanguages());
     dispatch(showSuccessNotification('toast_title.new_language', data.message));
     dispatch(showSpinner(false));
     return true;

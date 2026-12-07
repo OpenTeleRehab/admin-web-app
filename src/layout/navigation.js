@@ -5,6 +5,7 @@ import * as ROUTES from 'variables/routes';
 import PropTypes from 'prop-types';
 import Dialog from 'components/Dialog';
 import { useKeycloak } from '@react-keycloak/web';
+import { Auth } from 'services/auth';
 import { useSelector } from 'react-redux';
 import { USER_ROLES, SETTING_ROLES, USER_GROUPS } from 'variables/user';
 import DownloadTracker from '../components/DownloadTracker';
@@ -88,6 +89,7 @@ const Navigation = ({ translate }) => {
   const handleShow = () => setShow(true);
   const handleConfirm = async () => {
     if (keycloak.authenticated) {
+      await Auth.logout();
       keycloak.logout();
     }
   };
