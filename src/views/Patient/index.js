@@ -65,7 +65,7 @@ const Patient = ({ translate }) => {
           </Button>
         )}
       </div>
-      <Tabs id="amg-tab" activeKey={type} onSelect={(key) => handleSelectTab(key)} transition={false}>
+      <Tabs id="amg-tab" activeKey={type} onSelect={(key) => handleSelectTab(key)} transition={false} mountOnEnter unmountOnExit>
         <Tab eventKey="patientList" title={translate('patient')}>
           <PatientList translate={translate} setDownloadfilter={setDownloadfilter}/>
         </Tab>
