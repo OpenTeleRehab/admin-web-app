@@ -4,10 +4,12 @@ import { useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import scssColors from '../../../../scss/custom.scss';
 import Select from 'react-select';
+import { useList } from 'hooks/useList';
+import { END_POINTS } from 'variables/endPoint';
 
 const ClinicFilterCell = ({ filter, onFilter }) => {
   const localize = useSelector((state) => state.localize);
-  const clinics = useSelector(state => state.clinic.clinics);
+  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const translate = getTranslate(localize);
   const [clinic, setClinic] = useState('');
 

@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { getTranslations } from 'store/translation/actions';
 import { getCountries } from 'store/country/actions';
-import { getClinics } from 'store/clinic/actions';
 import { getProfessions } from 'store/profession/actions';
 import { getLanguages } from 'store/language/actions';
 import { getDefaultLimitedPatients } from 'store/setting/actions';
@@ -38,10 +37,6 @@ const ConfigurationProvider = ({ children }) => {
       });
 
       dispatch(getCountries());
-
-      if (hasAnyRole([USER_ROLES.MANAGE_CLINIC, USER_ROLES.VIEW_CLINIC_LIST])) {
-        dispatch(getClinics());
-      }
 
       if (hasAnyRole([USER_ROLES.MANAGE_PROFESSION, USER_ROLES.VIEW_PROFESSION])) {
         dispatch(getProfessions());

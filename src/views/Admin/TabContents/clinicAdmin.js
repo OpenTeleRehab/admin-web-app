@@ -14,12 +14,14 @@ import { getTranslate } from 'react-localize-redux';
 import { checkFederatedUser } from 'utils/user';
 import { resetUserOTP } from '../../../store/mfaSetting/actions';
 import { ResetUserOTPAction } from 'components/V2/ActionIcons';
+import { useList } from 'hooks/useList';
+import { END_POINTS } from 'variables/endPoint';
 
 let timer = null;
 const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => {
   const dispatch = useDispatch();
   const users = useSelector(state => state.user.users);
-  const clinics = useSelector(state => state.clinic.clinics);
+  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const { showAlert } = useAlertDialog();

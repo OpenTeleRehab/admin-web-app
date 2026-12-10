@@ -30,7 +30,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
   const dispatch = useDispatch();
   const { profile } = useSelector((state) => state.auth);
   const countries = useSelector(state => state.country.countries);
-  const clinics = useSelector(state => state.clinic.clinics);
+  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const organizations = useSelector((state) => state.organization.organizations);
   const { survey } = useSelector(state => state.survey);
 

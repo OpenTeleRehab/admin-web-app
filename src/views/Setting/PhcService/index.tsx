@@ -74,6 +74,7 @@ const PhcService = () => {
                     dispatch(showSpinner(false));
                     invalidate(END_POINTS.PHC_WORKERS);
                     invalidate(END_POINTS.ADMIN);
+                    invalidate(END_POINTS.PHC_SERVICES_OPTION_LIST);
                     closeDialog();
                     closeDialog();
                     showToast({

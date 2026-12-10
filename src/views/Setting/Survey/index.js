@@ -30,12 +30,14 @@ import moment from 'moment';
 import ViewSurvey from './viewSurvey';
 import { updateDownloadPending } from 'store/downloadTracker/actions';
 import { Survey as SurveyService } from 'services/survey';
+import { useList } from 'hooks/useList';
+import { END_POINTS } from 'variables/endPoint';
 
 const Survey = ({ translate, handleRowEdit }) => {
   const { paginatedSurveys, totalCount } = useSelector((state) => state.survey);
   const { colorScheme } = useSelector(state => state.colorScheme);
   const countries = useSelector(state => state.country.countries);
-  const clinics = useSelector(state => state.clinic.clinics);
+  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const profile = useSelector(state => state.auth.profile);
   const organizations = useSelector((state) => state.organization.organizations);
   const [showPublishedDialog, setShowPublishedDialog] = useState(false);
@@ -103,6 +105,15 @@ const Survey = ({ translate, handleRowEdit }) => {
     { name: 'action', title: translate('common.action') }
   ];
 
+  const columnExtensions = [
+    { columnName: 'id', width: 100 },
+    { columnName: 'role', wordWrapEnabled: true, width: 200 },
+    { columnName: 'region', wordWrapEnabled: true, width: 200 },
+    { columnName: 'phc_service', wordWrapEnabled: true, width: 200 },
+    { columnName: 'clinic', wordWrapEnabled: true, width: 200 },
+    { columnName: 'location', wordWrapEnabled: true, width: 200 },
+  ];
+
   const hiddenColumnsByRole = {
     [USER_GROUPS.COUNTRY_ADMIN]: ['country'],
     [USER_GROUPS.REGIONAL_ADMIN]: ['country'],
@@ -125,6 +136,7 @@ const Survey = ({ translate, handleRowEdit }) => {
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           totalCount={totalCount}
+          columnExtensions={columnExtensions}
           rows={paginatedSurveys.map((item, index) => {
             const action = (
               <div className="d-flex justify-content-center gap-1">

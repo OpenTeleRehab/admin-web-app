@@ -99,6 +99,7 @@ const CreateEditPhcService = ({ phcServiceId }: { phcServiceId?: number }) => {
         onSuccess: async (res) => {
           dispatch(showSpinner(false));
           invalidate(END_POINTS.PROVINCE_LIMITATION);
+          invalidate(END_POINTS.PHC_SERVICES_OPTION_LIST);
           showToast({
             title: t('phc_service.toast_title.edit'),
             message: t(res?.message),
@@ -119,6 +120,7 @@ const CreateEditPhcService = ({ phcServiceId }: { phcServiceId?: number }) => {
       onSuccess: async (res) => {
         dispatch(showSpinner(false));
         invalidate(END_POINTS.PROVINCE_LIMITATION);
+        invalidate(END_POINTS.PHC_SERVICES_OPTION_LIST);
         showToast({
           title: t('phc_service.toast_title.new'),
           message: t(res?.message),

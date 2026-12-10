@@ -16,7 +16,6 @@ import { useEffect, useMemo, useState } from 'react';
 import BasicTable from 'components/Table/basic';
 import DeleteProvinceConfirmation from './_Partials/deleteConfirmation';
 import customColorScheme from 'utils/customColorScheme';
-import { getClinics } from 'store/clinic/actions';
 import _ from 'lodash';
 
 const Province = () => {
@@ -71,7 +70,6 @@ const Province = () => {
             invalidate(END_POINTS.PHC_WORKERS);
             invalidate(END_POINTS.CLINIC);
             invalidate(END_POINTS.CLINIC_BY_PROVINCE);
-            dispatch(getClinics());
             closeDialog();
             closeDialog();
             showToast({

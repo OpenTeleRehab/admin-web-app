@@ -11,7 +11,6 @@ import { therapist, patient } from 'store/therapist/reducers';
 import { notification } from 'store/notification/reducers';
 import { spinnerOverlay } from 'store/spinnerOverlay/reducers';
 import { country } from 'store/country/reducers';
-import { clinic } from 'store/clinic/reducers';
 import { profession } from 'store/profession/reducers';
 import { defaultLimitedPatient } from 'store/setting/reducers';
 import { language } from 'store/language/reducers';
@@ -48,7 +47,6 @@ export const rootReducer = {
   assistiveTechnology,
   survey,
   category,
-  clinic,
   colorScheme,
   country,
   dashboard,

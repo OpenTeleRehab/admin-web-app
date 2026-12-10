@@ -32,6 +32,8 @@ import { getChatRooms } from 'utils/therapist';
 import customColorScheme from '../../utils/customColorScheme';
 import { checkFederatedUser } from 'utils/user';
 import { resetUserOTP } from '../../store/mfaSetting/actions';
+import { useList } from 'hooks/useList';
+import { END_POINTS } from 'variables/endPoint';
 
 let timer = null;
 
@@ -40,7 +42,7 @@ const Therapist = ({ translate }) => {
   const { keycloak } = useKeycloak();
   const therapists = useSelector(state => state.therapist.therapists);
   const countries = useSelector(state => state.country.countries);
-  const clinics = useSelector(state => state.clinic.clinics);
+  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const professions = useSelector(state => state.profession.professions);
   const { profile } = useSelector((state) => state.auth);
   const { colorScheme } = useSelector(state => state.colorScheme);

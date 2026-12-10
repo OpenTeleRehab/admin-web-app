@@ -18,6 +18,8 @@ import {
 } from 'utils/patient';
 import PhoneInput from 'react-phone-input-2';
 import { preventInvalidNumberInput } from '../../utils/general';
+import { useList } from 'hooks/useList';
+import { END_POINTS } from 'variables/endPoint';
 
 const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient }) => {
   const localize = useSelector((state) => state.localize);
@@ -27,7 +29,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
   const therapists = useSelector(state => state.therapist.therapists);
   const countries = useSelector(state => state.country.countries);
   const definedCountries = useSelector(state => state.country.definedCountries);
-  const clinics = useSelector(state => state.clinic.clinics);
+  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
 
   const [patients, setPatients] = useState([]);
   const [onGoingPatients, setOngoingPatient] = useState(0);
