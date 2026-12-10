@@ -102,7 +102,7 @@
     "eslint-plugin-standard": "^4.0.1",
     "husky": "^2.7.0",
     "postcss": "^8.5.6",
-    "postcss-rtlcss": "^6.0.0",
+    "postcss-rtlcss": "6.0.0",
     "typescript": "^5.9.3"
   },
   "husky": {
