@@ -11,6 +11,14 @@ import { getCountryISO } from 'utils/country';
 import { USER_GROUPS } from '../../../variables/user';
 import Spinner from 'react-bootstrap/Spinner';
 
+const UTC_DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z?$/;
+
+const formatChangedValue = (value) => (
+  typeof value === 'string' && UTC_DATE_TIME_PATTERN.test(value)
+    ? moment.utc(value).local().locale('en').format(settings.datetime_format)
+    : JSON.stringify(value)
+);
+
 const AuditLogList = ({ translate, platform, countryId }) => {
   const { countries } = useSelector(state => state.country);
   const { profile } = useSelector(state => state.auth);
@@ -78,7 +86,7 @@ const AuditLogList = ({ translate, platform, countryId }) => {
       {
         Object.keys(item).map(key => (
           <li key={key}>
-            {key} : {JSON.stringify(item[key])}
+            {key} : {formatChangedValue(item[key])}
           </li>
         ))
       }
