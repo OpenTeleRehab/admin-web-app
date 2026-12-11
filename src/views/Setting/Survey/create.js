@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { Row, Col, Form } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
@@ -75,7 +76,8 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
   const [answerThresholdError, setAnswerThresholdError] = useState([]);
   const [questionnaire, setQuestionnaire] = useState({ title: '', questions: [] });
   const [questionnaireId, setQuestionnaireId] = useState();
-  const [language, setLanguage] = useState('');
+  const { control, watch } = useForm({ values: { language: languages[0]?.id } });
+  const language = watch('language');
   const isEditableLanguage = useEditableLanguage(language);
   const { data: { data: regions = [] } = {} } = useList(END_POINTS.REGION, {}, { enabled: profile.type !== USER_GROUPS.CLINIC_ADMIN && profile.type !== USER_GROUPS.PHC_SERVICE_ADMIN });
   const { data: { data: provinces = [] } = {} } = useList(END_POINTS.PROVINCE, {}, { enabled: profile.type !== USER_GROUPS.CLINIC_ADMIN && profile.type !== USER_GROUPS.PHC_SERVICE_ADMIN });
@@ -840,7 +842,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
           questionnaireData={questionnaire}
           setQuestionnaireData={setQuestionnaire}
           language={language}
-          setLanguage={setLanguage}
+          control={control}
           disabled={!isEditableLanguage}
         />
       </Form>

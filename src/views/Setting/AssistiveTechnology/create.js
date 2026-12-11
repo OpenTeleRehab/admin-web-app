@@ -5,9 +5,10 @@ import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
+import { useForm } from 'react-hook-form';
+import Select from 'components/V2/Form/Select';
 import {
   createAssistiveTechnology,
-  getAssistiveTechnology,
   updateAssistiveTechnology
 } from 'store/assistiveTechnology/actions';
 import { formatFileSize } from '../../../utils/file';
@@ -15,15 +16,21 @@ import settings from 'settings';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
 import { USER_ROLES } from 'variables/user';
 import keycloak from '../../../utils/keycloak';
+import { useOne } from 'hooks/useOne';
+import { useInvalidate } from 'hooks/useInvalidate';
+import { END_POINTS } from 'variables/endPoint';
 
 const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const dispatch = useDispatch();
+  const invalidate = useInvalidate();
   const { profile } = useSelector((state) => state.auth);
-  const { assistiveTechnology } = useSelector(state => state.assistiveTechnology);
   const { languages } = useSelector(state => state.language);
-  const [language, setLanguage] = useState('');
+  const defaultLanguage = editId && profile?.language_id ? profile.language_id : languages[0]?.id;
+  const { control, watch } = useForm({ values: { language: defaultLanguage } });
+  const language = watch('language');
+  const { data: assistiveTechnology } = useOne(END_POINTS.ASSISTIVE_TECHNOLOGY, editId, { enabled: !!editId && !!language, params: { lang: language } });
   const [file, setFile] = useState(undefined);
   const [errorCode, setErrorCode] = useState(false);
   const [errorName, setErrorName] = useState(false);
@@ -39,27 +46,7 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
   });
 
   useEffect(() => {
-    if (languages.length) {
-      if (editId) {
-        if (profile && profile.language_id) {
-          setLanguage(profile.language_id);
-        } else {
-          setLanguage(languages[0].id);
-        }
-      } else {
-        setLanguage(languages[0].id);
-      }
-    }
-  }, [languages, editId, profile]);
-
-  useEffect(() => {
-    if (editId && language) {
-      dispatch(getAssistiveTechnology(editId, language));
-    }
-  }, [editId, language, dispatch]);
-
-  useEffect(() => {
-    if (editId && assistiveTechnology.id) {
+    if (editId && assistiveTechnology) {
       setFormFields({
         code: assistiveTechnology.code ?? '',
         name: assistiveTechnology.name ?? '',
@@ -105,6 +92,7 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
       if (editId) {
         dispatch(updateAssistiveTechnology(editId, { ...formFields, lang: language })).then(result => {
           if (result) {
+            invalidate(END_POINTS.ASSISTIVE_TECHNOLOGY, editId);
             handleClose();
           }
         });
@@ -123,11 +111,6 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
       e.preventDefault();
       handleConfirm();
     }
-  };
-
-  const handleLanguageChange = e => {
-    const { value } = e.target;
-    setLanguage(value);
   };
 
   const handleFileChange = (e) => {
@@ -152,16 +135,16 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
       disabled={!isEditableLanguage}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage" className="mb-3">
-          <Form.Label>{translate('common.show_language.version')}</Form.Label>
-          <Form.Select value={editId ? language : ''} onChange={handleLanguageChange} disabled={!editId}>
-            {languages.map((language, index) => (
-              <option key={index} value={language.id}>
-                {language.name} {language.code === language.fallback && `(${translate('common.default')})`}
-              </option>
-            ))}
-          </Form.Select>
-        </Form.Group>
+        <Select
+          control={control}
+          name="language"
+          label={translate('common.show_language.version')}
+          options={languages.map(language => ({
+            value: language.id,
+            label: language.code === language.fallback ? `${language.name} (${translate('common.default')})` : language.name
+          }))}
+          isDisabled={!editId}
+        />
         <Row className="gx-2">
           <Form.Group as={Col} controlId="code" className="mb-3">
             <Form.Label>{translate('assistive_technology.code')}</Form.Label>

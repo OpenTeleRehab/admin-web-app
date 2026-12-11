@@ -4,6 +4,8 @@ import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
+import { useForm } from 'react-hook-form';
+import Select from 'components/V2/Form/Select';
 import { createDisease, updateDisease, getDisease } from 'store/disease/actions';
 import settings from 'settings';
 
@@ -16,27 +18,13 @@ const CreateDisease = ({ show, editId, handleClose }) => {
   const { disease, filters } = useSelector(state => state.disease);
   const { languages } = useSelector(state => state.language);
   const [errorName, setErrorName] = useState(false);
-  const [language, setLanguage] = useState('');
+  const defaultLanguage = editId ? (filters?.lang || profile?.language_id || languages[0]?.id) : languages[0]?.id;
+  const { control, watch } = useForm({ values: { language: defaultLanguage } });
+  const language = watch('language');
 
   const [formFields, setFormFields] = useState({
     name: ''
   });
-
-  useEffect(() => {
-    if (languages.length) {
-      if (editId) {
-        if (filters && filters.lang) {
-          setLanguage(filters.lang);
-        } else if (profile && profile.language_id) {
-          setLanguage(profile.language_id);
-        } else {
-          setLanguage(languages[0].id);
-        }
-      } else {
-        setLanguage(languages[0].id);
-      }
-    }
-  }, [languages, filters, editId, profile]);
 
   useEffect(() => {
     if (editId && language) {
@@ -96,11 +84,6 @@ const CreateDisease = ({ show, editId, handleClose }) => {
     }
   };
 
-  const handleLanguageChange = e => {
-    const { value } = e.target;
-    setLanguage(value);
-  };
-
   return (
     <Dialog
       show={show}
@@ -110,16 +93,16 @@ const CreateDisease = ({ show, editId, handleClose }) => {
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage" className="mb-3">
-          <Form.Label>{translate('common.show_language.version')}</Form.Label>
-          <Form.Select value={editId ? language : ''} onChange={handleLanguageChange} disabled={!editId}>
-            {languages.map((language, index) => (
-              <option key={index} value={language.id}>
-                {language.name} {language.code === language.fallback && `(${translate('common.default')})`}
-              </option>
-            ))}
-          </Form.Select>
-        </Form.Group>
+        <Select
+          control={control}
+          name="language"
+          label={translate('common.show_language.version')}
+          options={languages.map(language => ({
+            value: language.id,
+            label: language.code === language.fallback ? `${language.name} (${translate('common.default')})` : language.name
+          }))}
+          isDisabled={!editId}
+        />
         <Row className="gx-2">
           <Form.Group as={Col} controlId="name" className="mb-3">
             <Form.Label>{translate('disease.name')}</Form.Label>

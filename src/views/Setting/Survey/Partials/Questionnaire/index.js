@@ -12,13 +12,14 @@ import {
   BsPlusCircle
 } from 'react-icons/bs';
 import scssColors from '../../../../../scss/custom.scss';
-import Select from 'react-select';
+import { useController } from 'react-hook-form';
+import CustomSelect from 'components/V2/Form/Select';
 import { USER_ROLES } from '../../../../../variables/user';
 import SelectLanguage from '../../../../ServiceSetup/_Partials/SelectLanguage';
 import FallbackText from '../../../../../components/Form/FallbackText';
 import _ from 'lodash';
 
-const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldError, id, questionnaireData, setQuestionnaireData, language, setLanguage, answerValueError, answerThresholdError, disabled }) => {
+const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldError, id, questionnaireData, setQuestionnaireData, language, control, answerValueError, answerThresholdError, disabled }) => {
   const dispatch = useDispatch();
   const { keycloak } = useKeycloak();
   const isTranslating = keycloak.hasRealmRole(USER_ROLES.TRANSLATE_EXERCISE);
@@ -32,11 +33,7 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
   const [editTranslation, setEditTranslation] = useState(null);
   const [showFallbackText, setShowFallbackText] = useState(false);
 
-  useEffect(() => {
-    if (languages.length) {
-      setLanguage(languages[0].id);
-    }
-  }, [languages]);
+  const { field: languageField } = useController({ control, name: 'language' });
 
   useEffect(() => {
     if (id && language) {
@@ -152,31 +149,30 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
             </Form.Group>
           </Col>
           <Col sm={6} xl={6}>
-            <Form.Group controlId="formLanguage" className="mb-3">
-              <Form.Label>{translate('common.show_language.version')}</Form.Label>
-              {!isTranslating ? (
-                <Select
-                  isDisabled={!id}
-                  classNamePrefix="filter"
-                  value={languages.filter(option => option.id === language)}
-                  getOptionLabel={option => option.name}
-                  options={languages}
-                  onChange={(e) => setLanguage(e.id)}
-                  styles={customSelectStyles}
-                  aria-label={translate('common.language')}
-                />
-              ) : (
+            {!isTranslating ? (
+              <CustomSelect
+                control={control}
+                name="language"
+                label={translate('common.show_language.version')}
+                isDisabled={!id}
+                options={languages.map(item => ({ value: item.id, label: item.name }))}
+                styles={customSelectStyles}
+                aria-label={translate('common.language')}
+              />
+            ) : (
+              <Form.Group controlId="formLanguage" className="mb-3">
+                <Form.Label>{translate('common.show_language.version')}</Form.Label>
                 <SelectLanguage
                   translate={translate}
                   resource={questionnaire}
-                  setLanguage={setLanguage}
+                  setLanguage={languageField.onChange}
                   language={language ? language.toString() : null}
                   setEditTranslationIndex={setEditTranslationIndex}
                   setEditTranslations={setEditTranslations}
                   isDisabled={!id}
                 />
-              )}
-            </Form.Group>
+              </Form.Group>
+            )}
           </Col>
         </Row>
         <Row>
@@ -242,7 +238,7 @@ Questionnaire.propTypes = {
   questionnaireData: PropTypes.object,
   id: PropTypes.number,
   language: PropTypes.string,
-  setLanguage: PropTypes.func,
+  control: PropTypes.object,
   answerValueError: PropTypes.array,
   answerThresholdError: PropTypes.array,
   disabled: PropTypes.bool,
