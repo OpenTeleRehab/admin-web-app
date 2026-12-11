@@ -59,6 +59,7 @@
     "sass": "^1.107.0"
   },
   "scripts": {
+    "postinstall": "node scripts/patch-react-localize-redux.js",
     "prestart": "node scripts/generate-bootstrap-rtl.js",
     "start": "react-scripts start",
     "prebuild": "node scripts/generate-bootstrap-rtl.js",
