@@ -27,7 +27,7 @@ const CreateMfaPolicy = ({ show, handleClose, editId }) => {
   const mfaEnforcementValidation = useSelector(state => state.mfaSetting.mfaEnforcementValidation);
   const organizations = useSelector((state) => state.organization.organizations);
   const countries = useSelector(state => state.country.countries);
-  const clinics = useSelector(state => state.clinic.clinics);
+  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const { data: regions } = useList(END_POINTS.REGION_BY_AUTH_COUNTRY, null, { enabled: profile.type === USER_GROUPS.COUNTRY_ADMIN });
   const { data: phcServices } = useList(END_POINTS.PHC_SERVICES_OPTION_LIST, null, { enabled: profile.type === USER_GROUPS.REGIONAL_ADMIN });
   const { data: regionalAdminRegions } = useList(END_POINTS.REGION_BY_REGIONAL_ADMIN, null, { enabled: profile.type === USER_GROUPS.REGIONAL_ADMIN });

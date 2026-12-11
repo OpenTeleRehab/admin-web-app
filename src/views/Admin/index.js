@@ -146,7 +146,7 @@ const Admin = ({ translate }) => {
         </div>
       </div>
 
-      <Tabs id="amg-tab" activeKey={type} onSelect={(key) => handleSelectTab(key)} transition={false}>
+      <Tabs id="amg-tab" activeKey={type} onSelect={(key) => handleSelectTab(key)} transition={false} mountOnEnter unmountOnExit>
         { keycloak.hasRealmRole(USER_ROLES.MANAGE_ORGANIZATION_ADMIN) && (
           <Tab eventKey={USER_GROUPS.ORGANIZATION_ADMIN} title={translate('organization_admin')}>
             <GlobalAdmin handleEdit={handleEdit} type={type} handleDelete={handleDelete} handleSwitchStatus={handleSwitchStatus} />

@@ -12,6 +12,8 @@ import scssColors from '../../../scss/custom.scss';
 import settings from '../../../settings';
 import customColorScheme from '../../../utils/customColorScheme';
 import _ from 'lodash';
+import { useList } from 'hooks/useList';
+import { END_POINTS } from 'variables/endPoint';
 
 const EdiInformation = ({ editId }) => {
   const dispatch = useDispatch();
@@ -21,7 +23,7 @@ const EdiInformation = ({ editId }) => {
   const { profile } = useSelector((state) => state.auth);
   const countries = useSelector(state => state.country.countries);
   const languages = useSelector(state => state.language.languages);
-  const clinics = useSelector(state => state.clinic.clinics);
+  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const { colorScheme } = useSelector(state => state.colorScheme);
 
   const [errorLastName, setErrorLastName] = useState(false);

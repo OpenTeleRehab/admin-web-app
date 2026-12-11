@@ -16,6 +16,8 @@ import settings from '../../settings';
 import { USER_GROUPS } from '../../variables/user';
 import { getCountryName } from '../../utils/country';
 import { getClinicName } from '../../utils/clinic';
+import { useList } from 'hooks/useList';
+import { END_POINTS } from 'variables/endPoint';
 
 const AssistiveTechnologyPatient = ({ translate }) => {
   const dispatch = useDispatch();
@@ -24,7 +26,7 @@ const AssistiveTechnologyPatient = ({ translate }) => {
   const { colorScheme } = useSelector(state => state.colorScheme);
   const { profile } = useSelector(state => state.auth);
   const { countries } = useSelector(state => state.country);
-  const { clinics } = useSelector(state => state.clinic);
+  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const columns = [
     { name: 'identity', title: translate('common.id') },
     { name: 'gender', title: translate('gender') },
