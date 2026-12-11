@@ -3,7 +3,10 @@
 
 @function yiq-contrast($background) {
   $yiq: (red($background) * 299 + green($background) * 587 + blue($background) * 114) * 0.001;
-  @return if($yiq >= 150, $gray-900, $white);
+  @if $yiq >= 150 {
+    @return $gray-900;
+  }
+  @return $white;
 }
 
 // Newer dart-sass prints mixed colors as `rgb(50%, ...)`; encode `%` first so the
