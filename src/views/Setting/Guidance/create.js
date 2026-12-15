@@ -4,6 +4,8 @@ import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
+import { useForm } from 'react-hook-form';
+import Select from 'components/V2/Form/Select';
 import settings from 'settings';
 import { createGuidancePage, getGuidancePage, updateGuidancePage } from 'store/guidancePage/actions';
 import { Editor } from '@tinymce/tinymce-react';
@@ -22,29 +24,15 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
   const { guidancePage, filters } = useSelector(state => state.guidancePage);
   const [errorTitle, setErrorTitle] = useState(false);
 
-  const [language, setLanguage] = useState('');
+  const defaultLanguage = editId ? (filters?.lang || profile?.language_id || languages[0]?.id) : languages[0]?.id;
+  const { control, watch } = useForm({ values: { language: defaultLanguage } });
+  const language = watch('language');
   const isEditableLanguage = useEditableLanguage(language);
   const [content, setContent] = useState('');
   const [formFields, setFormFields] = useState({
     target_role: 'therapist',
     title: ''
   });
-
-  useEffect(() => {
-    if (languages.length) {
-      if (editId) {
-        if (filters && filters.lang) {
-          setLanguage(filters.lang);
-        } else if (profile && profile.language_id) {
-          setLanguage(profile.language_id);
-        } else {
-          setLanguage(languages[0].id);
-        }
-      } else {
-        setLanguage(languages[0].id);
-      }
-    }
-  }, [languages, filters, editId, profile]);
 
   useEffect(() => {
     if (editId && language) {
@@ -58,11 +46,6 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
       setContent(guidancePage.content || '');
     }
   }, [editId, guidancePage]);
-
-  const handleLanguageChange = e => {
-    const { value } = e.target;
-    setLanguage(value);
-  };
 
   const handleEditorChange = (value, editor) => {
     setContent(value);
@@ -128,16 +111,16 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
       disabled={!isEditableLanguage}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage" className="mb-3">
-          <Form.Label>{translate('common.show_language.version')}</Form.Label>
-          <Form.Select value={editId ? language : ''} onChange={handleLanguageChange} disabled={!editId}>
-            {languages.map((language, index) => (
-              <option key={index} value={language.id}>
-                {language.name} {language.code === language.fallback && `(${translate('common.default')})`}
-              </option>
-            ))}
-          </Form.Select>
-        </Form.Group>
+        <Select
+          control={control}
+          name="language"
+          label={translate('common.show_language.version')}
+          options={languages.map(language => ({
+            value: language.id,
+            label: language.code === language.fallback ? `${language.name} (${translate('common.default')})` : language.name
+          }))}
+          isDisabled={!editId}
+        />
         <Form.Group controlId="title" className="mb-3">
           <Form.Label>{translate('static_page.title')}</Form.Label>
           <span className="text-dark ms-1">*</span>

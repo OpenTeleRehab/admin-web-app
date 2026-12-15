@@ -44,4 +44,5 @@ export const END_POINTS = {
   AUDIT_LOG: 'audit-logs',
   THERAPIST_AUDIT_LOG: 'therapist-audit-logs',
   PATIENT_AUDIT_LOG: 'patient-audit-logs',
+  ASSISTIVE_TECHNOLOGY: 'assistive-technologies',
 };

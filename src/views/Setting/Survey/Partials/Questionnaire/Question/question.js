@@ -14,6 +14,7 @@ import { FaCopy, FaTrashAlt } from 'react-icons/fa';
 import settings from '../../../../../../settings';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import _ from 'lodash';
+import Select from 'react-select';
 import keycloak from '../../../../../../utils/keycloak';
 import { USER_ROLES } from '../../../../../../variables/user';
 import FallbackText from '../../../../../../components/Form/FallbackText';
@@ -85,12 +86,19 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
     setQuestions(values);
   };
 
-  const handleSelectChange = (index, e) => {
+  const handleSelectChange = (index, option) => {
     const values = [...questions];
-    values[index].type = e.target.value;
+    values[index].type = option.value;
     values[index] = { ...values[index], answers: values[index].type === 'checkbox' || values[index].type === 'multiple' ? [{ description: '', value: '' }, { description: '', value: '' }] : values[index].type === 'open-number' ? [{ value: '', threshold: '' }] : [] };
     setQuestions(values);
   };
+
+  const questionTypeOptions = [
+    { value: 'checkbox', label: translate('question.type.checkbox') },
+    { value: 'multiple', label: translate('question.type.multiple_choice') },
+    { value: 'open-text', label: translate('question.type.open_ended_free_text') },
+    { value: 'open-number', label: translate('question.type.open_ended_numbers_only') }
+  ];
 
   const handleRemoveQuestion = (index) => {
     questions.splice(index, 1);
@@ -273,12 +281,16 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                             </Col>
                             <Col sm={5} xl={4}>
                               <Form.Group controlId={`formType${index}`} className="mb-3">
-                                <Form.Select name="type" value={question.type} onChange={e => handleSelectChange(index, e)} disabled={!enableButtons(question)}>
-                                  <option value='checkbox'>{translate('question.type.checkbox')}</option>
-                                  <option value='multiple'>{translate('question.type.multiple_choice')}</option>
-                                  <option value='open-text'>{translate('question.type.open_ended_free_text')}</option>
-                                  <option value='open-number'>{translate('question.type.open_ended_numbers_only')}</option>
-                                </Form.Select>
+                                <Select
+                                  name="type"
+                                  inputId={`formType${index}`}
+                                  classNamePrefix="select"
+                                  options={questionTypeOptions}
+                                  value={questionTypeOptions.find(option => option.value === question.type)}
+                                  onChange={option => handleSelectChange(index, option)}
+                                  isDisabled={!enableButtons(question)}
+                                  isSearchable={false}
+                                />
                               </Form.Group>
                             </Col>
                           </Row>

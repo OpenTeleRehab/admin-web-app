@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import CustomSelect from 'components/V2/Form/Select';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { Button, Col, Form, Row, Accordion, Card } from 'react-bootstrap';
@@ -27,7 +29,6 @@ import {
 import { FaRegCheckSquare } from 'react-icons/fa';
 import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import scssColors from '../../../scss/custom.scss';
-import Select from 'react-select';
 import customColorScheme from '../../../utils/customColorScheme';
 import Dialog from '../../../components/Dialog';
 import { USER_ROLES } from '../../../variables/user';
@@ -47,11 +48,8 @@ const CreateQuestionnaire = ({ translate }) => {
   const { questionnaire, filters } = useSelector(state => state.questionnaire);
   const { categoryTreeData } = useSelector((state) => state.category);
   const { colorScheme } = useSelector(state => state.colorScheme);
-  const [language, setLanguage] = useState(() =>
-    filters?.lang ??
-    profile?.language_id ??
-    languages?.[0]?.id
-  );
+  const { control, watch, setValue } = useForm({ values: { language: filters?.lang ?? profile?.language_id ?? languages?.[0]?.id } });
+  const language = watch('language');
   const isEditableLanguage = useEditableLanguage(language);
   const [formFields, setFormFields] = useState({
     title: '',
@@ -412,31 +410,30 @@ const CreateQuestionnaire = ({ translate }) => {
             </Form.Group>
           </Col>
           <Col sm={6} xl={5}>
-            <Form.Group controlId="formLanguage" className="mb-3">
-              <Form.Label>{translate('common.show_language.version')}</Form.Label>
-              {!isTranslating ? (
-                <Select
-                  isDisabled={!id}
-                  classNamePrefix="filter"
-                  value={languages.filter(option => option.id === language)}
-                  getOptionLabel={option => option.name}
-                  options={languages}
-                  onChange={(e) => setLanguage(e.id)}
-                  styles={customSelectStyles}
-                  aria-label={translate('common.language')}
-                />
-              ) : (
+            {!isTranslating ? (
+              <CustomSelect
+                control={control}
+                name="language"
+                label={translate('common.show_language.version')}
+                isDisabled={!id}
+                options={languages.map(item => ({ value: item.id, label: item.name }))}
+                styles={customSelectStyles}
+                aria-label={translate('common.language')}
+              />
+            ) : (
+              <Form.Group controlId="formLanguage" className="mb-3">
+                <Form.Label>{translate('common.show_language.version')}</Form.Label>
                 <SelectLanguage
                   translate={translate}
                   resource={questionnaire}
-                  setLanguage={setLanguage}
+                  setLanguage={value => setValue('language', value)}
                   language={language ? language.toString() : null}
                   setEditTranslationIndex={setEditTranslationIndex}
                   setEditTranslations={setEditTranslations}
                   isDisabled={!id}
                 />
-              )}
-            </Form.Group>
+              </Form.Group>
+            )}
           </Col>
         </Row>
         <Row>
