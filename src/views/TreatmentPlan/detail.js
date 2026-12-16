@@ -91,13 +91,13 @@ const ViewTreatmentPlan = () => {
   return (
     <>
       <div>
-        <div className="d-flex align-self-center">
-          <h4>{formFields.name}</h4>
-          <span className="mb-2 ms-3">
+        <div className="d-flex align-items-start">
+          <h4 className="treatment-plan-title text-break">{formFields.name}</h4>
+          <span className="me-2 flex-shrink-0">
             {renderStatusBadge(treatmentPlansDetail)}
           </span>
           <Button
-            className="ms-auto"
+            className="ms-auto text-nowrap flex-shrink-0"
             variant="outline-primary"
             as={Link}
             to={ROUTES.VIEW_PATIENT_DETAIL.replace(':patientId', patientId).replace(':countryId', countryId)}
