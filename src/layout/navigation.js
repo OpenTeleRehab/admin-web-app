@@ -8,6 +8,7 @@ import { useKeycloak } from '@react-keycloak/web';
 import { useSelector } from 'react-redux';
 import { USER_ROLES, SETTING_ROLES, USER_GROUPS } from 'variables/user';
 import DownloadTracker from '../components/DownloadTracker';
+import { unregisterPushNotifications } from 'utils/pushNotifications';
 
 const navItems = [
   {
@@ -87,6 +88,7 @@ const Navigation = ({ translate }) => {
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
   const handleConfirm = async () => {
+    await unregisterPushNotifications();
     if (keycloak.authenticated) {
       keycloak.logout();
     }

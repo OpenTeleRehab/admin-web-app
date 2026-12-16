@@ -11,15 +11,24 @@ import { getOrganizations, getOrganizationTherapistAndTreatmentLimit } from './s
 import SplashScreen from './components/SplashScreen';
 import { getColorScheme } from './store/colorScheme/actions';
 import { useRole } from 'hooks/useRole';
-import { USER_ROLES } from 'variables/user';
+import { USER_GROUPS, USER_ROLES } from 'variables/user';
 import { getDownloadTrackers, removeDownloadPending } from 'store/downloadTracker/actions';
 import { downloadFile } from 'utils/file';
 import { ExportStatus } from 'variables/exportStatus';
+import { useQueryClient } from '@tanstack/react-query';
+import { END_POINTS } from 'variables/endPoint';
+import {
+  PATIENT_REFERRAL_EVENT,
+  listenToPushNotifications,
+  registerPushNotifications
+} from 'utils/pushNotifications';
 
 const ConfigurationProvider = ({ children }) => {
   const dispatch = useDispatch();
   const { hasAnyRole } = useRole();
   const { downloadPendings, downloadTrackers } = useSelector((state) => state.downloadTracker);
+  const profile = useSelector((state) => state.auth.profile);
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -55,6 +64,27 @@ const ConfigurationProvider = ({ children }) => {
       dispatch(getColorScheme());
     }
   }, [loading, dispatch]);
+
+  // Only the admins the referral pushes go to (as the referral emails: clinic admins with notifications on) register
+  // their browser, and are asked for the permission
+  const getsPushes = profile?.type === USER_GROUPS.CLINIC_ADMIN && !!profile?.notifiable;
+
+  useEffect(() => {
+    if (!profile?.id || !getsPushes) {
+      return;
+    }
+
+    registerPushNotifications();
+
+    // The browser shows the notification (`public/firebase-messaging-sw.js`); the open tabs reload the referral list
+    // and its count
+    return listenToPushNotifications(data => {
+      if (data.event_type === PATIENT_REFERRAL_EVENT) {
+        queryClient.invalidateQueries({ queryKey: [END_POINTS.PATIENT_REFERRAL] });
+        queryClient.invalidateQueries({ queryKey: [`${END_POINTS.PATIENT_REFERRAL}/count`] });
+      }
+    });
+  }, [profile?.id, getsPushes, queryClient]);
 
   useEffect(() => {
     if (!hasAnyRole([USER_ROLES.MANAGE_DOWNLOAD_TRACKER])) return;
