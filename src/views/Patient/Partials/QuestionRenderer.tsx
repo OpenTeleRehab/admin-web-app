@@ -329,7 +329,15 @@ const SliderRender = ({ question, disabled, translate }: { question: any, disabl
     },
   });
 
-  const currentValue = field.value;
+  const option = question.options?.[0] ?? {};
+  const min = Number(option.min ?? 0);
+  const max = Number(option.max ?? 10);
+  // An interview saved without an answer has none: show no value, thumb at the minimum
+  const value = field.value === null || field.value === undefined || field.value === ''
+    ? null
+    : Math.min(Math.max(Number(field.value), min), max);
+  const position = value ?? min;
+  const ratio = max > min ? (position - min) / (max - min) : 0;
 
   const imageUrl = getFileUrl(question.file);
 
@@ -344,18 +352,28 @@ const SliderRender = ({ question, disabled, translate }: { question: any, disabl
         questionText={question.question_text}
         required={question.mandatory}
       />
-      <div>{translate('question.answer_value')}: {currentValue}</div>
-      <Form.Control
-        type="range"
-        value={currentValue ?? 0}
-        min={question.options[0].min}
-        max={question.options[0].max}
-        step={1}
-        disabled={disabled}
-      />
-      <div className="d-flex justify-content-between text-muted small">
-        <span>{question.options[0].min} - {question.options[0].min_note}</span>
-        <span>{question.options[0].max} - {question.options[0].max_note}</span>
+      <div
+        className="rating-slider"
+        style={{ '--rating-percent': `${ratio * 100}%`, '--rating-ratio': ratio } as React.CSSProperties}
+      >
+        {value !== null && (
+          <span className="rating-slider__value">{value}</span>
+        )}
+        <Form.Range
+          name={field.name}
+          ref={field.ref}
+          value={position}
+          min={min}
+          max={max}
+          step={1}
+          disabled={disabled}
+          onChange={(e) => field.onChange(Number(e.target.value))}
+          onBlur={field.onBlur}
+        />
+      </div>
+      <div className="d-flex justify-content-between text-muted small gap-3">
+        <span>{min}{option.min_note ? ` - ${option.min_note}` : ''}</span>
+        <span className="text-end">{max}{option.max_note ? ` - ${option.max_note}` : ''}</span>
       </div>
     </div>
   );

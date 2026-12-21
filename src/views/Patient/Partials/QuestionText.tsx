@@ -5,7 +5,7 @@ const QuestionText = ({ questionText, required }: { questionText: string, requir
 
   return (
     <div className='mb-2'>
-      <span>{questionText}</span>
+      <span className='fw-bold'>{questionText}</span>
       {isRequired && <span className="text-danger ms-1">*</span>}
     </div>
   );
