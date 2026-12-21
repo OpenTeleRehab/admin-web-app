@@ -44,6 +44,7 @@ const Input = <T extends FieldValues>({
           )}
 
           <ReactPhoneInput
+            enableTerritories
             inputProps={{
               id: sanitizedControlId,
               name,
