@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Button } from 'react-bootstrap';
+import { Button, ProgressBar } from 'react-bootstrap';
+import { MdFactCheck, MdSummarize, MdTipsAndUpdates } from 'react-icons/md';
 import Dialog from 'components/Dialog';
 import settings from 'settings';
 import { END_POINTS } from 'variables/endPoint';
@@ -172,6 +173,8 @@ const InterviewHistoryDialog = ({ show, onClose, patientId, translate }: Props) 
     return sectionMax;
   };
 
+  const maxScore = currentSection ? getSectionMaxScores(currentSection) : 0;
+
   return (
     <>
       {/* Main List Dialog */}
@@ -199,19 +202,21 @@ const InterviewHistoryDialog = ({ show, onClose, patientId, translate }: Props) 
                   className="card p-3 mb-2 border"
                   style={{ cursor: 'pointer' }}
                 >
-                  <div className="d-flex justify-content-between">
-                    <p className="m-0 fw-bold">
-                      {interviewHistory.questionnaire.title}
-                    </p>
-                    <p className="m-0 text-primary">
-                      {statusText}
-                    </p>
+                  <div className="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
+                    <span className="fw-bold">
+                      {interviewHistory.questionnaire?.title}
+                    </span>
+                    <small className="text-muted">
+                      {moment(interviewHistory.created_at).format(settings.date_format)}
+                    </small>
                   </div>
-                  <div className="d-flex text-muted small">
-                    <p className="m-0">
-                    ( {moment(interviewHistory.created_at).format(settings.date_format)} )
-                    </p>
-                  </div>
+                  {statusText && (
+                    <div className="mt-2">
+                      <span className="badge bg-primary rounded-3 text-wrap text-start fw-normal lh-base px-3 py-1">
+                        {statusText}
+                      </span>
+                    </div>
+                  )}
                 </div>
               );
             })
@@ -229,10 +234,10 @@ const InterviewHistoryDialog = ({ show, onClose, patientId, translate }: Props) 
         onCancel={() => setShowDetail(false)}
         cancelLabel={translate('common.close')}
       >
-        <div style={{ maxHeight: '70vh', overflowY: 'auto', padding: '10px' }}>
+        <div style={{ maxHeight: '70vh', overflowY: 'auto', padding: '10px', overflowWrap: 'anywhere' }}>
           {currentSection && (
             <div>
-              <h6 className="fw-bold mb-3 border-bottom pb-2">{currentSection?.title}</h6>
+              <h5 className="fw-bold mb-3">{currentSection?.title}</h5>
               <FormProvider {...methods}>
                 <form>
                   {currentSection.questions.map((question: any) => (
@@ -245,21 +250,38 @@ const InterviewHistoryDialog = ({ show, onClose, patientId, translate }: Props) 
                 </form>
               </FormProvider>
 
-              <div className="mt-4 p-3 bg-light rounded border">
-                <h6 className="fw-bold text-center">
-                  {translate('phc.interview_summary_information')}
-                </h6>
-                <div className="d-flex justify-content-between align-items-center mt-2">
-                  <span>{currentSection.title}</span>
-                  <span className="fw-bold">
-                    {translate('common.interview_total_score_of_max_score', { total_score: totalScore, max_score: getSectionMaxScores(currentSection) })}
-                  </span>
+              <div className="interview-summary mt-4">
+                <div className="interview-summary__header">
+                  <MdSummarize size={20} className="text-primary flex-shrink-0" aria-hidden />
+                  <h6 className="fw-bold m-0">
+                    {translate('phc.interview_summary_information')}
+                  </h6>
                 </div>
-                {actionText && (
-                  <div className="alert alert-info mt-2 text-center mb-0">
-                    {actionText}
+                <div className="interview-summary__body">
+                  <div className="d-flex align-items-center gap-3">
+                    <div className="interview-summary__icon">
+                      <MdFactCheck size={22} className="text-primary" aria-hidden />
+                    </div>
+                    <span className="fw-semibold flex-grow-1">{currentSection.title}</span>
+                    <span className="fw-bold text-nowrap">
+                      {translate('common.interview_total_score_of_max_score', { total_score: totalScore, max_score: maxScore })}
+                    </span>
                   </div>
-                )}
+                  {maxScore > 0 && (
+                    <ProgressBar
+                      now={Math.min(totalScore, maxScore)}
+                      max={maxScore}
+                      className="interview-summary__progress mt-3"
+                      aria-label={currentSection.title}
+                    />
+                  )}
+                  {actionText && (
+                    <div className="interview-summary__action mt-3">
+                      <MdTipsAndUpdates size={20} className="text-primary flex-shrink-0" aria-hidden />
+                      <span>{actionText}</span>
+                    </div>
+                  )}
+                </div>
               </div>
               {(currentQuestionnaire?.sections?.length > 1) && (
               <div className="d-flex justify-content-between align-items-center mt-4">
