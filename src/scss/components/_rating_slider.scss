@@ -52,7 +52,6 @@ $rating-thumb-size: 1.25rem;
 		// Follows the thumb centre, which travels from half a thumb in to half a thumb from the end
 		left: calc(var(--rating-percent) + #{$rating-thumb-size} * (.5 - var(--rating-ratio)));
 		transform: translateX(-50%);
-		min-width: 3rem;
 		padding: 0 .375rem;
 		border-radius: $border-radius;
 		background-color: $primary;
@@ -61,6 +60,7 @@ $rating-thumb-size: 1.25rem;
 		font-weight: $font-weight-bold;
 		line-height: 1.5rem;
 		text-align: center;
+		white-space: nowrap;
 	}
 }
 
