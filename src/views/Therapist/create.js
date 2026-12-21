@@ -243,6 +243,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
         <Form.Group controlId="formPhone" className="mb-3">
           <label htmlFor="phone">{translate('common.phone')}</label>
           <PhoneInput
+            enableTerritories
             inputProps={{
               id: 'phone'
             }}
