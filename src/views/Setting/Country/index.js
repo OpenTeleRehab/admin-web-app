@@ -7,8 +7,6 @@ import BasicTable from 'components/Table/basic';
 import { EditAction, DeleteAction } from 'components/ActionIcons';
 import { getLanguageName } from 'utils/language';
 import { getCountries } from 'store/country/actions';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
 import { Spinner } from 'react-bootstrap';
@@ -27,7 +25,6 @@ const Country = ({ translate, handleRowEdit }) => {
   const [currentPage, setCurrentPage] = useState(0);
   const { data: countries, isLoading } = useList(END_POINTS.COUNTRY, { page: currentPage + 1, page_size: pageSize });
   const languages = useSelector(state => state.language.languages);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const dispatch = useDispatch();
   const { mutate: deleteCountry } = useDelete(END_POINTS.COUNTRY);
   const invalidate = useInvalidate();
@@ -113,7 +110,6 @@ const Country = ({ translate, handleRowEdit }) => {
         })}
         columns={columns}
       />
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

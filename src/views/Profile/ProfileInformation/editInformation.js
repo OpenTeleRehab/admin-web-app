@@ -10,8 +10,6 @@ import { USER_GROUPS } from 'variables/user';
 import Select from 'react-select';
 import scssColors from '../../../scss/custom.scss';
 import settings from '../../../settings';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
 
@@ -24,7 +22,6 @@ const EdiInformation = ({ editId }) => {
   const countries = useSelector(state => state.country.countries);
   const languages = useSelector(state => state.language.languages);
   const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
-  const { colorScheme } = useSelector(state => state.colorScheme);
 
   const [errorLastName, setErrorLastName] = useState(false);
   const [errorFirstName, setErrorFirstName] = useState(false);
@@ -259,7 +256,6 @@ const EdiInformation = ({ editId }) => {
           </Button>
         </div>
       </Form>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

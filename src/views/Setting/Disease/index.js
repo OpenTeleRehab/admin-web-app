@@ -7,12 +7,9 @@ import BasicTable from 'components/Table/basic';
 import { EditAction, DeleteAction } from 'components/ActionIcons';
 import { deleteDisease, getPaginatedDiseases } from 'store/disease/actions';
 import Dialog from 'components/Dialog';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
 
 const Disease = ({ translate, handleRowEdit }) => {
   const { paginatedDiseases: diseases, totalCount } = useSelector((state) => state.disease);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const [deleteId, setDeleteId] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [pageSize, setPageSize] = useState(60);
@@ -81,7 +78,6 @@ const Disease = ({ translate, handleRowEdit }) => {
       >
         <p>{translate('common.delete_confirmation_message')}</p>
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

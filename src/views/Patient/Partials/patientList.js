@@ -10,15 +10,12 @@ import { USER_GROUPS } from 'variables/user';
 import * as ROUTES from 'variables/routes';
 import { useNavigate } from 'react-router-dom';
 import { DeleteAction, ViewAction } from '../../../components/ActionIcons';
-import customColorScheme from '../../../utils/customColorScheme';
 import Dialog from '../../../components/Dialog';
-import _ from 'lodash';
 
 const PatientList = ({ translate, setDownloadfilter }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const patients = useSelector(state => state.patient.patients);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const { profile } = useSelector(state => state.auth);
 
   const allColumns = [
@@ -165,7 +162,6 @@ const PatientList = ({ translate, setDownloadfilter }) => {
       >
         <p>{translate('common.delete_confirmation_message')}</p>
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </div>
   );
 };

@@ -12,14 +12,12 @@ import SubCategoryCard from '../_Partials/SubCategoryCard';
 import SearchInput from 'components/Form/SearchInput';
 import { getCategories } from 'store/category/actions';
 import { USER_GROUPS, USER_ROLES } from '../../../variables/user';
-import customColorScheme from '../../../utils/customColorScheme';
 import { useKeycloak } from '@react-keycloak/web';
 
 const CategoryList = ({ type, translate }) => {
   const dispatch = useDispatch();
   const { categories } = useSelector((state) => state.category);
   const { profile } = useSelector((state) => state.auth);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const { keycloak } = useKeycloak();
 
   const [editId, setEditId] = useState('');
@@ -153,7 +151,6 @@ const CategoryList = ({ type, translate }) => {
           allowNew={allowNew}
         />
       }
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

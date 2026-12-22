@@ -10,8 +10,6 @@ import {
   getPaginatedAssistiveTechnologies
 } from '../../../store/assistiveTechnology/actions';
 import Dialog from 'components/Dialog';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
 import { useKeycloak } from '@react-keycloak/web';
 import { USER_ROLES } from '../../../variables/user';
 
@@ -19,7 +17,6 @@ const AssistiveTechnology = ({ translate, handleRowEdit }) => {
   const { paginatedAssistiveTechnologies: assistiveTechnologies, totalCount } = useSelector((state) => state.assistiveTechnology);
   const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const [deleteId, setDeleteId] = useState('');
   const [isUsed, setIsUsed] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -95,7 +92,6 @@ const AssistiveTechnology = ({ translate, handleRowEdit }) => {
       >
         <p>{isUsed ? translate('assistive_technology.delete_used_assistive_confirmation_message') : translate('common.delete_confirmation_message')}</p>
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

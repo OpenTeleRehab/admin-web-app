@@ -30,6 +30,8 @@ const ConfigurationProvider = ({ children }) => {
   const profile = useSelector((state) => state.auth.profile);
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(true);
+  // Pages wait for the color scheme too, so they never show the default colors first
+  const [colorSchemeLoaded, setColorSchemeLoaded] = useState(false);
 
   useEffect(() => {
     if (loading) {
@@ -61,7 +63,7 @@ const ConfigurationProvider = ({ children }) => {
         dispatch(getOrganizationTherapistAndTreatmentLimit(process.env.REACT_APP_NAME));
         dispatch(getOrganizations());
       }
-      dispatch(getColorScheme());
+      dispatch(getColorScheme()).finally(() => setColorSchemeLoaded(true));
     }
   }, [loading, dispatch]);
 
@@ -112,7 +114,7 @@ const ConfigurationProvider = ({ children }) => {
     }
   }, [downloadTrackers, downloadPendings, dispatch]);
 
-  return loading ? <SplashScreen /> : children;
+  return loading || !colorSchemeLoaded ? <SplashScreen /> : children;
 };
 
 ConfigurationProvider.propTypes = {

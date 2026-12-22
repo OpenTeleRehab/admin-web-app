@@ -2,14 +2,12 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { useDispatch, useSelector } from 'react-redux';
-import _ from 'lodash';
 import { Nav } from 'react-bootstrap';
 
 import { getPaginatedStaticPages, setStaticPageType } from 'store/staticPage/actions';
 import { EditAction } from 'components/ActionIcons';
 import { USER_GROUPS, USER_ROLES } from '../../../variables/user';
 import BasicTable from 'components/Table/basic';
-import customColorScheme from '../../../utils/customColorScheme';
 import keycloak from '../../../utils/keycloak';
 import { useRole } from 'hooks/useRole';
 import { getViewableStaticPageTypes, STATIC_PAGE_TYPE_LABELS } from 'variables/staticPage';
@@ -18,7 +16,6 @@ const StaticPage = ({ translate, handleRowEdit }) => {
   const dispatch = useDispatch();
   const { hasAnyRole } = useRole();
   const { paginatedStaticPages: staticPages, totalCount, pageType } = useSelector(state => state.staticPage);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const [pages, setPages] = useState(staticPages);
   const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
@@ -101,7 +98,6 @@ const StaticPage = ({ translate, handleRowEdit }) => {
           columns={columns}
         />
       </>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

@@ -4,7 +4,6 @@ import { useTranslate } from 'hooks/useTranslate';
 import EditProvince from './_Partials/createOrEdit';
 import { useList } from 'hooks/useList';
 import { useDelete } from 'hooks/useDelete';
-import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import useToast from 'components/V2/Toast';
 import { showSpinner } from 'store/spinnerOverlay/actions';
@@ -15,13 +14,10 @@ import { IProvinceResource } from 'interfaces/IProvince';
 import { useEffect, useMemo, useState } from 'react';
 import BasicTable from 'components/Table/basic';
 import DeleteProvinceConfirmation from './_Partials/deleteConfirmation';
-import customColorScheme from 'utils/customColorScheme';
-import _ from 'lodash';
 
 const Province = () => {
   const dispatch = useAppDispatch();
   const t = useTranslate();
-  const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const { showToast } = useToast();
   const { openDialog, closeDialog } = useDialog();
   const { showAlert } = useAlertDialog();
@@ -141,7 +137,6 @@ const Province = () => {
         columns={columns}
         rows={rows}
       />
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

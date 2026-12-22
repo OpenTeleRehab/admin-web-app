@@ -7,14 +7,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import SearchInput from 'components/Form/SearchInput';
 import { getHealthConditions } from '../../../../store/healthCondition/actions';
-import customColorScheme from '../../../../utils/customColorScheme';
 import CreateHealthCondition from './CreateHealthCondition';
 import HealthConditionList from './HealthConditionList';
 import { useKeycloak } from '@react-keycloak/web';
 import { USER_ROLES } from 'variables/user';
 
 const HealthConditionCard = ({ activeHealthConditionGroup, active, setActive }) => {
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
@@ -112,7 +110,6 @@ const HealthConditionCard = ({ activeHealthConditionGroup, active, setActive }) 
           activeHealthConditionGroup={activeHealthConditionGroup}
         />
       )}
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

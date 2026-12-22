@@ -29,7 +29,6 @@ import {
 import { FaRegCheckSquare } from 'react-icons/fa';
 import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import scssColors from '../../../scss/custom.scss';
-import customColorScheme from '../../../utils/customColorScheme';
 import Dialog from '../../../components/Dialog';
 import { USER_ROLES } from '../../../variables/user';
 import SelectLanguage from '../_Partials/SelectLanguage';
@@ -47,7 +46,6 @@ const CreateQuestionnaire = ({ translate }) => {
   const { languages } = useSelector(state => state.language);
   const { questionnaire, filters } = useSelector(state => state.questionnaire);
   const { categoryTreeData } = useSelector((state) => state.category);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const { control, watch, setValue } = useForm({ values: { language: filters?.lang ?? profile?.language_id ?? languages?.[0]?.id } });
   const language = watch('language');
   const isEditableLanguage = useEditableLanguage(language);
@@ -648,7 +646,6 @@ const CreateQuestionnaire = ({ translate }) => {
       >
         <p>{translate('questionnaire.update_used_questionnaire_confirmation_message')}</p>
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

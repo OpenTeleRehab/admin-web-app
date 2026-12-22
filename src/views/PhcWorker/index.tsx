@@ -15,9 +15,7 @@ import {
 } from 'utils/patient';
 import { USER_GROUPS, USER_ROLES } from '../../variables/user';
 import { useKeycloak } from '@react-keycloak/web';
-import _ from 'lodash';
 import { getProfessionName } from 'utils/profession';
-import customColorScheme from '../../utils/customColorScheme';
 import { useTranslate } from 'hooks/useTranslate';
 import { END_POINTS } from 'variables/endPoint';
 import { useList } from 'hooks/useList';
@@ -46,7 +44,6 @@ const PhcWorker = () => {
   const { keycloak } = useKeycloak();
   const countries = useSelector((state: any) => state.country.countries);
   const { profile } = useSelector((state: any) => state.auth);
-  const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -281,7 +278,6 @@ const PhcWorker = () => {
         columnExtensions={columnExtensions}
         rows={rows}
       />
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };
