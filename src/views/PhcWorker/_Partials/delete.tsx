@@ -54,7 +54,7 @@ const DeletePhcWorker = ({ phcWorker }: {phcWorker: IPhcWorker}) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: '#DEE7FF'
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -208,6 +208,7 @@ const DeletePhcWorker = ({ phcWorker }: {phcWorker: IPhcWorker}) => {
               placeholder={t('placeholder.phc_worker')}
               classNamePrefix="filter"
               value={phcWorkersByPhcService.filter(option => option.id === formFields.therapist_id)}
+              getOptionValue={option => option.id}
               getOptionLabel={option => `${option.last_name} ${option.first_name}`}
               options={phcWorkersByPhcService}
               onChange={handleSingleSelectChange}

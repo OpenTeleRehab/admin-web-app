@@ -8,7 +8,7 @@ $rating-thumb-size: 1.25rem;
 
 	.form-range {
 		&::-webkit-slider-runnable-track {
-			background: linear-gradient(to right, $primary var(--rating-percent), $gray-300 var(--rating-percent));
+			background: linear-gradient(to right, var(--bs-primary) var(--rating-percent), $gray-300 var(--rating-percent));
 		}
 
 		&::-moz-range-track {
@@ -17,7 +17,7 @@ $rating-thumb-size: 1.25rem;
 
 		&::-moz-range-progress {
 			height: $form-range-track-height;
-			background-color: $primary;
+			background-color: var(--bs-primary);
 			border-radius: $form-range-track-border-radius;
 		}
 
@@ -37,11 +37,11 @@ $rating-thumb-size: 1.25rem;
 			cursor: default;
 
 			&::-webkit-slider-thumb {
-				background-color: $primary;
+				background-color: var(--bs-primary);
 			}
 
 			&::-moz-range-thumb {
-				background-color: $primary;
+				background-color: var(--bs-primary);
 			}
 		}
 	}
@@ -54,8 +54,8 @@ $rating-thumb-size: 1.25rem;
 		transform: translateX(-50%);
 		padding: 0 .375rem;
 		border-radius: $border-radius;
-		background-color: $primary;
-		color: $white;
+		background-color: var(--bs-primary);
+		color: var(--app-on-primary);
 		font-size: $font-size-sm;
 		font-weight: $font-weight-bold;
 		line-height: 1.5rem;
@@ -68,7 +68,7 @@ $rating-thumb-size: 1.25rem;
 .rtl .rating-slider,
 [dir="rtl"] .rating-slider {
 	.form-range::-webkit-slider-runnable-track {
-		background: linear-gradient(to left, $primary var(--rating-percent), $gray-300 var(--rating-percent));
+		background: linear-gradient(to left, var(--bs-primary) var(--rating-percent), $gray-300 var(--rating-percent));
 	}
 
 	.rating-slider__value {

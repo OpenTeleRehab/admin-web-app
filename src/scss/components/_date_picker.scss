@@ -1,0 +1,24 @@
+// The date pickers ship their own blue. These selectors are more specific than theirs, as their CSS can load later.
+.daterangepicker {
+	.calendar-table td.in-range:not(.off):not(.active):not(:hover) {
+		background-color: var(--app-primary-soft);
+	}
+
+	.calendar-table td.active:not(.off),
+	.ranges ul li.active {
+		background-color: var(--bs-primary);
+		color: var(--app-on-primary);
+	}
+}
+
+.rdt .rdtPicker {
+	td.rdtToday:not(.rdtActive)::before {
+		border-bottom-color: var(--bs-primary);
+	}
+
+	td.rdtActive:not(.rdtDisabled) {
+		background-color: var(--bs-primary);
+		color: var(--app-on-primary);
+		text-shadow: none;
+	}
+}

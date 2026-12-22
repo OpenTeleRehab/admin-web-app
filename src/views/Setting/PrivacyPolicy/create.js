@@ -13,7 +13,6 @@ import {
 } from 'store/privacyPolicy/actions';
 import Select from 'react-select';
 import { File } from '../../../services/file';
-import scssColors from '../../../scss/custom.scss';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
 
@@ -120,7 +119,7 @@ const CreatePrivacyPolicy = ({ show, editId = null, handleClose }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -153,6 +152,7 @@ const CreatePrivacyPolicy = ({ show, editId = null, handleClose }) => {
             isDisabled={!editId}
             classNamePrefix="filter"
             value={languages.filter(option => option.id === language)}
+            getOptionValue={option => option.id}
             getOptionLabel={option => `${option.name} ${option.code === option.fallback ? translate('common.default') : ''}`}
             options={languages}
             onChange={(e) => setLanguage(e.id)}

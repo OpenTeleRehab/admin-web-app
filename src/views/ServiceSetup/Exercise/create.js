@@ -42,7 +42,6 @@ import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import { TABS } from 'variables/exercises';
 import Upload from './upload';
 import Select from 'react-select';
-import scssColors from '../../../scss/custom.scss';
 import { USER_ROLES } from '../../../variables/user';
 import SelectLanguage from '../_Partials/SelectLanguage';
 import FallbackText from '../../../components/Form/FallbackText';
@@ -330,7 +329,7 @@ const CreateExercise = ({ translate }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -514,6 +513,7 @@ const CreateExercise = ({ translate }) => {
                         isDisabled={!id}
                         classNamePrefix="filter"
                         value={languages.filter(option => option.id.toString() === language.toString())}
+                        getOptionValue={option => option.id}
                         getOptionLabel={option => option.name}
                         options={languages}
                         onChange={(e) => setLanguage(e.id)}

@@ -52,7 +52,6 @@ $light-grey1: #ced4da;
 	danger: $danger;
 	orangeLight: #EDC8A3;
 	orange: $orange;
-	infoLight: $info-light;
 };
 
 
@@ -94,6 +93,18 @@ $card-cap-padding-x: 1.25rem;
 // Bootstrap 4 input border; Bootstrap 5's default checkbox/radio border is barely visible
 $input-border-color: #ced4da;
 $form-check-input-border: 1px solid rgba(#000, .25);
+
+// Colors that follow the color scheme (see components/ColorSchemeStyle). Bootstrap prints these as they are, so they
+// can refer to CSS variables; $primary and $secondary can't, as Bootstrap calculates shades from them.
+$focus-ring-color: rgba(var(--bs-primary-rgb), .25);
+$input-focus-border-color: var(--app-primary-focus);
+$form-check-input-checked-bg-color: var(--bs-primary);
+$form-check-input-indeterminate-bg-color: var(--bs-primary);
+$form-range-thumb-bg: var(--bs-primary);
+$form-range-thumb-active-bg: var(--app-primary-active);
+$progress-bar-bg: var(--bs-primary);
+// Printed inside an SVG data URI, where CSS variables don't work
+$form-switch-focus-color: rgba(#000, .25);
 
 @import '~bootstrap/scss/variables';
 @import '~bootstrap/scss/variables-dark';

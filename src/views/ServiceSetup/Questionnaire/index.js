@@ -32,7 +32,6 @@ import { useKeycloak } from '@react-keycloak/web';
 import _ from 'lodash';
 import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import Select from 'react-select';
-import scssColors from '../../../scss/custom.scss';
 import { USER_ROLES } from '../../../variables/user';
 
 let timer = null;
@@ -171,7 +170,7 @@ const Questionnaire = ({ translate }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -208,6 +207,7 @@ const Questionnaire = ({ translate }) => {
                 <Select
                   classNamePrefix="filter"
                   value={languages.filter(option => option.id === language)}
+                  getOptionValue={option => option.id}
                   getOptionLabel={option => option.name}
                   options={languages}
                   onChange={(e) => setLanguage(e.id)}

@@ -9,7 +9,6 @@ import settings from 'settings';
 import { getLocalizations, updateLocalization } from 'store/localization/actions';
 import Spinner from 'react-bootstrap/Spinner';
 import Select from 'react-select';
-import scssColors from '../../../scss/custom.scss';
 import _ from 'lodash';
 import Dialog from 'components/Dialog';
 import { TEXT_MAX_LENGTH, TRANSLATION_KEYS } from 'variables/setting';
@@ -118,7 +117,7 @@ const Translation = ({ translate }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };

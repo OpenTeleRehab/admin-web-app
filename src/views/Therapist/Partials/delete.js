@@ -4,7 +4,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import _ from 'lodash';
 import { Therapist as therapistService } from 'services/therapist';
 import Select from 'react-select';
-import scssColors from 'scss/custom.scss';
 import { getTranslate, Translate } from 'react-localize-redux';
 import { getIdentity, getChatRooms } from 'utils/therapist';
 import PropTypes from 'prop-types';
@@ -32,7 +31,7 @@ const DeleteTherapist = ({ setShowDeleteDialog, chatRooms, patientTherapists, th
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -168,6 +167,7 @@ const DeleteTherapist = ({ setShowDeleteDialog, chatRooms, patientTherapists, th
                   placeholder={translate('placeholder.therapist')}
                   classNamePrefix="filter"
                   value={therapistsSameClinic.filter(option => option.id === formFields.therapist_id)}
+                  getOptionValue={option => option.id}
                   getOptionLabel={option => `${option.last_name} ${option.first_name}`}
                   options={therapistsSameClinic}
                   onChange={(e) => handleSingleSelectChange('therapist_id', e.id)}

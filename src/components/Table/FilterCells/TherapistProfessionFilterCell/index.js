@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import Select from 'react-select';
-import scssColors from '../../../../scss/custom.scss';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
 
@@ -19,7 +18,7 @@ const TherapistProfessionFilterCell = ({ filter, onFilter }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     }),
     menuPortal: base => ({ ...base, zIndex: 1000 })
@@ -41,6 +40,7 @@ const TherapistProfessionFilterCell = ({ filter, onFilter }) => {
       <Select
         classNamePrefix="filter"
         value={optionData.filter(item => item.id === profession)}
+        getOptionValue={option => option.id}
         getOptionLabel={option => option.name}
         options={optionData}
         onChange={(e) => handleFilter(e.id)}

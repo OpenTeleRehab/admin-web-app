@@ -8,6 +8,47 @@
 	}
 }
 
+// react-select ships its own blue. Its styles load after these, so the doubled classes make these win.
+.filter__control.filter__control--is-focused,
+.select__control.select__control--is-focused {
+	&,
+	&:hover {
+		border-color: var(--bs-primary);
+		box-shadow: 0 0 0 1px var(--bs-primary);
+	}
+}
+
+.filter__option.filter__option,
+.select__option.select__option {
+	&--is-focused,
+	&:hover,
+	&:active {
+		background-color: var(--app-primary-hover);
+	}
+
+	&--is-selected {
+		&,
+		&:hover,
+		&:active {
+			background-color: var(--bs-primary);
+			color: var(--app-on-primary);
+		}
+
+		// The language select prints some of its labels in the primary color
+		.text-primary {
+			color: inherit !important;
+		}
+	}
+
+	&--is-disabled {
+		&,
+		&:hover,
+		&:active {
+			background-color: transparent;
+		}
+	}
+}
+
 .is-invalid {
 	.filter__control,
 	.select__control {

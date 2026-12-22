@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
-import scssColors from '../../../../scss/custom.scss';
 import Select from 'react-select';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
@@ -19,7 +18,7 @@ const ClinicFilterCell = ({ filter, onFilter }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     }),
     menuPortal: base => ({ ...base, zIndex: 1000 })
@@ -42,6 +41,7 @@ const ClinicFilterCell = ({ filter, onFilter }) => {
       <Select
         classNamePrefix="filter"
         value={optionData.filter(item => item.id === clinic)}
+        getOptionValue={option => option.id}
         getOptionLabel={option => option.name}
         options={optionData}
         onChange={(e) => handleFilter(e.id)}

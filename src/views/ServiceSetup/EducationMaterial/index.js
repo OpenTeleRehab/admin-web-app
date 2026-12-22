@@ -32,7 +32,6 @@ import { FaRegCheckSquare } from 'react-icons/fa';
 import _ from 'lodash';
 import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import Select from 'react-select';
-import scssColors from '../../../scss/custom.scss';
 import { USER_GROUPS, USER_ROLES } from '../../../variables/user';
 import { useKeycloak } from '@react-keycloak/web';
 
@@ -172,7 +171,7 @@ const EducationMaterial = ({ translate }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -209,6 +208,7 @@ const EducationMaterial = ({ translate }) => {
                 <Select
                   classNamePrefix="filter"
                   value={languages.filter(option => option.id === language)}
+                  getOptionValue={option => option.id}
                   getOptionLabel={option => option.name}
                   options={languages}
                   onChange={(e) => setLanguage(e.id)}

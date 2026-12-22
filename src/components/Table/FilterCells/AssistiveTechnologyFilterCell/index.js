@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
-import scssColors from '../../../../scss/custom.scss';
 import Select from 'react-select';
 import _ from 'lodash';
 
@@ -27,7 +26,7 @@ const AssistiveTechnologyFilterCell = ({ filter, onFilter }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     }),
     menuPortal: base => ({ ...base, zIndex: 1000 })
