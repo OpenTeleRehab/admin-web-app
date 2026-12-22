@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 import Select, { components } from 'react-select';
 import _ from 'lodash';
-import scssColors from '../../../scss/custom.scss';
 import settings from '../../../settings';
 import { Button } from 'react-bootstrap';
 import {
@@ -95,7 +94,7 @@ const SelectLanguage = ({ translate, resource, language, setLanguage, setEditTra
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -107,6 +106,7 @@ const SelectLanguage = ({ translate, resource, language, setLanguage, setEditTra
         classNamePrefix="filter"
         value={getLanguages.filter(option => languageObj && option.id.toString() === languageObj.id.toString())}
         components={{ Option: IconOption }}
+        getOptionValue={option => option.id}
         getOptionLabel={option => {
           if (option.length) {
             return option.label + ' - ' + option.length;

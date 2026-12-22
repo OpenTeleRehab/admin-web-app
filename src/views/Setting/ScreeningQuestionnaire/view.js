@@ -10,7 +10,6 @@ import { SCREENING_QUESTION_TYPE } from '../../../variables/questionnaire';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 import Dialog from '../../../components/Dialog';
 import Select from 'react-select';
-import scssColors from '../../../scss/custom.scss';
 
 const ViewScreeningQuestionnaire = ({ id, show, handleClose }) => {
   const dispatch = useDispatch();
@@ -33,7 +32,7 @@ const ViewScreeningQuestionnaire = ({ id, show, handleClose }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -53,6 +52,7 @@ const ViewScreeningQuestionnaire = ({ id, show, handleClose }) => {
           placeholder={translate('placeholder.language')}
           classNamePrefix="filter"
           value={languages.filter(option => option.id === language)}
+          getOptionValue={option => option.id}
           getOptionLabel={option => option.name}
           options={languages}
           onChange={(e) => setLanguage(e.id)}

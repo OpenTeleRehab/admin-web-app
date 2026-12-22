@@ -7,11 +7,13 @@ import { sanitizeColorScheme } from '../../utils/colorScheme';
 
 // Bootstrap 5 reads its colors from CSS variables: the theme sets those, so each component keeps its own states
 // (hover, pressed, disabled, focus). Bootstrap compiles the primary color into the variables of most components rather
-// than referring to `--bs-primary`, so those get theirs set one by one. Only the app's own SCSS, which compiles its
-// colors into plain properties, is themed with selectors.
+// than referring to `--bs-primary`, so those get theirs set one by one; custom.scss makes the ones without variables
+// (form controls, focus rings, progress bars) refer to it. The `--app-*` variables are the app's own, with their
+// defaults in _theme.scss. Only app SCSS that compiles its colors into plain properties is themed with selectors.
 export const buildColorSchemeCss = (scheme) => {
   const { primary_color: primary, secondary_color: secondary } = sanitizeColorScheme(scheme);
   const primaryRgb = hexToRgbChannels(primary);
+  const secondaryRgb = hexToRgbChannels(secondary);
   const onPrimary = contrastTextColor(primary);
   const onSecondary = contrastTextColor(secondary);
   // Pressed is a shade darker than the hover color, as in Bootstrap
@@ -25,12 +27,21 @@ export const buildColorSchemeCss = (scheme) => {
     :root {
       --bs-primary: ${primary};
       --bs-primary-rgb: ${primaryRgb};
+      --bs-secondary: ${secondary};
+      --bs-secondary-rgb: ${secondaryRgb};
       --bs-link-color: ${primary};
       --bs-link-color-rgb: ${primaryRgb};
       --bs-link-hover-color: ${secondary};
-      --bs-link-hover-color-rgb: ${hexToRgbChannels(secondary)};
+      --bs-link-hover-color-rgb: ${secondaryRgb};
       --bs-info: ${info};
       --bs-info-rgb: ${hexToRgbChannels(info)};
+      --app-on-primary: ${onPrimary};
+      --app-on-secondary: ${onSecondary};
+      --app-primary-surface: ${tintColor(primary, 0.94)};
+      --app-primary-soft: ${tintColor(primary, 0.9)};
+      --app-primary-hover: ${tintColor(primary, 0.85)};
+      --app-primary-active: ${tintColor(primary, 0.7)};
+      --app-primary-focus: ${tintColor(primary, 0.5)};
     }
     .btn-primary {
       --bs-btn-color: ${onPrimary};
@@ -59,6 +70,19 @@ export const buildColorSchemeCss = (scheme) => {
       --bs-btn-active-border-color: ${primary};
       --bs-btn-disabled-color: ${primary};
       --bs-btn-disabled-border-color: ${primary};
+    }
+    .btn-outline-secondary {
+      --bs-btn-color: ${secondary};
+      --bs-btn-border-color: ${secondary};
+      --bs-btn-hover-color: ${onSecondary};
+      --bs-btn-hover-bg: ${secondary};
+      --bs-btn-hover-border-color: ${secondary};
+      --bs-btn-focus-shadow-rgb: ${secondaryRgb};
+      --bs-btn-active-color: ${onSecondary};
+      --bs-btn-active-bg: ${secondary};
+      --bs-btn-active-border-color: ${secondary};
+      --bs-btn-disabled-color: ${secondary};
+      --bs-btn-disabled-border-color: ${secondary};
     }
     .btn-link {
       --bs-btn-focus-shadow-rgb: ${primaryRgb};

@@ -11,7 +11,6 @@ import { getCountryName } from 'utils/country';
 import { createUser, updateUser } from 'store/user/actions';
 import { useKeycloak } from '@react-keycloak/web';
 import Select from 'react-select';
-import scssColors from '../../scss/custom.scss';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
 
@@ -242,7 +241,7 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -339,6 +338,7 @@ const CreateAdmin = ({ show, handleClose, editId, setType, type }) => {
               classNamePrefix="filter"
               className={errorCountry ? 'is-invalid' : ''}
               value={countries.filter(option => option.id === parseInt(formFields.country_id))}
+              getOptionValue={option => option.id}
               getOptionLabel={option => option.name}
               options={[
                 {

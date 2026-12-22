@@ -7,7 +7,6 @@ import { createHealthConditionGroup, updateHealthConditionGroup, getHealthCondit
 import PropTypes from 'prop-types';
 import settings from 'settings';
 import Select from 'react-select';
-import scssColors from '../../../../scss/custom.scss';
 import GoogleTranslationAttribute from '../../../../components/GoogleTranslationAttribute';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
 
@@ -102,7 +101,7 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -130,6 +129,7 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
             isDisabled={!editId}
             classNamePrefix="filter"
             value={languages.filter(option => option.id === language)}
+            getOptionValue={option => option.id}
             getOptionLabel={option => `${option.name} ${option.code === option.fallback ? translate('common.default') : ''}`}
             options={languages}
             onChange={(e) => handleLanguageChange(e.id)}

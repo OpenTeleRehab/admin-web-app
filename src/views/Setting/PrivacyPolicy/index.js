@@ -16,7 +16,6 @@ import {
 import { STATUS_VARIANTS, STATUSES } from 'variables/privacyPolicy';
 import Dialog from 'components/Dialog';
 import Select from 'react-select';
-import scssColors from '../../../scss/custom.scss';
 import { USER_GROUPS, USER_ROLES } from '../../../variables/user';
 import keycloak from '../../../utils/keycloak';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
@@ -104,7 +103,7 @@ const PrivacyPolicy = ({ translate, handleRowEdit }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.lightInfo
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -169,6 +168,7 @@ const PrivacyPolicy = ({ translate, handleRowEdit }) => {
             placeholder={translate('placeholder.language')}
             classNamePrefix="filter"
             value={languages.filter(option => option.id === language)}
+            getOptionValue={option => option.id}
             getOptionLabel={option => option.name}
             options={languages}
             onChange={(e) => setLanguage(e.id)}

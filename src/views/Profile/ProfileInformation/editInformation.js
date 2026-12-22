@@ -8,7 +8,6 @@ import { FaGlobe } from 'react-icons/fa';
 import { updateUserProfile } from 'store/auth/actions';
 import { USER_GROUPS } from 'variables/user';
 import Select from 'react-select';
-import scssColors from '../../../scss/custom.scss';
 import settings from '../../../settings';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
@@ -94,7 +93,7 @@ const EdiInformation = ({ editId }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.lightInfo
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -163,6 +162,7 @@ const EdiInformation = ({ editId }) => {
               getOptionLabel={option => translate(option.value)}
               options={[{ value: '', text: translate('placeholder.gender') }, ...settings.genders.options]}
               onChange={(e) => handleSingleSelectChange('gender', e.value)}
+              styles={customSelectStyles}
               aria-label={translate('gender')}
             />
           </Form.Group>
@@ -177,6 +177,7 @@ const EdiInformation = ({ editId }) => {
               placeholder={translate('placeholder.language')}
               classNamePrefix="filter"
               value={languages.filter(option => option.id === formFields.language_id)}
+              getOptionValue={option => option.id}
               getOptionLabel={option => option.name}
               options={[{ id: '', name: translate('placeholder.language') }, ...languages]}
               onChange={(e) => handleSingleSelectChange('language_id', e.id)}
@@ -195,6 +196,7 @@ const EdiInformation = ({ editId }) => {
                 placeholder={translate('placeholder.country')}
                 classNamePrefix="filter"
                 value={countries.filter(option => option.id === parseInt(formFields.country_id))}
+                getOptionValue={option => option.id}
                 getOptionLabel={option => option.name}
                 options={countries}
                 styles={customSelectStyles}
@@ -213,6 +215,7 @@ const EdiInformation = ({ editId }) => {
                 placeholder={translate('placeholder.clinic')}
                 classNamePrefix="filter"
                 value={clinics.filter(option => option.id === parseInt(formFields.clinic_id))}
+                getOptionValue={option => option.id}
                 getOptionLabel={option => option.name}
                 options={clinics}
                 styles={customSelectStyles}

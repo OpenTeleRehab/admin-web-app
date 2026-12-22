@@ -7,7 +7,6 @@ import { createCategory, updateCategory, getCategory } from 'store/category/acti
 import PropTypes from 'prop-types';
 import settings from 'settings';
 import Select from 'react-select';
-import scssColors from '../../../scss/custom.scss';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
 
@@ -129,7 +128,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -157,6 +156,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
             isDisabled={!editId}
             classNamePrefix="filter"
             value={languages.filter(option => option.id === language)}
+            getOptionValue={option => option.id}
             getOptionLabel={option => `${option.name} ${option.code === option.fallback ? translate('common.default') : ''}`}
             options={languages}
             onChange={(e) => handleLanguageChange(e.id)}
@@ -173,6 +173,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
               isDisabled={!allowNew}
               classNamePrefix="filter"
               value={selectableCategories.filter(option => option.id === formFields.current_category)}
+              getOptionValue={option => option.id}
               getOptionLabel={option => option.title}
               options={[
                 {

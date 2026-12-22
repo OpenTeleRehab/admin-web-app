@@ -37,6 +37,7 @@ const ProvinceFilterCell = ({ onFilter } : { onFilter: (value: any) => void }) =
       <Select
         classNamePrefix="filter"
         value={options.filter(item => item.id === province)}
+        getOptionValue={option => String(option.id)}
         getOptionLabel={option => option.name}
         options={options}
         onChange={(e) => handleFilter(e ? e.id : '')}

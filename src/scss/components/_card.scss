@@ -36,7 +36,7 @@
 }
 
 .guidance-card {
-	background-color: $light-blue;
+	background-color: var(--app-primary-surface);
 
 	.card-body {
 		p {
@@ -81,7 +81,7 @@
 
 .question-card {
 	.card-header {
-		background-color: $light-blue;
+		background-color: var(--app-primary-surface);
 	}
 
 	// The disabled checkbox/radio only previews the answer type. Bootstrap 5 fades it and its
@@ -163,8 +163,8 @@
 }
 
 .questionnaire-header {
-	background-color: $secondary;
-	color: $white;
+	background-color: var(--bs-secondary);
+	color: var(--app-on-secondary);
 }
 
 .activity-weekend-header-column-background {

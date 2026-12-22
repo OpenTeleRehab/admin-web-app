@@ -11,7 +11,6 @@ import { useKeycloak } from '@react-keycloak/web';
 import {
   BsPlusCircle
 } from 'react-icons/bs';
-import scssColors from '../../../../../scss/custom.scss';
 import { useController } from 'react-hook-form';
 import CustomSelect from 'components/V2/Form/Select';
 import { USER_ROLES } from '../../../../../variables/user';
@@ -105,7 +104,7 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };

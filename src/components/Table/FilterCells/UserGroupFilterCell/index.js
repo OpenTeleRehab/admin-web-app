@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import Select from 'react-select';
-import scssColors from '../../../../scss/custom.scss';
 import { USER_GROUPS } from 'variables/user';
 
 const UserGroupFilterCell = ({ filter, onFilter }) => {
@@ -18,7 +17,7 @@ const UserGroupFilterCell = ({ filter, onFilter }) => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     }),
     menuPortal: base => ({ ...base, zIndex: 1000 })

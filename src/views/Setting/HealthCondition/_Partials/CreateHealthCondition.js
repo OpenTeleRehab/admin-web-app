@@ -6,7 +6,6 @@ import { Form } from 'react-bootstrap';
 import { createHealthCondition, updateHealthCondition, getHealthCondition, getHealthConditions } from 'store/healthCondition/actions';
 import PropTypes from 'prop-types';
 import Select from 'react-select';
-import scssColors from '../../../../scss/custom.scss';
 import GoogleTranslationAttribute from '../../../../components/GoogleTranslationAttribute';
 import settings from '../../../../settings';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
@@ -97,7 +96,7 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -125,6 +124,7 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
             isDisabled={!editId}
             classNamePrefix="filter"
             value={languages.filter(option => option.id === language)}
+            getOptionValue={option => option.id}
             getOptionLabel={option => `${option.name} ${option.code === option.fallback ? translate('common.default') : ''}`}
             options={languages}
             onChange={(e) => handleLanguageChange(e.id)}

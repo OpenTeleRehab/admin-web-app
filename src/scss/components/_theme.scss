@@ -1,0 +1,17 @@
+// Default values of the app's own theme variables; components/ColorSchemeStyle sets them from the saved color scheme
+:root {
+	// Text on the primary and secondary colors
+	--app-on-primary: #{$white};
+	--app-on-secondary: #{$white};
+	// Tints of the primary color, from lightest to darkest
+	--app-primary-surface: #{tint-color($primary, 94%)};
+	--app-primary-soft: #{tint-color($primary, 90%)};
+	--app-primary-hover: #{tint-color($primary, 85%)};
+	--app-primary-active: #{tint-color($primary, 70%)};
+	--app-primary-focus: #{tint-color($primary, 50%)};
+}
+
+// Card headers set their own background
+.card-header.bg-primary-soft {
+	background-color: var(--app-primary-soft);
+}

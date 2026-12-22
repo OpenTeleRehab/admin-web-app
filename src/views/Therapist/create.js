@@ -11,7 +11,6 @@ import { getClinicName, getClinicIdentity, getProvinceName } from 'utils/clinic'
 import { getProfessions } from 'store/profession/actions';
 import { Therapist as therapistService } from 'services/therapist';
 import Select from 'react-select';
-import scssColors from '../../scss/custom.scss';
 
 import {
   getTotalOnGoingTreatment
@@ -202,7 +201,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight
+        backgroundColor: 'var(--app-primary-hover)'
       }
     })
   };
@@ -354,6 +353,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               placeholder={translate('placeholder.profession')}
               classNamePrefix="filter"
               value={professions.filter(option => option.id === formFields.profession)}
+              getOptionValue={option => option.id}
               getOptionLabel={option => option.name}
               options={[
                 {
@@ -384,6 +384,7 @@ const CreateTherapist = ({ show, handleClose, editId, defaultOnGoingLimitPatient
               placeholder={translate('placeholder.language')}
               classNamePrefix="filter"
               value={languages.filter(option => option.id === formFields.language_id)}
+              getOptionValue={option => option.id}
               getOptionLabel={option => option.name}
               options={[{ id: '', name: translate('placeholder.language') }, ...languages]}
               onChange={(e) => handleSingleSelectChange('language_id', e.id)}

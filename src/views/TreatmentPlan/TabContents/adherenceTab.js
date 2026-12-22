@@ -11,12 +11,15 @@ import { Accordion, Card, AccordionContext } from 'react-bootstrap';
 import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { BsChevronRight, BsChevronDown } from 'react-icons/bs';
 import PropTypes from 'prop-types';
+import { sanitizeColorScheme } from 'utils/colorScheme';
 import scssColors from 'scss/custom.scss';
 
 const AdherenceTab = () => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const { treatmentPlansDetail } = useSelector((state) => state.treatmentPlan);
+  const { colorScheme } = useSelector((state) => state.colorScheme);
+  const { primary_color: primaryColor } = sanitizeColorScheme(colorScheme);
   const [activities, setActivities] = useState([]);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -86,7 +89,7 @@ const AdherenceTab = () => {
           {
             type: 'bar',
             label: translate('common.completed') + ' (%)',
-            backgroundColor: scssColors.primary,
+            backgroundColor: primaryColor,
             data: barData,
             borderColor: 'white',
             borderWidth: 2
@@ -96,7 +99,7 @@ const AdherenceTab = () => {
       setCompletedExercises(_.chain(completedExerciseObjs).groupBy('date').value());
     }
     // eslint-disable-next-line
-  }, [activities, startDate, endDate]);
+  }, [activities, startDate, endDate, primaryColor]);
 
   const handleOnCallback = (start, end) => {
     setStartDate(start);
@@ -175,7 +178,7 @@ const AdherenceTab = () => {
             <div className="col-sm-6 mt-3" key={index}>
               <Accordion>
                 <Card>
-                  <AccordionToggle as={Card.Header} eventKey={index + 1} className="bg-blue-light-2 text-primary fw-bold d-flex align-items-center">
+                  <AccordionToggle as={Card.Header} eventKey={index + 1} className="bg-primary-soft text-primary fw-bold d-flex align-items-center">
                     <span>{moment(key).format(settings.date_format)}</span>
                     <ContextAwareToggle eventKey={(index + 1).toString()} />
                   </AccordionToggle>

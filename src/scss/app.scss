@@ -1,8 +1,17 @@
 @import './custom';
 @import './generated/bootstrap-rtl';
+
+// The checkbox tree follows the color scheme
+$rct-icon-color: var(--bs-primary);
+$rct-label-hover: rgba(var(--bs-primary-rgb), .1);
+$rct-label-active: rgba(var(--bs-primary-rgb), .15);
+$rct-clickable-hover: rgba(var(--bs-primary-rgb), .1);
+$rct-clickable-focus: rgba(var(--bs-primary-rgb), .2);
+$rct-outline-color: rgba(var(--bs-primary-rgb), .5);
 @import '~react-checkbox-tree/src/scss/react-checkbox-tree.scss';
 
-@import './components/navbar',
+@import './components/theme',
+		'./components/navbar',
 		'./components/toast',
 		'./components/dx_table',
 		'./components/card',
@@ -21,6 +30,7 @@
 		'./components/modal',
 		'./components/badge',
 		'./components/file_input',
+		'./components/date_picker',
 		'./components/rating_slider',
 		'./components/interview_summary',
 		'./components/rtl';

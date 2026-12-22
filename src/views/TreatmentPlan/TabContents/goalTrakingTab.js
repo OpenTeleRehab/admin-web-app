@@ -65,7 +65,7 @@ const GoalTrackingTab = () => {
 
             return (
               <Card key={i} className="mb-3">
-                <Card.Header as="h5" className="bg-blue-light-2 text-primary">
+                <Card.Header as="h5" className="bg-primary-soft text-primary">
                   <span className="text-dark me-1">
                     {translate('treatment_plan.goal.number', { number: i + 1 })}:
                   </span>

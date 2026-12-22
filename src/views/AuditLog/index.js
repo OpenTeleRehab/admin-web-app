@@ -4,7 +4,6 @@ import AuditLogList from './_Partials/AuditLogList';
 import { useSelector } from 'react-redux';
 import settings from 'settings';
 import Select from 'react-select';
-import scssColors from 'scss/custom.scss';
 import { PLATFORMS } from '../../variables/platform';
 import { USER_GROUPS } from '../../variables/user';
 import { useInvalidate } from 'hooks/useInvalidate';
@@ -25,7 +24,7 @@ const AuditLog = () => {
       color: 'black',
       backgroundColor: 'white',
       '&:hover': {
-        backgroundColor: scssColors.infoLight,
+        backgroundColor: 'var(--app-primary-hover)',
       }
     })
   };
@@ -61,6 +60,7 @@ const AuditLog = () => {
             <Select
               classNamePrefix="filter"
               value={countries.filter(option => option.id === selectedCountry)}
+              getOptionValue={option => option.id}
               getOptionLabel={option => option.name}
               options={countries}
               onChange={(value) => setSelectedCountry(value.id)}
