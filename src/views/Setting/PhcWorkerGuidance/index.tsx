@@ -15,19 +15,16 @@ import { reorderArray } from 'utils/array';
 import useDialog from 'components/V2/Dialog';
 import CreateEditPhcWorkerGuidance from './createOrEdit';
 import { useDelete } from 'hooks/useDelete';
-import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import useToast from 'components/V2/Toast';
 import { useTranslate } from 'hooks/useTranslate';
 import { useAlertDialog } from 'components/V2/AlertDialog';
-import customColorScheme from 'utils/customColorScheme';
 
 const PhcWorkerGuidance = () => {
   const dispatch = useAppDispatch();
   const invalidate = useInvalidate();
   const t: any = useTranslate();
-  const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const { openDialog, closeDialog } = useDialog();
   const { showToast } = useToast();
   const { showAlert } = useAlertDialog();
@@ -146,7 +143,6 @@ const PhcWorkerGuidance = () => {
           )}
         </Droppable>
       </DragDropContext>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

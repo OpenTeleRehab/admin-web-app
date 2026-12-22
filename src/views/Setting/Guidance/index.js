@@ -14,8 +14,6 @@ import {
   Card
 } from 'react-bootstrap';
 import Dialog from '../../../components/Dialog';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
 import keycloak from '../../../utils/keycloak';
 import { USER_ROLES } from '../../../variables/user';
 import { reorderArray } from 'utils/array';
@@ -27,7 +25,6 @@ const GuidancePage = ({ translate, handleRowEdit }) => {
   const { guidancePages, filters } = useSelector(state => state.guidancePage);
   const [language, setLanguage] = useState('');
   const { profile } = useSelector((state) => state.auth);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const [guidenceObjects, setGuidanceObjects] = useState([]);
   const [deleteId, setDeleteId] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -152,7 +149,6 @@ const GuidancePage = ({ translate, handleRowEdit }) => {
           <p>{translate('common.delete_confirmation_message')}</p>
         </Dialog>
       </DragDropContext>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

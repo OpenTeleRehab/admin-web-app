@@ -7,8 +7,6 @@ import CustomTable from 'components/Table';
 import { getTreatmentPlans } from 'store/treatmentPlan/actions';
 import * as ROUTES from 'variables/routes';
 import { renderStatusBadge } from 'utils/treatmentPlan';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
 
 const TreatmentHistory = () => {
   const dispatch = useDispatch();
@@ -17,7 +15,6 @@ const TreatmentHistory = () => {
   const navigate = useNavigate();
   const { patientId, countryId } = useParams();
   const { treatmentPlans } = useSelector(state => state.treatmentPlan);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const { countries } = useSelector((state) => state.country);
 
   const columns = [
@@ -100,7 +97,6 @@ const TreatmentHistory = () => {
           })}
         />
       </div>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

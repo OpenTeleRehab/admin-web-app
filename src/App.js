@@ -1,5 +1,5 @@
 import React from 'react';
-import { Provider } from 'react-redux';
+import { Provider, useSelector } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import { LocalizeProvider } from 'react-localize-redux';
 import { ReactKeycloakProvider } from '@react-keycloak/web';
@@ -15,18 +15,28 @@ import ConfigurationProvider from './ConfigurationProvider';
 import { DialogProvider } from 'components/V2/Dialog';
 import ReactQueryProvider from 'ReactQueryProvider';
 import { ToastProvider } from 'components/V2/Toast';
+import ColorSchemeStyle from 'components/ColorSchemeStyle';
+
+// The app's only theme stylesheet
+const AppColorScheme = () => {
+  const { colorScheme } = useSelector((state) => state.colorScheme);
+  return <ColorSchemeStyle scheme={colorScheme} />;
+};
 
 const App = () => {
+  // The store and the theme come first, so even Keycloak's splash screen has the saved colors from the first frame,
+  // and the color scheme setting's preview of unsaved colors comes after this stylesheet
   return (
-    <ReactKeycloakProvider
-      authClient={keycloak}
-      initOptions={{
-        onLoad: process.env.REACT_APP_KEYCLOAK_OPTION_ON_LOAD,
-        checkLoginIframe: process.env.REACT_APP_KEYCLOAK_OPTION_CHECK_LOGIN_IFRAME === 'true'
-      }}
-      LoadingComponent={<SplashScreen />}
-    >
-      <Provider store={store}>
+    <Provider store={store}>
+      <AppColorScheme />
+      <ReactKeycloakProvider
+        authClient={keycloak}
+        initOptions={{
+          onLoad: process.env.REACT_APP_KEYCLOAK_OPTION_ON_LOAD,
+          checkLoginIframe: process.env.REACT_APP_KEYCLOAK_OPTION_CHECK_LOGIN_IFRAME === 'true'
+        }}
+        LoadingComponent={<SplashScreen />}
+      >
         <LocalizeProvider store={store}>
           <ToastProvider>
             <ReactQueryProvider>
@@ -41,8 +51,8 @@ const App = () => {
             </ReactQueryProvider>
           </ToastProvider>
         </LocalizeProvider>
-      </Provider>
-    </ReactKeycloakProvider>
+      </ReactKeycloakProvider>
+    </Provider>
   );
 };
 

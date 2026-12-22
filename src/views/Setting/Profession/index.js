@@ -1,20 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { withLocalize } from 'react-localize-redux';
 
 import CustomTable from 'components/Table';
 import { EditAction, DeleteAction } from 'components/ActionIcons';
 import { deleteProfession } from 'store/profession/actions';
 import Dialog from 'components/Dialog';
-import customColorScheme from '../../../utils/customColorScheme';
 import { useList } from 'hooks/useList';
 import { useInvalidate } from 'hooks/useInvalidate';
 import { END_POINTS } from 'variables/endPoint';
-import _ from 'lodash';
 
 const Profession = ({ translate, handleRowEdit }) => {
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const [deleteId, setDeleteId] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [pageSize, setPageSize] = useState(60);
@@ -100,7 +97,6 @@ const Profession = ({ translate, handleRowEdit }) => {
       >
         <p>{translate('common.delete_confirmation_message')}</p>
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </div>
   );
 };

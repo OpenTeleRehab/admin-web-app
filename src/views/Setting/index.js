@@ -87,7 +87,6 @@ import ScreeningQuestionnaire from './ScreeningQuestionnaire';
 import CreateScreeningQuestionnaire from './ScreeningQuestionnaire/create';
 import { useRole } from 'hooks/useRole';
 import _ from 'lodash';
-import customColorScheme from 'utils/customColorScheme';
 
 const Setting = ({ translate }) => {
   const { keycloak } = useKeycloak();
@@ -95,7 +94,6 @@ const Setting = ({ translate }) => {
   const { hasAnyRole } = useRole();
   const navigate = useNavigate();
   const { profile } = useSelector((state) => state.auth);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   // Total from the MFA table's paged fetch (same scope as the full list).
   const mfaSettingsTotal = useSelector(state => state.mfaSetting.totalCount);
   const [view, setView] = useState(undefined);
@@ -521,7 +519,6 @@ const Setting = ({ translate }) => {
       { keycloak.hasRealmRole(USER_ROLES.MANAGE_PROVINCE) && view === VIEW_PROVINCE && <Province /> }
       { keycloak.hasRealmRole(USER_ROLES.MANAGE_API_CLIENT) && view === VIEW_API_CLIENT && <ApiClient /> }
       { (keycloak.hasRealmRole(USER_ROLES.MANAGE_EMAIL_TEMPLATE) || keycloak.hasRealmRole(USER_ROLES.TRANSLATE_EMAIL_TEMPLATE)) && view === VIEW_EMAIL_TEMPLATE && <EmailTemplate /> }
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

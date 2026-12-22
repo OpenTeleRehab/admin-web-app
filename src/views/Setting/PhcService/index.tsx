@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslate } from 'hooks/useTranslate';
-import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { EditAction, DeleteAction } from 'components/V2/ActionIcons';
-import customColorScheme from '../../../utils/customColorScheme';
 import { useList } from 'hooks/useList';
 import { useDelete } from 'hooks/useDelete';
 import useToast from 'components/V2/Toast';
@@ -14,13 +12,11 @@ import { showSpinner } from 'store/spinnerOverlay/actions';
 import { IPHCService } from '../../../interfaces/IPHCService';
 import { END_POINTS } from 'variables/endPoint';
 import BasicTable from 'components/Table/basic';
-import _ from 'lodash';
 import DeletePhcServiceConfirmation from './_Partials/deleteConfirmation';
 import { useInvalidate } from 'hooks/useInvalidate';
 
 const PhcService = () => {
   const t = useTranslate();
-  const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const dispatch = useAppDispatch();
   const { showToast } = useToast();
   const { openDialog, closeDialog } = useDialog();
@@ -136,7 +132,6 @@ const PhcService = () => {
         columns={columns}
         rows={rows}
       />
-    { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

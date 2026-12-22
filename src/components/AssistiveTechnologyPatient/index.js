@@ -4,8 +4,6 @@ import PropTypes from 'prop-types';
 
 import CustomTable from 'components/Table';
 import AgeCalculation from 'utils/age';
-import customColorScheme from 'utils/customColorScheme';
-import _ from 'lodash';
 import {
   getAssistiveTechnologies,
   getAssistiveTechnologyPatients
@@ -23,7 +21,6 @@ const AssistiveTechnologyPatient = ({ translate }) => {
   const dispatch = useDispatch();
   const { assistiveTechnologyPatients } = useSelector(state => state.assistiveTechnology);
   const { assistiveTechnologies } = useSelector((state) => state.assistiveTechnology);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const { profile } = useSelector(state => state.auth);
   const { countries } = useSelector(state => state.country);
   const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
@@ -112,7 +109,6 @@ const AssistiveTechnologyPatient = ({ translate }) => {
           };
         })}
       />
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </div>
   );
 };

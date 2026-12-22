@@ -4,7 +4,6 @@ import { withLocalize } from 'react-localize-redux';
 import { Badge, Form } from 'react-bootstrap';
 import PropTypes from 'prop-types';
 import * as moment from 'moment';
-import _ from 'lodash';
 
 import settings from 'settings';
 import BasicTable from 'components/Table/basic';
@@ -20,7 +19,6 @@ import Select from 'react-select';
 import scssColors from '../../../scss/custom.scss';
 import { USER_GROUPS, USER_ROLES } from '../../../variables/user';
 import keycloak from '../../../utils/keycloak';
-import customColorScheme from '../../../utils/customColorScheme';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 
 const TermAndCondition = ({ translate, handleRowEdit }) => {
@@ -28,7 +26,6 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
   const { paginatedTermAndConditions: termAndConditions, totalCount, termAndCondition } = useSelector(state => state.termAndCondition);
   const { languages } = useSelector(state => state.language);
   const { profile } = useSelector(state => state.auth);
-  const { colorScheme } = useSelector(state => state.colorScheme);
 
   const [termsConditionsData, setTermsConditionsData] = useState([]);
   const [pageSize, setPageSize] = useState(60);
@@ -184,7 +181,6 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
           <GoogleTranslationAttribute />
         )}
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

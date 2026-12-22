@@ -20,7 +20,6 @@ import _ from 'lodash';
 import { renderStatusBadge } from '../../utils/treatmentPlan';
 import GoalTrackingTab from './TabContents/goalTrakingTab';
 import ActivitySection from './_Partials/activitySection';
-import customColorScheme from '../../utils/customColorScheme';
 
 const ViewTreatmentPlan = () => {
   const localize = useSelector((state) => state.localize);
@@ -28,7 +27,6 @@ const ViewTreatmentPlan = () => {
   const dispatch = useDispatch();
   const { profile } = useSelector((state) => state.auth);
   const { countries } = useSelector((state) => state.country);
-  const { colorScheme } = useSelector(state => state.colorScheme);
 
   const treatmentPlansDetail = useSelector((state) => state.treatmentPlan.treatmentPlansDetail);
   const { id, patientId, countryId } = useParams();
@@ -148,7 +146,6 @@ const ViewTreatmentPlan = () => {
           }
         </Tabs>
       </div>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

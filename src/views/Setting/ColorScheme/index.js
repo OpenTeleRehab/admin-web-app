@@ -8,59 +8,56 @@ import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 
 import SketchPicker from '@uiw/react-color-sketch';
-import {
-  createColorScheme,
-  getColorScheme
-} from 'store/colorScheme/actions';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
+import { createColorScheme } from 'store/colorScheme/actions';
+import ColorSchemeStyle from 'components/ColorSchemeStyle';
+import { sanitizeColorScheme } from 'utils/colorScheme';
 
 const ColorScheme = () => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const dispatch = useDispatch();
-  const [disabled, setDisabled] = useState(true);
-
+  // ConfigurationProvider loads the saved scheme
   const { colorScheme } = useSelector(state => state.colorScheme);
 
-  const [formFields, setFormFields] = useState({
-    primary_color: '#0077C8',
-    secondary_color: '#06038D'
-  });
+  const [formFields, setFormFields] = useState(() => sanitizeColorScheme(colorScheme));
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
 
+  // Follows the saved scheme only while there are no unsaved changes, so a late load never overwrites the user's edits
   useEffect(() => {
-    dispatch(getColorScheme());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (colorScheme.id) {
-      setFormFields({
-        primary_color: colorScheme.primary_color || '#0077C8',
-        secondary_color: colorScheme.secondary_color || '#06038D'
-      });
+    if (!dirty) {
+      setFormFields(sanitizeColorScheme(colorScheme));
     }
-  }, [colorScheme]);
+  }, [colorScheme, dirty]);
 
-  const handlePrimaryColorChange = (color, editor) => {
-    setFormFields({ ...formFields, primary_color: color.hex });
-    setDisabled(false);
+  const handleColorChange = (field) => (color) => {
+    setFormFields(fields => ({ ...fields, [field]: color.hex }));
+    setDirty(true);
   };
 
-  const handleSecondaryColorChange = (color, editor) => {
-    setFormFields({ ...formFields, secondary_color: color.hex });
-    setDisabled(false);
-  };
+  const handleConfirm = async () => {
+    if (!dirty || saving) {
+      return;
+    }
 
-  const handleConfirm = () => {
-    dispatch(createColorScheme({ ...formFields })).then(result => {
-      if (result) {
-        setDisabled(true);
+    setSaving(true);
+    try {
+      const saved = await dispatch(createColorScheme({ ...formFields }));
+      if (saved) {
+        setDirty(false);
       }
-    });
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleFormSubmit = (e) => {
-    if (e.key === 'Enter') {
+  const handleReset = () => {
+    setDirty(false);
+  };
+
+  const handleKeyDown = (e) => {
+    // Enter on a button already clicks it
+    if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
       e.preventDefault();
       handleConfirm();
     }
@@ -68,12 +65,13 @@ const ColorScheme = () => {
 
   return (
     <>
-      <Form onKeyPress={(e) => handleFormSubmit(e)}>
+      <Form onKeyDown={handleKeyDown}>
         <Form.Group as={Row} controlId="primaryColor" className="mb-3 col-md-6">
           <Form.Label column sm="4">{translate('common.primary_color')}</Form.Label>
           <Col sm="8">
             <SketchPicker
-              onChange={handlePrimaryColorChange}
+              disableAlpha
+              onChange={handleColorChange('primary_color')}
               color={formFields.primary_color}
             />
           </Col>
@@ -82,7 +80,8 @@ const ColorScheme = () => {
           <Form.Label column sm="4">{translate('common.secondary_color')}</Form.Label>
           <Col sm="8">
             <SketchPicker
-              onChange={handleSecondaryColorChange}
+              disableAlpha
+              onChange={handleColorChange('secondary_color')}
               color={formFields.secondary_color}
             />
           </Col>
@@ -95,16 +94,25 @@ const ColorScheme = () => {
                   id="formSave"
                   onClick={handleConfirm}
                   className="ps-lg-5 pe-lg-5"
-                  disabled={disabled}
+                  disabled={!dirty || saving}
                 >
                   {translate('common.save')}
+                </Button>
+                <Button
+                  className="ms-2"
+                  variant="outline-dark"
+                  onClick={handleReset}
+                  disabled={!dirty || saving}
+                >
+                  {translate('common.cancel')}
                 </Button>
               </div>
             </div>
           </Col>
         </Row>
       </Form>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
+      {/* Previews the unsaved colors across the page; it renders after the app's saved scheme, so it wins */}
+      {dirty && <ColorSchemeStyle scheme={formFields} />}
     </>
   );
 };

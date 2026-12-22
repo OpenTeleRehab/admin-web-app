@@ -16,7 +16,6 @@ import {
   exportSurvey
 } from '../../../store/survey/actions';
 import Dialog from 'components/Dialog';
-import customColorScheme from '../../../utils/customColorScheme';
 import { getOrganizationNames } from 'utils/organization';
 import { getCountryNames, getLocations } from 'utils/country';
 import { getClinicNames } from 'utils/clinic';
@@ -25,7 +24,6 @@ import keycloak from '../../../utils/keycloak';
 import { USER_ROLES, USER_GROUPS } from '../../../variables/user';
 import { STATUS_VARIANTS } from 'variables/privacyPolicy';
 import settings from 'settings';
-import _ from 'lodash';
 import moment from 'moment';
 import ViewSurvey from './viewSurvey';
 import { updateDownloadPending } from 'store/downloadTracker/actions';
@@ -35,7 +33,6 @@ import { END_POINTS } from 'variables/endPoint';
 
 const Survey = ({ translate, handleRowEdit }) => {
   const { paginatedSurveys, totalCount } = useSelector((state) => state.survey);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const countries = useSelector(state => state.country.countries);
   const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const profile = useSelector(state => state.auth.profile);
@@ -186,7 +183,6 @@ const Survey = ({ translate, handleRowEdit }) => {
         <p>{existingPublishedSurvey ? translate('survey.publish_overwrite_confirmation_message') : translate('survey.publish_confirmation_message')}</p>
       </Dialog>
       {showViewDialog && <ViewSurvey id={survey.id} show={showViewDialog} handleClose={handleCloseViewSurvey}/>}
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

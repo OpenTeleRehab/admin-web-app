@@ -10,7 +10,6 @@ import CreateMfaPolicy from './create';
 import { EditAction, DeleteAction } from 'components/ActionIcons';
 import { getPaginatedMfaSettings, refreshPaginatedMfaSettings } from 'store/mfaSetting/actions';
 import { USER_GROUPS } from 'variables/user';
-import customColorScheme from 'utils/customColorScheme';
 import { useDelete } from 'hooks/useDelete';
 import { useAlertDialog } from 'components/V2/AlertDialog';
 import { showSpinner } from 'store/spinnerOverlay/actions';
@@ -18,13 +17,11 @@ import useToast from 'components/V2/Toast';
 import useDialog from 'components/V2/Dialog';
 import { END_POINTS } from 'variables/endPoint';
 import pusher from 'utils/pusher';
-import _ from 'lodash';
 
 const MfaPolicy = ({ translate }) => {
   const dispatch = useDispatch();
   const { profile } = useSelector(state => state.auth);
   const { paginatedMfaSettings: mfaSettings, totalCount } = useSelector(state => state.mfaSetting);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const [showEdit, setShowEdit] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [pageSize, setPageSize] = useState(60);
@@ -179,7 +176,6 @@ const MfaPolicy = ({ translate }) => {
           editId={editingId}
         />
       )}
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

@@ -29,7 +29,6 @@ import { Therapist as therapistService } from 'services/therapist';
 import { Clinic as clinicService } from 'services/clinic';
 import { getProfessionName } from 'utils/profession';
 import { getChatRooms } from 'utils/therapist';
-import customColorScheme from '../../utils/customColorScheme';
 import { checkFederatedUser } from 'utils/user';
 import { resetUserOTP } from '../../store/mfaSetting/actions';
 import { useList } from 'hooks/useList';
@@ -45,7 +44,6 @@ const Therapist = ({ translate }) => {
   const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const professions = useSelector(state => state.profession.professions);
   const { profile } = useSelector((state) => state.auth);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const { orgOngoingTreatmentLimit } = useSelector(state => state.organization);
   const { showAlert } = useAlertDialog();
 
@@ -329,7 +327,6 @@ const Therapist = ({ translate }) => {
       >
         <p>{translate('common.switchStatus_confirmation_message')}</p>
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

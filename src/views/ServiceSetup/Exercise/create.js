@@ -43,7 +43,6 @@ import { TABS } from 'variables/exercises';
 import Upload from './upload';
 import Select from 'react-select';
 import scssColors from '../../../scss/custom.scss';
-import customColorScheme from '../../../utils/customColorScheme';
 import { USER_ROLES } from '../../../variables/user';
 import SelectLanguage from '../_Partials/SelectLanguage';
 import FallbackText from '../../../components/Form/FallbackText';
@@ -60,7 +59,6 @@ const CreateExercise = ({ translate }) => {
   const { languages } = useSelector(state => state.language);
   const { exercise, filters } = useSelector(state => state.exercise);
   const { categoryTreeData } = useSelector((state) => state.category);
-  const { colorScheme } = useSelector(state => state.colorScheme);
 
   const [language, setLanguage] = useState(() =>
     (id ? filters.lang ?? profile?.language_id : null) ?? languages?.[0]?.id
@@ -821,7 +819,6 @@ const CreateExercise = ({ translate }) => {
           <Upload />
         }
       </Form>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

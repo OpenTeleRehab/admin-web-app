@@ -11,14 +11,12 @@ import CreateHealthConditionGroup from './_Partials/CreateHealthConditionGroup';
 import HealthConditionCard from './_Partials/HealthConditionCard';
 import SearchInput from 'components/Form/SearchInput';
 import { getHealthConditionGroups } from 'store/healthConditionGroup/actions';
-import customColorScheme from '../../../utils/customColorScheme';
 import { useKeycloak } from '@react-keycloak/web';
 import { USER_ROLES } from 'variables/user';
 
 const HealthCondition = ({ translate }) => {
   const dispatch = useDispatch();
   const { healthConditionGroups } = useSelector((state) => state.healthConditionGroup);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const { keycloak } = useKeycloak();
 
   const [editId, setEditId] = useState('');
@@ -117,7 +115,6 @@ const HealthCondition = ({ translate }) => {
           handleClose={handleClose}
         />
       }
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { getTranslate } from 'react-localize-redux';
 import AuditLogList from './_Partials/AuditLogList';
 import { useSelector } from 'react-redux';
-import _ from 'lodash';
-import customColorScheme from '../../utils/customColorScheme';
 import settings from 'settings';
 import Select from 'react-select';
 import scssColors from 'scss/custom.scss';
@@ -14,7 +12,6 @@ import { END_POINTS } from 'variables/endPoint';
 
 const AuditLog = () => {
   const localize = useSelector((state) => state.localize);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const { countries } = useSelector(state => state.country);
   const { profile } = useSelector(state => state.auth);
   const translate = getTranslate(localize);
@@ -74,7 +71,6 @@ const AuditLog = () => {
         )}
       </div>
       <AuditLogList translate={translate} platform={filterPlatform} countryId={selectedCountry} />
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </div>
   );
 };

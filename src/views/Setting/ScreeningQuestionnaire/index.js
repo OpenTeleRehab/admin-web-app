@@ -7,7 +7,6 @@ import { Badge } from 'react-bootstrap';
 import BasicTable from '../../../components/Table/basic';
 import { DeleteAction, EditAction, PublishAction, ViewAction } from '../../../components/ActionIcons';
 import Dialog from '../../../components/Dialog';
-import customColorScheme from '../../../utils/customColorScheme';
 import ViewScreeningQuestionnaire from './view';
 import {
   deleteScreeningQuestionnaire,
@@ -18,12 +17,10 @@ import { USER_ROLES } from '../../../variables/user';
 import { STATUS_VARIANTS, STATUSES } from '../../../variables/privacyPolicy';
 import keycloak from '../../../utils/keycloak';
 import settings from '../../../settings';
-import _ from 'lodash';
 
 const ScreeningQuestionnaire = ({ translate, handleRowEdit }) => {
   const dispatch = useDispatch();
   const { paginatedScreeningQuestionnaires: screeningQuestionnaires, totalCount } = useSelector((state) => state.screeningQuestionnaire);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const [showPublishedDialog, setShowPublishedDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [publishedId, setPublishedId] = useState(null);
@@ -160,7 +157,6 @@ const ScreeningQuestionnaire = ({ translate, handleRowEdit }) => {
         show={showViewDialog}
         handleClose={() => setShowViewDialog(false)}
       />
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

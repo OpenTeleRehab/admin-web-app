@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { Button, Tabs, Tab } from 'react-bootstrap';
 import { BsPlus } from 'react-icons/bs';
 import { useKeycloak } from '@react-keycloak/web';
@@ -14,12 +14,10 @@ import CreateAdmin from './create';
 import PropTypes from 'prop-types';
 import { USER_GROUPS, USER_ROLES } from 'variables/user';
 import Dialog from 'components/Dialog';
-import customColorScheme from '../../utils/customColorScheme';
 import PhcServiceAdmin from './TabContents/phcServiceAdmin';
 import CreatePhcServiceAdmin from './_Partials/PhcServiceAdminForm';
 import CreateOrEditRegionalAdmin from './_Partials/RegionalAdminForm';
 import useDialog from 'components/V2/Dialog';
-import _ from 'lodash';
 
 const Admin = ({ translate }) => {
   const { keycloak } = useKeycloak();
@@ -28,7 +26,6 @@ const Admin = ({ translate }) => {
   const [editId, setEditId] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showSwitchStatusDialog, setShowSwitchStatusDialog] = useState(false);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const [id, setId] = useState(null);
   const [formFields, setFormFields] = useState({
     enabled: 0,
@@ -195,7 +192,6 @@ const Admin = ({ translate }) => {
       >
         <p>{translate('common.switchStatus_confirmation_message')}</p>
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

@@ -6,15 +6,12 @@ import { useNavigate } from 'react-router-dom';
 import { updatePassword } from 'store/auth/actions';
 import validatePassword from '../../../utils/validatePassword';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
 
 const passwordLength = 8;
 
 const Password = () => {
   const dispatch = useDispatch();
   const localize = useSelector((state) => state.localize);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const translate = getTranslate(localize);
   const navigate = useNavigate();
 
@@ -198,7 +195,6 @@ const Password = () => {
           </Button>
         </div>
       </Form>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

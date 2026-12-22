@@ -3,7 +3,6 @@ import { useTranslate } from 'hooks/useTranslate';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { EditAction, DeleteAction } from 'components/V2/ActionIcons';
-import customColorScheme from '../../../utils/customColorScheme';
 import { useList } from 'hooks/useList';
 import { useDelete } from 'hooks/useDelete';
 import useToast from 'components/V2/Toast';
@@ -14,14 +13,12 @@ import { showSpinner } from 'store/spinnerOverlay/actions';
 import { IClinic } from '../../../interfaces/IClinic';
 import { END_POINTS } from 'variables/endPoint';
 import BasicTable from 'components/Table/basic';
-import _ from 'lodash';
 import DeleteClinicConfirmation from './Partial/deleteConfirmation';
 import { useInvalidate } from 'hooks/useInvalidate';
 import { getCountryISO } from 'utils/country';
 
 const Clinic = () => {
   const t = useTranslate();
-  const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const countries = useSelector((state: any) => state.country.countries);
   const dispatch = useAppDispatch();
   const { showToast } = useToast();
@@ -139,7 +136,6 @@ const Clinic = () => {
         columns={columns}
         rows={rows}
       />
-    { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

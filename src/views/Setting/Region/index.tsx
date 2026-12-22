@@ -5,7 +5,6 @@ import EditRegion from './_Partials/createOrEdit';
 import BasicTable from 'components/Table/basic';
 import { useList } from 'hooks/useList';
 import { useDelete } from 'hooks/useDelete';
-import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import useToast from 'components/V2/Toast';
 import { showSpinner } from 'store/spinnerOverlay/actions';
@@ -15,13 +14,10 @@ import { END_POINTS } from 'variables/endPoint';
 import { IRegionResource } from 'interfaces/IRegion';
 import { useEffect, useMemo, useState } from 'react';
 import DeleteRegionConfirmation from './_Partials/deleteConfirmation';
-import customColorScheme from 'utils/customColorScheme';
-import _ from 'lodash';
 
 const Region = () => {
   const dispatch = useAppDispatch();
   const t = useTranslate();
-  const { colorScheme } = useSelector((state: any) => state.colorScheme);
   const { showToast } = useToast();
   const { openDialog, closeDialog } = useDialog();
   const { showAlert } = useAlertDialog();
@@ -136,7 +132,6 @@ const Region = () => {
         totalCount={totalCount}
         setSearchValue={setSearchValue}
       />
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

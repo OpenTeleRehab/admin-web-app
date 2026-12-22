@@ -8,14 +8,11 @@ import { EditAction } from 'components/ActionIcons';
 import Dialog from 'components/Dialog';
 import { deleteOrganization, getPaginatedOrganizations } from 'store/organization/actions';
 import { renderStatusBadge } from '../../../utils/organization';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
 
 const Organization = ({ translate, handleRowEdit }) => {
   const { paginatedOrganizations: organizations, totalCount } = useSelector((state) => state.organization);
   const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
-  const { colorScheme } = useSelector(state => state.colorScheme);
   const [deleteId, setDeleteId] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const dispatch = useDispatch();
@@ -90,7 +87,6 @@ const Organization = ({ translate, handleRowEdit }) => {
       >
         <p>{translate('common.delete_confirmation_message')}</p>
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };

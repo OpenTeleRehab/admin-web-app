@@ -11,8 +11,6 @@ import {
   deleteLanguage,
   getPaginatedLanguages
 } from 'store/language/actions';
-import customColorScheme from '../../../utils/customColorScheme';
-import _ from 'lodash';
 import settings from '../../../settings';
 
 const Language = ({ translate, handleRowEdit }) => {
@@ -20,7 +18,6 @@ const Language = ({ translate, handleRowEdit }) => {
   const { paginatedLanguages: languages, totalCount } = useSelector(state => state.language);
   const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
-  const { colorScheme } = useSelector(state => state.colorScheme);
 
   const [columns] = useState([
     { name: 'id', title: translate('common.id') },
@@ -126,7 +123,6 @@ const Language = ({ translate, handleRowEdit }) => {
       >
         <p>{translate('common.auto_translate_confirmation_message')}</p>
       </Dialog>
-      { !_.isEmpty(colorScheme) && customColorScheme(colorScheme) }
     </>
   );
 };
