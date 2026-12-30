@@ -8,6 +8,7 @@ import { useCreate } from 'hooks/useCreate';
 import { useUpdate } from 'hooks/useUpdate';
 import { useOne } from 'hooks/useOne';
 import { useTranslate } from 'hooks/useTranslate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { useEffect, useMemo } from 'react';
 import { Button, Form, Row, Col, Spinner } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -29,9 +30,20 @@ const CreateEditPhcService = ({ phcServiceId }: { phcServiceId?: number }) => {
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
-  const { control, setValue, reset, watch, handleSubmit } = useForm<any>();
   const t = useTranslate();
   const { profile } = useSelector((state: any) => state.auth);
+  const { control, setValue, reset, watch, handleSubmit, formState: { isDirty } } = useForm<any>({
+    // Every field is listed, even when empty: a key missing from the default values counts as a change
+    defaultValues: {
+      name: '',
+      region_id: phcServiceId ? undefined : profile?.region_id,
+      province_id: null,
+      phone_number: undefined,
+      dial_code: undefined,
+      phc_worker_limit: ''
+    }
+  });
+  const handleCancel = useUnsavedChanges(isDirty);
   const { mutate: createPhcServiceMutation } = useCreate(END_POINTS.PHC_SERVICES);
   const { mutate: updatePhcServiceMutation } = useUpdate(END_POINTS.PHC_SERVICES);
   const provinceId = watch('province_id');
@@ -72,15 +84,14 @@ const CreateEditPhcService = ({ phcServiceId }: { phcServiceId?: number }) => {
       reset({
         ...phcService,
         region_id: phcService.region_id || phcService.province?.region_id,
+        province_id: phcService.province_id,
+        phone_number: phcService.phone_number,
+        dial_code: phcService.dial_code,
+        // A string, as that is what the input returns: retyping the same number is not a change
+        phc_worker_limit: String(phcService.phc_worker_limit ?? ''),
       });
     }
   }, [reset, phcService, setValue]);
-
-  useEffect(() => {
-    if (profile && !phcServiceId) {
-      setValue('region_id', profile.region_id);
-    }
-  }, [profile, setValue, phcServiceId]);
 
   useEffect(() => {
      if (regionId) {
@@ -93,9 +104,10 @@ const CreateEditPhcService = ({ phcServiceId }: { phcServiceId?: number }) => {
 
   const onSubmit = handleSubmit(async (data) => {
     dispatch(showSpinner(true));
+    const payload = { ...data, phc_worker_limit: Number(data.phc_worker_limit) };
 
     if (phcService) {
-      updatePhcServiceMutation({ id: phcService.id, payload: data }, {
+      updatePhcServiceMutation({ id: phcService.id, payload }, {
         onSuccess: async (res) => {
           dispatch(showSpinner(false));
           invalidate(END_POINTS.PROVINCE_LIMITATION);
@@ -116,7 +128,7 @@ const CreateEditPhcService = ({ phcServiceId }: { phcServiceId?: number }) => {
       return;
     }
 
-    createPhcServiceMutation(data, {
+    createPhcServiceMutation(payload, {
       onSuccess: async (res) => {
         dispatch(showSpinner(false));
         invalidate(END_POINTS.PROVINCE_LIMITATION);
@@ -248,10 +260,10 @@ const CreateEditPhcService = ({ phcServiceId }: { phcServiceId?: number }) => {
         </Row>
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={!isDirty}>
           {phcService ? t('common.save') : t('common.create')}
         </Button>
-        <Button variant="outline-dark" onClick={closeDialog}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>

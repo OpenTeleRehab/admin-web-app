@@ -6,7 +6,7 @@ import { withLocalize } from 'react-localize-redux';
 import { Button, Col, Form, Row, Accordion, Card } from 'react-bootstrap';
 import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   approveTranslation,
@@ -33,6 +33,8 @@ import { USER_ROLES } from '../../../variables/user';
 import SelectLanguage from '../_Partials/SelectLanguage';
 import FallbackText from '../../../components/Form/FallbackText';
 import { useEditableLanguage } from '../../../hooks/useEditableLanguage';
+import { useIsDirty } from '../../../hooks/useIsDirty';
+import { useUnsavedChanges } from '../../../hooks/useUnsavedChanges';
 
 const CreateQuestionnaire = ({ translate }) => {
   const dispatch = useDispatch();
@@ -68,6 +70,12 @@ const CreateQuestionnaire = ({ translate }) => {
   const [editTranslationIndex, setEditTranslationIndex] = useState(1);
   const [editTranslation, setEditTranslation] = useState(null);
   const [showFallbackText, setShowFallbackText] = useState(false);
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    questions,
+    categories: _.union(...Object.values(selectedCategories)).sort()
+  });
+  const handleCancel = useUnsavedChanges(isDirty, () => navigate(ROUTES.SERVICE_SETUP_QUESTIONNAIRE));
 
   useEffect(() => {
     if (id && language) {
@@ -88,6 +96,7 @@ const CreateQuestionnaire = ({ translate }) => {
 
   useEffect(() => {
     if (id && questionnaire.id) {
+      resetDirty();
       if (_.isEmpty(editTranslation)) {
         setFormFields({
           title: questionnaire.title ?? '',
@@ -123,7 +132,7 @@ const CreateQuestionnaire = ({ translate }) => {
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [id, questionnaire, categoryTreeData, editTranslation]);
+  }, [id, questionnaire, categoryTreeData, editTranslation, resetDirty]);
 
   useEffect(() => {
     if (!_.isEmpty(editTranslations)) {
@@ -262,6 +271,10 @@ const CreateQuestionnaire = ({ translate }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
+      if (!isDirty) {
+        return;
+      }
+
       if (isUsed) {
         handleShowConfirm();
       } else {
@@ -573,7 +586,7 @@ const CreateQuestionnaire = ({ translate }) => {
                   <Button
                     aria-label={translate('common.save')}
                     onClick={isUsed ? handleShowConfirm : handleSave}
-                    disabled={isLoading}
+                    disabled={!isDirty || isLoading}
                   >
                     {translate('common.save')}
                   </Button>
@@ -581,8 +594,7 @@ const CreateQuestionnaire = ({ translate }) => {
                     aria-label={translate('common.cancel')}
                     className="ms-2"
                     variant="outline-dark"
-                    as={Link}
-                    to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE}
+                    onClick={handleCancel}
                     disabled={isLoading}
                   >
                     {translate('common.cancel')}
@@ -615,7 +627,7 @@ const CreateQuestionnaire = ({ translate }) => {
                     className="ms-2"
                     aria-label={translate('common.save')}
                     onClick={handleSave}
-                    disabled={isLoading || !(isEditableLanguage && !enableRejectApprove())}
+                    disabled={!isDirty || isLoading || !(isEditableLanguage && !enableRejectApprove())}
                   >
                     {translate('common.save')}
                   </Button>
@@ -623,8 +635,7 @@ const CreateQuestionnaire = ({ translate }) => {
                     aria-label={translate('common.cancel')}
                     className="ms-2"
                     variant="outline-dark"
-                    as={Link}
-                    to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE}
+                    onClick={handleCancel}
                     disabled={isLoading}
                   >
                     {translate('common.cancel')}

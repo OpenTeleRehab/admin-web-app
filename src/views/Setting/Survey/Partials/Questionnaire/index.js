@@ -18,7 +18,7 @@ import SelectLanguage from '../../../../ServiceSetup/_Partials/SelectLanguage';
 import FallbackText from '../../../../../components/Form/FallbackText';
 import _ from 'lodash';
 
-const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldError, id, questionnaireData, setQuestionnaireData, language, control, answerValueError, answerThresholdError, disabled }) => {
+const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldError, id, questionnaireData, setQuestionnaireData, resetDirty, language, control, answerValueError, answerThresholdError, disabled }) => {
   const dispatch = useDispatch();
   const { keycloak } = useKeycloak();
   const isTranslating = keycloak.hasRealmRole(USER_ROLES.TRANSLATE_EXERCISE);
@@ -42,23 +42,31 @@ const Questionnaire = ({ translate, titleError, questionTitleError, answerFieldE
 
   useEffect(() => {
     if (id && questionnaire.id) {
+      resetDirty();
       if (_.isEmpty(editTranslation)) {
         setQuestionnaireData({
           title: questionnaire.title ?? '',
-          description: questionnaire.description ?? ''
+          description: questionnaire.description ?? '',
+          questions: questionnaire.questions
         });
         setQuestions(questionnaire.questions);
         setShowFallbackText(false);
       } else {
         setQuestionnaireData({
           title: editTranslation.title ?? '',
-          description: editTranslation.description ?? ''
+          description: editTranslation.description ?? '',
+          questions: editTranslation.questions
         });
         setQuestions(editTranslation.questions);
         setShowFallbackText(true);
       }
     }
   }, [id, questionnaire, editTranslation]);
+
+  // The default question is added below when the form opens, which is not a change by the user
+  useEffect(() => {
+    resetDirty();
+  }, [resetDirty]);
 
   useEffect(() => {
     if (questions) {
@@ -234,6 +242,7 @@ Questionnaire.propTypes = {
   questionTitleError: PropTypes.array,
   answerFieldError: PropTypes.array,
   setQuestionnaireData: PropTypes.func,
+  resetDirty: PropTypes.func,
   questionnaireData: PropTypes.object,
   id: PropTypes.number,
   language: PropTypes.string,

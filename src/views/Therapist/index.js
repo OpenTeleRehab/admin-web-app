@@ -8,6 +8,7 @@ import EnabledStatus from 'components/EnabledStatus';
 import { DeleteAction, EditAction, EnabledAction, DisabledAction, MailSendAction } from 'components/ActionIcons';
 import { ResetUserOTPAction } from 'components/V2/ActionIcons';
 import { useAlertDialog } from 'components/V2/AlertDialog';
+import useDialog from 'components/V2/Dialog';
 import CreateTherapist from 'views/Therapist/create';
 import { getTherapists, updateTherapistStatus, resendEmail } from 'store/therapist/actions';
 import { getCountryName, getCountryIsoCode } from 'utils/country';
@@ -44,11 +45,9 @@ const Therapist = ({ translate }) => {
   const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
   const professions = useSelector(state => state.profession.professions);
   const { profile } = useSelector((state) => state.auth);
-  const { orgOngoingTreatmentLimit } = useSelector(state => state.organization);
   const { showAlert } = useAlertDialog();
+  const { openDialog } = useDialog();
 
-  const [show, setShow] = useState(false);
-  const [editId, setEditId] = useState('');
   const [therapistChatRooms, setTherapistChatRooms] = useState('');
   const [isTherapistLimit, setIsTherapistLimit] = useState(false);
 
@@ -88,6 +87,7 @@ const Therapist = ({ translate }) => {
     { columnName: 'id', wordWrapEnabled: true, width: 250 },
     { columnName: 'last_name', wordWrapEnabled: true },
     { columnName: 'first_name', wordWrapEnabled: true },
+    { columnName: 'email', wordWrapEnabled: true, width: 250 },
     { columnName: 'therapist_profession', wordWrapEnabled: true },
     { columnName: 'therapist_clinic', wordWrapEnabled: true },
     { columnName: 'limit_patient', wordWrapEnabled: true },
@@ -160,16 +160,18 @@ const Therapist = ({ translate }) => {
     }
   }, [profile, clinics, therapists, countries]);
 
-  const handleShow = () => setShow(true);
-
-  const handleEdit = (id) => {
-    setEditId(id);
-    setShow(true);
+  const handleCreate = () => {
+    openDialog({
+      title: translate('therapist.new'),
+      content: <CreateTherapist />
+    });
   };
 
-  const handleClose = () => {
-    setEditId('');
-    setShow(false);
+  const handleEdit = (therapist) => {
+    openDialog({
+      title: translate('therapist.edit'),
+      content: <CreateTherapist therapist={therapist} />
+    });
   };
 
   const handleDelete = (id, withoutTransfer) => {
@@ -244,14 +246,13 @@ const Therapist = ({ translate }) => {
         <h1>{translate('therapist.list')}</h1>
         {(!keycloak.hasRealmRole(USER_ROLES.MANAGE_ORGANIZATION_ADMIN) && isTherapistLimit) &&
           <div className="btn-toolbar mb-2 mb-md-0">
-            <Button variant="primary" onClick={handleShow}>
+            <Button variant="primary" onClick={handleCreate}>
               <BsPlus size={20} className="me-1" />
               {translate('therapist.new')}
             </Button>
           </div>
         }
       </div>
-      {show && <CreateTherapist show={show} handleClose={handleClose} editId={editId} defaultOnGoingLimitPatient={orgOngoingTreatmentLimit} />}
       <CustomTable
         pageSize={pageSize}
         setPageSize={setPageSize}
@@ -274,7 +275,7 @@ const Therapist = ({ translate }) => {
                     ? <EnabledAction onClick={() => handleSwitchStatus(user.id, 0)} disabled={!!getPatient(user.id, patients)} />
                     : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1)} disabled={!!getPatient(user.id, patients) || !user.last_login} />
                   }
-                  <EditAction onClick={() => handleEdit(user.id)} />
+                  <EditAction onClick={() => handleEdit(user)} />
                   <DeleteAction className="ms-1" onClick={() => handleDelete(user.id)} />
                   {!isFederatedUser && (
                     <ResetUserOTPAction onClick={() => handleResetUserOTP(user.id)} />

@@ -9,6 +9,8 @@ import Select from 'react-select';
 import GoogleTranslationAttribute from '../../../../components/GoogleTranslationAttribute';
 import settings from '../../../../settings';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { getHealthConditionGroups } from 'store/healthConditionGroup/actions';
 
 const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditionGroup }) => {
@@ -21,6 +23,8 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
   const [formFields, setFormFields] = useState({
     health_condition_value: ''
   });
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
   const [language, setLanguage] = useState('');
   const isEditableLanguage = useEditableLanguage(language);
   const [errorHealthConditionValue, setErrorHealthConditionValue] = useState(false);
@@ -43,6 +47,7 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
 
   useEffect(() => {
     if (editId && healthCondition) {
+      resetDirty();
       setFormFields({ ...formFields, health_condition_value: healthCondition.title ?? '' });
     }
     // eslint-disable-next-line
@@ -104,7 +109,9 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -112,10 +119,10 @@ const CreateHealthCondition = ({ show, handleClose, editId, activeHealthConditio
     <Dialog
       show={show}
       title={translate(editId ? 'setting.health_condition.edit' : 'setting.health_condition.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
-      disabled={!isEditableLanguage}
+      disabled={!isEditableLanguage || !isDirty}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <Form.Group controlId="formLanguage" className="mb-3">

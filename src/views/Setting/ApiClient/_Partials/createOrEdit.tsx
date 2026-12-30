@@ -3,6 +3,7 @@ import { useOne } from 'hooks/useOne';
 import { useForm } from 'react-hook-form';
 import Input from 'components/V2/Form/Input';
 import { useTranslate } from 'hooks/useTranslate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import DialogBody from 'components/V2/Dialog/DialogBody';
 import DialogFooter from 'components/V2/Dialog/DialogFooter';
 import { Button, Form } from 'react-bootstrap';
@@ -23,7 +24,10 @@ const CreateOrEditApiClient = ({ apiClientId }: CreateOrEditApiClientProps) => {
   const t: any = useTranslate();
   const { openDialog, closeDialog } = useDialog();
   const { showToast } = useToast();
-  const { control, handleSubmit, reset } = useForm<IApiClientRequest>();
+  const { control, handleSubmit, reset, formState: { isDirty } } = useForm<IApiClientRequest>({
+    defaultValues: { name: '', allow_ips: '' }
+  });
+  const handleCancel = useUnsavedChanges(isDirty);
   const { mutate: createApiClient } = useCreate(END_POINTS.API_CLIENT);
   const { mutate: updateApiClient } = useUpdate(END_POINTS.API_CLIENT);
   const { data: apiClient } = useOne<IApiClientResource>(END_POINTS.API_CLIENT, apiClientId ?? null, { enabled: !!apiClientId });
@@ -32,7 +36,7 @@ const CreateOrEditApiClient = ({ apiClientId }: CreateOrEditApiClientProps) => {
     if (apiClient) {
       reset({
         name: apiClient.name,
-        allow_ips: apiClient.allow_ips?.join(','),
+        allow_ips: apiClient.allow_ips?.join(',') ?? '',
       });
     }
   }, [apiClient]);
@@ -94,10 +98,10 @@ const CreateOrEditApiClient = ({ apiClientId }: CreateOrEditApiClientProps) => {
         />
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={!isDirty}>
           {t('common.save')}
         </Button>
-        <Button variant="outline-dark" onClick={closeDialog}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>

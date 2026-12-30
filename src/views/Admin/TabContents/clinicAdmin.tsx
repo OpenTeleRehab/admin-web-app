@@ -1,41 +1,52 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import PropTypes from 'prop-types';
-import CustomTable from 'components/Table';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
+import { useTranslate } from 'hooks/useTranslate';
+import { IClinic } from 'interfaces/IClinic';
+import { IAdminUser } from 'interfaces/IUser';
+import Table from 'components/Table';
 import EnabledStatus from 'components/EnabledStatus';
-import { EditAction, DeleteAction, EnabledAction, DisabledAction, MailSendAction } from 'components/ActionIcons';
+import { DeleteAction, EditAction, EnabledAction, DisabledAction, MailSendAction, ResetUserOTPAction } from 'components/V2/ActionIcons';
 import { useAlertDialog } from 'components/V2/AlertDialog';
 import { USER_GROUPS } from 'variables/user';
 import { getUsers, resendEmail } from 'store/user/actions';
 import { getClinicName } from 'utils/clinic';
-import * as moment from 'moment';
+import moment from 'moment';
 import settings from 'settings';
-import { getTranslate } from 'react-localize-redux';
 import { checkFederatedUser } from 'utils/user';
-import { resetUserOTP } from '../../../store/mfaSetting/actions';
-import { ResetUserOTPAction } from 'components/V2/ActionIcons';
+import { resetUserOTP } from 'store/mfaSetting/actions';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
 
-let timer = null;
-const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => {
-  const dispatch = useDispatch();
-  const users = useSelector(state => state.user.users);
-  const { data: { data: clinics = [] } = {} } = useList(END_POINTS.CLINIC);
-  const localize = useSelector((state) => state.localize);
-  const translate = getTranslate(localize);
+type ClinicAdminProps = {
+  type?: string;
+  handleEdit: (admin: IAdminUser) => void;
+  handleDelete: (id: number) => void;
+  handleSwitchStatus: (id: number, enabled: number) => void;
+};
+
+const CustomTable: any = Table;
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }: ClinicAdminProps) => {
+  const dispatch = useAppDispatch();
+  const users: IAdminUser[] = useSelector((state: any) => state.user.users);
+  const { data: { data: clinics = [] } = {} } = useList<IClinic>(END_POINTS.CLINIC);
+  const t = useTranslate();
   const { showAlert } = useAlertDialog();
 
   const columns = [
-    { name: 'last_name', title: translate('common.last_name') },
-    { name: 'first_name', title: translate('common.first_name') },
-    { name: 'email', title: translate('common.email') },
-    { name: 'clinic', title: translate('common.clinic') },
-    { name: 'region', title: translate('common.region') },
-    { name: 'status', title: translate('common.status') },
-    { name: 'last_login', title: translate('common.last_login') },
-    { name: 'action', title: translate('common.action') }
+    { name: 'last_name', title: t('common.last_name') },
+    { name: 'first_name', title: t('common.first_name') },
+    { name: 'email', title: t('common.email') },
+    { name: 'clinic', title: t('common.clinic') },
+    { name: 'region', title: t('common.region') },
+    { name: 'status', title: t('common.status') },
+    { name: 'last_login', title: t('common.last_login') },
+    { name: 'action', title: t('common.action') }
   ];
+
   const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -72,21 +83,21 @@ const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
     { columnName: 'action', wordWrapEnabled: true, width: 160 }
   ];
 
-  const handleSendMail = (id) => {
+  const handleSendMail = (id: number) => {
     dispatch(resendEmail(id, type));
   };
 
-  const handleResetUserOTP = (id) => {
+  const handleResetUserOTP = (id: number) => {
     showAlert({
-      title: translate('common.reset_user_otp'),
-      message: translate('common.reset_user_otp_confirmation_message'),
+      title: t('common.reset_user_otp'),
+      message: t('common.reset_user_otp_confirmation_message'),
       onConfirm: () => {
         handleResetUserOTPConfirm(id);
       }
     });
   };
 
-  const handleResetUserOTPConfirm = async (id) => {
+  const handleResetUserOTPConfirm = async (id: number) => {
     if (id) {
       dispatch(resetUserOTP(id, { type: USER_GROUPS.CLINIC_ADMIN }));
     }
@@ -95,7 +106,7 @@ const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
   return (
     <div className="mt-3">
       <p>
-        {translate('common.clinic_admin.management')}
+        {t('common.clinic_admin.management')}
       </p>
       <CustomTable
         pageSize={pageSize}
@@ -119,9 +130,9 @@ const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
               {!isFederatedUser && (
                 <ResetUserOTPAction onClick={() => handleResetUserOTP(user.id)} />
               )}
-              <EditAction onClick={() => handleEdit(user.id)} />
-              <DeleteAction onClick={() => handleDelete(user.id)} disabled={user.enabled} />
-              {!isFederatedUser && <MailSendAction onClick={() => handleSendMail(user.id)} disabled={user.last_login} />}
+              <EditAction onClick={() => handleEdit(user)} />
+              <DeleteAction onClick={() => handleDelete(user.id)} disabled={!!user.enabled} />
+              {!isFederatedUser && <MailSendAction onClick={() => handleSendMail(user.id)} disabled={!!user.last_login} />}
             </div>
           );
 
@@ -139,13 +150,6 @@ const ClinicAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
       />
     </div>
   );
-};
-
-ClinicAdmin.propTypes = {
-  handleEdit: PropTypes.func,
-  type: PropTypes.string,
-  handleDelete: PropTypes.func,
-  handleSwitchStatus: PropTypes.func
 };
 
 export default ClinicAdmin;

@@ -8,6 +8,8 @@ import { Therapist as therapistService } from 'services/therapist';
 import {
   getTotalOnGoingTreatment
 } from 'utils/patient';
+import { getPersonNameRules } from 'utils/personName';
+import settings from 'settings';
 import { useTranslate } from 'hooks/useTranslate';
 import { useForm } from 'react-hook-form';
 import { showSpinner } from 'store/spinnerOverlay/actions';
@@ -23,6 +25,7 @@ import Select from 'components/V2/Form/Select';
 import PhoneInput from 'components/V2/Form/PhoneInput';
 import { IPhcWorker } from 'interfaces/IPhcWorker';
 import { useList } from 'hooks/useList';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateEditPhcWorker = ({ phcWorker } : {phcWorker?: IPhcWorker}) => {
   const t = useTranslate();
@@ -36,7 +39,29 @@ const CreateEditPhcWorker = ({ phcWorker } : {phcWorker?: IPhcWorker}) => {
 
   const { profile } = useSelector((state: any) => state.auth);
   const languages = useSelector((state: any) => state.language.languages);
-  const { control, reset, handleSubmit, setValue } = useForm<any>();
+  const { control, handleSubmit, setValue, formState: { isDirty } } = useForm<any>({
+    defaultValues: {
+      // Listed even when empty: a key missing from the default values counts as a change
+      phone: undefined,
+      dial_code: undefined,
+      profession_id: undefined,
+      language_id: undefined,
+      ...(phcWorker ?? {
+        email: '',
+        first_name: '',
+        last_name: '',
+        country_identity: getCountryIdentity(profile?.country_id, countries),
+        phc_service_identity: profile?.phc_service?.identity
+      }),
+      // A string, as that is what the input returns: retyping the same number is not a change
+      limit_patient: String((phcWorker ? phcWorker.limit_patient : maxPhcOngoingTreatmentPlans) ?? ''),
+      country_name: getCountryName(profile?.country_id, countries),
+      region_name: profile?.region_name,
+      province_name: profile?.phc_service?.province_name,
+      phc_service_name: profile?.phc_service?.name
+    }
+  });
+  const handleCancel = useUnsavedChanges(isDirty);
   const { data: professions } = useList<any>(END_POINTS.PROFESSIONS);
   const { mutate: createPhcWorkerMutation } = useCreate(END_POINTS.PHC_WORKERS);
   const { mutate: updatePhcWorkerMutation } = useUpdate(END_POINTS.PHC_WORKERS);
@@ -49,22 +74,8 @@ const CreateEditPhcWorker = ({ phcWorker } : {phcWorker?: IPhcWorker}) => {
           setPatients(res.data);
         }
       });
-      reset(phcWorker);
-    } else {
-      setValue('country_identity', getCountryIdentity(profile.country_id, countries));
-      setValue('phc_service_identity', profile.phc_service.identity);
-      setValue('limit_patient', maxPhcOngoingTreatmentPlans);
     }
-  }, [phcWorker, maxPhcOngoingTreatmentPlans, profile, countries, setValue, reset]);
-
-  useEffect(() => {
-    if (profile) {
-      setValue('country_name', getCountryName(profile.country_id, countries));
-      setValue('region_name', profile.region_name);
-      setValue('province_name', profile.phc_service.province_name);
-      setValue('phc_service_name', profile.phc_service.name);
-    }
-  }, [profile, setValue]);
+  }, [phcWorker]);
 
   useEffect(() => {
     if (patients.length) {
@@ -202,7 +213,8 @@ const CreateEditPhcWorker = ({ phcWorker } : {phcWorker?: IPhcWorker}) => {
               name='last_name'
               label={t('common.last_name')}
               placeholder={t('placeholder.last_name')}
-              rules={{ required: t('error.last_name') }}
+              rules={getPersonNameRules('last_name', t)}
+              maxLength={settings.textMaxLength}
             />
           </Col>
           <Col sm={12} md={6}>
@@ -211,7 +223,8 @@ const CreateEditPhcWorker = ({ phcWorker } : {phcWorker?: IPhcWorker}) => {
               name='first_name'
               label={t('common.first_name')}
               placeholder={t('placeholder.first_name')}
-              rules={{ required: t('error.first_name') }}
+              rules={getPersonNameRules('first_name', t)}
+              maxLength={settings.textMaxLength}
             />
           </Col>
         </Row>
@@ -253,10 +266,10 @@ const CreateEditPhcWorker = ({ phcWorker } : {phcWorker?: IPhcWorker}) => {
         </Row>
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={!isDirty}>
           {phcWorker ? t('common.save') : t('common.create')}
         </Button>
-        <Button variant="outline-dark" onClick={closeDialog}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>

@@ -8,6 +8,7 @@ import { useCreate } from 'hooks/useCreate';
 import { useUpdate } from 'hooks/useUpdate';
 import { useOne } from 'hooks/useOne';
 import { useTranslate } from 'hooks/useTranslate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { useEffect, useMemo } from 'react';
 import { Button, Form, Row, Col, Spinner } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -28,9 +29,20 @@ const CreateEditClinic = ({ clinicId }: { clinicId?: number }) => {
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
-  const { control, setValue, reset, watch, handleSubmit } = useForm<any>();
   const t = useTranslate();
   const { profile } = useSelector((state: any) => state.auth);
+  const { control, setValue, reset, watch, handleSubmit, formState: { isDirty } } = useForm<any>({
+    // Every field is listed, even when empty: a key missing from the default values counts as a change
+    defaultValues: {
+      name: '',
+      region_id: clinicId ? undefined : profile?.region_id,
+      province_id: null,
+      phone: undefined,
+      dial_code: undefined,
+      therapist_limit: ''
+    }
+  });
+  const handleCancel = useUnsavedChanges(isDirty);
   const { mutate: createServiceMutation } = useCreate(END_POINTS.CLINIC);
   const { mutate: updateServiceMutation } = useUpdate(END_POINTS.CLINIC);
   const provinceId = watch('province_id');
@@ -74,18 +86,16 @@ const CreateEditClinic = ({ clinicId }: { clinicId?: number }) => {
   useEffect(() => {
     if (clinic) {
       reset({
+        phone: undefined,
+        dial_code: undefined,
         ...clinic,
         region_id: clinic?.region?.id,
         province_id: clinic?.province?.id,
+        // A string, as that is what the input returns: retyping the same number is not a change
+        therapist_limit: String(clinic.therapist_limit ?? ''),
       });
     }
   }, [reset, clinic, setValue]);
-
-  useEffect(() => {
-    if (profile && !clinicId) {
-      setValue('region_id', profile.region_id);
-    }
-  }, [profile, setValue, clinicId]);
 
   useEffect(() => {
     if (regionId) {
@@ -101,6 +111,7 @@ const CreateEditClinic = ({ clinicId }: { clinicId?: number }) => {
     if (clinic) {
       const payload = {
         ...data,
+        therapist_limit: Number(data.therapist_limit),
         country_id: clinic.country_id
       };
       updateServiceMutation({ id: clinic.id, payload }, {
@@ -124,6 +135,7 @@ const CreateEditClinic = ({ clinicId }: { clinicId?: number }) => {
     } else {
       const payload = {
         ...data,
+        therapist_limit: Number(data.therapist_limit),
         country_id: profile.country_id,
       };
       createServiceMutation(payload, {
@@ -260,10 +272,10 @@ const CreateEditClinic = ({ clinicId }: { clinicId?: number }) => {
         </Row>
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={!isDirty}>
           {clinic ? t('common.save') : t('common.create')}
         </Button>
-        <Button variant="outline-dark" onClick={closeDialog}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>

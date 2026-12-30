@@ -9,6 +9,7 @@ import { useInvalidate } from 'hooks/useInvalidate';
 import { useList } from 'hooks/useList';
 import { useOne } from 'hooks/useOne';
 import { useTranslate } from 'hooks/useTranslate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { useUpdate } from 'hooks/useUpdate';
 import { ICountryResource } from 'interfaces/ICountry';
 import { ILimitation } from 'interfaces/ILimitation';
@@ -32,7 +33,16 @@ const CreateOrEditRegion = ({ regionId }: CreateOrEditRegionProps) => {
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
-  const { control, reset, handleSubmit } = useForm<any>();
+  const { control, reset, handleSubmit, formState: { isDirty } } = useForm<any>({
+    // Every field is listed, even when empty: a key missing from the default values counts as a change
+    defaultValues: {
+      name: '',
+      country_id: undefined,
+      therapist_limit: '',
+      phc_worker_limit: ''
+    }
+  });
+  const handleCancel = useUnsavedChanges(isDirty);
   const t = useTranslate();
   const { profile } = useSelector((state: any) => state.auth);
   const countries = useSelector((state: any) => state.country.countries);
@@ -46,15 +56,26 @@ const CreateOrEditRegion = ({ regionId }: CreateOrEditRegionProps) => {
 
   useEffect(() => {
     if (regionData) {
-      reset(regionData);
+      reset({
+        ...regionData,
+        country_id: regionData.country_id,
+        // Strings, as that is what the inputs return: retyping the same number is not a change
+        therapist_limit: String(regionData.therapist_limit ?? ''),
+        phc_worker_limit: String(regionData.phc_worker_limit ?? '')
+      });
     }
   }, [reset, regionData]);
 
   const onSubmit = handleSubmit(async (data) => {
     dispatch(showSpinner(true));
+    const payload = {
+      ...data,
+      therapist_limit: Number(data.therapist_limit),
+      phc_worker_limit: Number(data.phc_worker_limit)
+    };
 
     if (regionData) {
-      updateRegionMutation({ id: regionData.id, payload: data }, {
+      updateRegionMutation({ id: regionData.id, payload }, {
         onSuccess: async (res) => {
           dispatch(showSpinner(false));
           invalidate(END_POINTS.COUNTRY_LIMITATION);
@@ -74,7 +95,7 @@ const CreateOrEditRegion = ({ regionId }: CreateOrEditRegionProps) => {
       return;
     }
 
-    createRegionMutation(data, {
+    createRegionMutation(payload, {
       onSuccess: async (res) => {
         dispatch(showSpinner(false));
         invalidate(END_POINTS.COUNTRY_LIMITATION);
@@ -205,10 +226,10 @@ const CreateOrEditRegion = ({ regionId }: CreateOrEditRegionProps) => {
         </Row>
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={!isDirty}>
           {regionData ? t('common.save') : t('common.create')}
         </Button>
-        <Button variant="outline-dark" onClick={closeDialog}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>

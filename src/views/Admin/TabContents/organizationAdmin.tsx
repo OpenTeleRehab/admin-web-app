@@ -1,35 +1,44 @@
-import React, { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from 'hooks/useAppDispatch';
+import { useTranslate } from 'hooks/useTranslate';
+import { IAdminUser } from 'interfaces/IUser';
 import { getUsers, resendEmail } from 'store/user/actions';
 import { USER_GROUPS } from 'variables/user';
 import settings from 'settings';
-import * as moment from 'moment';
-import CustomTable from 'components/Table';
+import moment from 'moment';
+import Table from 'components/Table';
 import EnabledStatus from 'components/EnabledStatus';
-import { DeleteAction, EditAction, EnabledAction, DisabledAction, MailSendAction } from 'components/ActionIcons';
-import { getTranslate } from 'react-localize-redux';
+import { DeleteAction, EditAction, EnabledAction, DisabledAction, MailSendAction, ResetUserOTPAction } from 'components/V2/ActionIcons';
 import { checkFederatedUser } from 'utils/user';
-import { ResetUserOTPAction } from 'components/V2/ActionIcons';
 import { useAlertDialog } from 'components/V2/AlertDialog';
-import { resetUserOTP } from '../../../store/mfaSetting/actions';
+import { resetUserOTP } from 'store/mfaSetting/actions';
 
-let timer = null;
-const GlobalAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => {
-  const dispatch = useDispatch();
+type OrganizationAdminProps = {
+  type?: string;
+  handleEdit: (admin: IAdminUser) => void;
+  handleDelete: (id: number) => void;
+  handleSwitchStatus: (id: number, enabled: number) => void;
+};
+
+const CustomTable: any = Table;
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+const OrganizationAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }: OrganizationAdminProps) => {
+  const dispatch = useAppDispatch();
   const { showAlert } = useAlertDialog();
-  const users = useSelector(state => state.user.users);
-  const localize = useSelector((state) => state.localize);
-  const translate = getTranslate(localize);
-  const { profile } = useSelector((state) => state.auth);
+  const users: IAdminUser[] = useSelector((state: any) => state.user.users);
+  const t = useTranslate();
+  const { profile } = useSelector((state: any) => state.auth);
 
   const columns = [
-    { name: 'last_name', title: translate('common.last_name') },
-    { name: 'first_name', title: translate('common.first_name') },
-    { name: 'email', title: translate('common.email') },
-    { name: 'status', title: translate('common.status') },
-    { name: 'last_login', title: translate('common.last_login') },
-    { name: 'action', title: translate('common.action') }
+    { name: 'last_name', title: t('common.last_name') },
+    { name: 'first_name', title: t('common.first_name') },
+    { name: 'email', title: t('common.email') },
+    { name: 'status', title: t('common.status') },
+    { name: 'last_login', title: t('common.last_login') },
+    { name: 'action', title: t('common.action') }
   ];
   const [pageSize, setPageSize] = useState(60);
   const [currentPage, setCurrentPage] = useState(0);
@@ -67,21 +76,21 @@ const GlobalAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
     { columnName: 'action', wordWrapEnabled: true, width: 160 }
   ];
 
-  const handleSendMail = (id) => {
+  const handleSendMail = (id: number) => {
     dispatch(resendEmail(id, type));
   };
 
-  const handleResetUserOTP = (id) => {
+  const handleResetUserOTP = (id: number) => {
     showAlert({
-      title: translate('common.reset_user_otp'),
-      message: translate('common.reset_user_otp_confirmation_message'),
+      title: t('common.reset_user_otp'),
+      message: t('common.reset_user_otp_confirmation_message'),
       onConfirm: () => {
         handleResetUserOTPConfirm(id);
       }
     });
   };
 
-  const handleResetUserOTPConfirm = async (id) => {
+  const handleResetUserOTPConfirm = async (id: number) => {
     if (id) {
       dispatch(resetUserOTP(id, { type: USER_GROUPS.ORGANIZATION_ADMIN }));
     }
@@ -90,7 +99,7 @@ const GlobalAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
   return (
     <div className="mt-3">
       <p>
-        {translate('common.global_admin.management')}
+        {t('common.global_admin.management')}
       </p>
       <CustomTable
         pageSize={pageSize}
@@ -108,15 +117,15 @@ const GlobalAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
           const action = (
             <div className="d-flex gap-1">
               {user.enabled
-                ? <EnabledAction onClick={() => handleSwitchStatus(user.id, 0)} disabled={parseInt(user.id) === parseInt(profile.id)}/>
-                : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1)} disabled={parseInt(user.id) === parseInt(profile.id) || !user.last_login}/>
+                ? <EnabledAction onClick={() => handleSwitchStatus(user.id, 0)} disabled={Number(user.id) === Number(profile.id)}/>
+                : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1)} disabled={Number(user.id) === Number(profile.id) || !user.last_login}/>
               }
-              <EditAction onClick={() => handleEdit(user.id)} />
-              <DeleteAction className="ms-1" onClick={() => handleDelete(user.id)} disabled={parseInt(user.id) === parseInt(profile.id) || user.enabled} />
+              <EditAction onClick={() => handleEdit(user)} />
+              <DeleteAction className="ms-1" onClick={() => handleDelete(user.id)} disabled={Number(user.id) === Number(profile.id) || !!user.enabled} />
               {!isFederatedUser &&
                 <ResetUserOTPAction onClick={() => handleResetUserOTP(user.id)} />
               }
-              {!isFederatedUser && <MailSendAction onClick={() => handleSendMail(user.id)} disabled={user.last_login} />}
+              {!isFederatedUser && <MailSendAction onClick={() => handleSendMail(user.id)} disabled={!!user.last_login} />}
             </div>
           );
 
@@ -134,11 +143,4 @@ const GlobalAdmin = ({ handleEdit, handleDelete, handleSwitchStatus, type }) => 
   );
 };
 
-GlobalAdmin.propTypes = {
-  handleEdit: PropTypes.func,
-  type: PropTypes.string,
-  handleDelete: PropTypes.func,
-  handleSwitchStatus: PropTypes.func
-};
-
-export default GlobalAdmin;
+export default OrganizationAdmin;

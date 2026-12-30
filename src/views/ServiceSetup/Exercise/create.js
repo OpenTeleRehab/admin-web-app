@@ -12,7 +12,7 @@ import {
   Accordion
 } from 'react-bootstrap';
 import AccordionToggle from 'components/Accordion/AccordionToggle';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   BsUpload,
@@ -46,6 +46,8 @@ import { USER_ROLES } from '../../../variables/user';
 import SelectLanguage from '../_Partials/SelectLanguage';
 import FallbackText from '../../../components/Form/FallbackText';
 import settings from '../../../settings';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateExercise = ({ translate }) => {
   const dispatch = useDispatch();
@@ -88,6 +90,13 @@ const CreateExercise = ({ translate }) => {
   const [editTranslationIndex, setEditTranslationIndex] = useState(1);
   const [editTranslation, setEditTranslation] = useState(null);
   const [showFallbackText, setShowFallbackText] = useState(false);
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    additionalFields,
+    mediaUploads,
+    categories: _.union(...Object.values(selectedCategories)).sort()
+  });
+  const handleCancel = useUnsavedChanges(isDirty, () => navigate(ROUTES.SERVICE_SETUP));
 
   useEffect(() => {
     if (id && language) {
@@ -108,6 +117,7 @@ const CreateExercise = ({ translate }) => {
 
   useEffect(() => {
     if (id && exercise.id) {
+      resetDirty();
       const showSetsReps = exercise.sets > 0;
       let data = {
         title: exercise.title ?? '',
@@ -154,7 +164,7 @@ const CreateExercise = ({ translate }) => {
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [id, exercise, categoryTreeData, editTranslation]);
+  }, [id, exercise, categoryTreeData, editTranslation, resetDirty]);
 
   useEffect(() => {
     if (!_.isEmpty(editTranslations)) {
@@ -337,7 +347,9 @@ const CreateExercise = ({ translate }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleSave();
+      if (isDirty) {
+        handleSave();
+      }
     }
   };
 
@@ -795,15 +807,14 @@ const CreateExercise = ({ translate }) => {
                         id="formSave"
                         className="ms-2"
                         onClick={handleSave}
-                        disabled={isLoading || !(isEditableLanguage && !enableRejectApprove())}
+                        disabled={!isDirty || isLoading || !(isEditableLanguage && !enableRejectApprove())}
                       >
                         {translate('common.save')}
                       </Button>
                       <Button
                         className="ms-2"
                         variant="outline-dark"
-                        as={Link}
-                        to={ROUTES.SERVICE_SETUP}
+                        onClick={handleCancel}
                         disabled={isLoading}
                       >
                         {translate('common.cancel')}
@@ -816,7 +827,7 @@ const CreateExercise = ({ translate }) => {
         }
 
         {tab === TABS.UPLOAD &&
-          <Upload />
+          <Upload isFormDirty={isDirty} />
         }
       </Form>
     </>

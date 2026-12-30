@@ -11,6 +11,7 @@ import PropTypes from 'prop-types';
 import Spinner from 'react-bootstrap/Spinner';
 import Dialog from '../../../components/Dialog';
 import { uploadDiseases } from '../../../store/disease/actions';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const UploadDisease = ({ translate, handleCloseUploadDialog, showUploadDialog, setShowUploadDialog }) => {
   const dispatch = useDispatch();
@@ -18,6 +19,7 @@ const UploadDisease = ({ translate, handleCloseUploadDialog, showUploadDialog, s
   const [file, setFile] = useState(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const [fileError, setFileError] = useState(false);
+  const handleCancel = useUnsavedChanges(!!file, handleCloseUploadDialog);
 
   const handleFileChange = (e) => {
     const { files } = e.target;
@@ -57,8 +59,9 @@ const UploadDisease = ({ translate, handleCloseUploadDialog, showUploadDialog, s
     <Dialog
       show={showUploadDialog}
       title={translate('disease.upload')}
-      onCancel={handleCloseUploadDialog}
+      onCancel={handleCancel}
       onConfirm={handleUpload}
+      disabled={!file || isLoading}
       confirmLabel={translate('disease.upload')}
       size='lg'
     >

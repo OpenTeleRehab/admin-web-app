@@ -2,11 +2,42 @@ import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { useDispatch, useSelector } from 'react-redux';
+import { Form } from 'react-bootstrap';
+import { DataTypeProvider } from '@devexpress/dx-react-grid';
 
 import CustomTable from 'components/Table';
+import EditCommandCell from 'components/Table/EditCommandCell';
 import { getSystemLimits, updateSystemLimit } from 'store/systemLimit/actions';
 import { USER_GROUPS, USER_ROLES } from '../../../variables/user';
 import keycloak from '../../../utils/keycloak';
+
+// The API stores limits in a signed 32-bit integer column; nine digits always fit.
+const VALUE_MAX_LENGTH = 9;
+const VALUE_COLUMNS = ['value'];
+
+const ValueEditor = ({ value, onValueChange, disabled, column }) => (
+  <Form.Control
+    type="text"
+    inputMode="numeric"
+    maxLength={VALUE_MAX_LENGTH}
+    value={value ?? ''}
+    readOnly={disabled}
+    onChange={e => onValueChange(e.target.value.replace(/\D/g, ''))}
+    aria-label={column.title}
+  />
+);
+
+ValueEditor.propTypes = {
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onValueChange: PropTypes.func,
+  disabled: PropTypes.bool,
+  column: PropTypes.object
+};
+
+const isChanged = (change, row) => change.value === '' || Number(change.value) !== Number(row.value);
+const isValid = (change) => change.value !== '';
+
+const LimitCommandCell = (props) => <EditCommandCell {...props} isChanged={isChanged} isValid={isValid} />;
 
 const SystemLimit = ({ translate }) => {
   const dispatch = useDispatch();
@@ -35,10 +66,16 @@ const SystemLimit = ({ translate }) => {
   }, [systemLimits, translate]);
 
   const commitChanges = ({ changed }) => {
-    if (changed && editingRowIds) {
-      const changedRows = systemLimits.map((row, index) => (changed[index] ? { ...row, ...changed[index] } : row));
-      dispatch(updateSystemLimit(changedRows[editingRowIds].id, Object.values(changed)[0]));
+    if (!changed) {
+      return;
     }
+
+    Object.entries(changed).forEach(([index, change]) => {
+      const systemLimit = systemLimits[index];
+      if (change && isValid(change) && isChanged(change, systemLimit)) {
+        dispatch(updateSystemLimit(systemLimit.id, { value: Number(change.value) }));
+      }
+    });
   };
 
   const columns = [
@@ -55,10 +92,13 @@ const SystemLimit = ({ translate }) => {
         commitChanges={commitChanges}
         editingRowIds={editingRowIds}
         setEditingRowIds={setEditingRowIds}
+        editCommandCellComponent={LimitCommandCell}
         hideSearchFilter={true}
         hidePagination={true}
         rows={rows}
-      />
+      >
+        <DataTypeProvider for={VALUE_COLUMNS} editorComponent={ValueEditor} />
+      </CustomTable>
     </>
   );
 };

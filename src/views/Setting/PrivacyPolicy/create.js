@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Editor } from '@tinymce/tinymce-react';
+import Editor from 'components/V2/Form/ContentEditor';
 import { Form } from 'react-bootstrap';
 import Dialog from 'components/Dialog';
 import { useSelector, useDispatch } from 'react-redux';
@@ -15,6 +15,8 @@ import Select from 'react-select';
 import { File } from '../../../services/file';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreatePrivacyPolicy = ({ show, editId = null, handleClose }) => {
   const localize = useSelector((state) => state.localize);
@@ -36,6 +38,8 @@ const CreatePrivacyPolicy = ({ show, editId = null, handleClose }) => {
   });
 
   const [content, setContent] = useState('');
+  const { isDirty, resetDirty } = useIsDirty({ formFields, content });
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (languages.length) {
@@ -59,12 +63,13 @@ const CreatePrivacyPolicy = ({ show, editId = null, handleClose }) => {
 
   useEffect(() => {
     if (editId && privacyPolicy.id) {
+      resetDirty();
       setFormFields({
         version: privacyPolicy.version ?? ''
       });
       setContent(privacyPolicy.content);
     }
-  }, [editId, privacyPolicy]);
+  }, [editId, privacyPolicy, resetDirty]);
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -127,7 +132,9 @@ const CreatePrivacyPolicy = ({ show, editId = null, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -140,10 +147,10 @@ const CreatePrivacyPolicy = ({ show, editId = null, handleClose }) => {
       size="lg"
       show={show}
       title={translate(editId ? 'privacy_policy.edit' : 'privacy_policy.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
-      disabled={editId && isPublished && !isAutoTranslated && !isEditableLanguage}
+      disabled={!isDirty || (editId && isPublished && !isAutoTranslated && !isEditableLanguage)}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <Form.Group controlId="formLanguage" className="mb-3">

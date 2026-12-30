@@ -29,3 +29,21 @@ export interface IRegionalAdminRequest {
   region_ids?: number[];
   country_name?: string;
 }
+
+// Shape of the admins held in the redux user store
+export interface IAdminUser extends Omit<IUser, 'enabled' | 'region_id'> {
+  enabled: number;
+  region_id?: number;
+  province_id?: number;
+}
+
+export interface IAdminRequest {
+  type: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  country_id: number | '';
+  clinic_id: number | '';
+  region_id: number | '';
+  province_id: number | '';
+}

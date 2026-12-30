@@ -13,7 +13,7 @@ import settings from 'settings';
 import { createStaticPage, getStaticPage, updateStaticPage } from 'store/staticPage/actions';
 import { toMB } from '../../../utils/file';
 import { BsUpload, BsXCircle } from 'react-icons/bs';
-import { Editor } from '@tinymce/tinymce-react';
+import Editor from 'components/V2/Form/ContentEditor';
 
 import SketchPicker from '@uiw/react-color-sketch';
 import Select from 'react-select';
@@ -21,6 +21,8 @@ import { File } from '../../../services/file';
 import { USER_ROLES } from '../../../variables/user';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import keycloak from '../../../utils/keycloak';
 import { useRole } from 'hooks/useRole';
 import { getManageableStaticPageTypes } from 'variables/staticPage';
@@ -59,6 +61,8 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
     file: undefined
   });
   const [content, setContent] = useState('');
+  const { isDirty, resetDirty } = useIsDirty({ formFields, materialFile, content });
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (languages.length) {
@@ -85,6 +89,7 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
   useEffect(() => {
     // Only fill the form from the record being edited, never a stale one left in the store.
     if (editId && staticPage && String(staticPage.id) === String(editId)) {
+      resetDirty();
       setFormFields({
         title: staticPage.title || '',
         platform: staticPage.platform || '',
@@ -96,7 +101,7 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
       setMaterialFile(staticPage.file);
       setContent(staticPage.content || '');
     }
-  }, [editId, staticPage]);
+  }, [editId, staticPage, resetDirty]);
 
   const handleLanguageChange = (value) => {
     setLanguage(value);
@@ -224,7 +229,9 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -234,9 +241,9 @@ const CreateStaticPage = ({ show, editId, handleClose }) => {
       size="lg"
       show={show}
       title={translate(editId ? 'static_page.edit' : 'static_page.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
-      disabled={!isEditableLanguage && !hasAnyRole([USER_ROLES.MANAGE_FAQ_STATIC_PAGE, USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE])}
+      disabled={!isDirty || (!isEditableLanguage && !hasAnyRole([USER_ROLES.MANAGE_FAQ_STATIC_PAGE, USER_ROLES.MANAGE_ABOUT_US_STATIC_PAGE]))}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>

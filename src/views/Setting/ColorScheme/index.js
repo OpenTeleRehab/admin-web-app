@@ -11,6 +11,7 @@ import SketchPicker from '@uiw/react-color-sketch';
 import { createColorScheme } from 'store/colorScheme/actions';
 import ColorSchemeStyle from 'components/ColorSchemeStyle';
 import { sanitizeColorScheme } from 'utils/colorScheme';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const ColorScheme = () => {
   const localize = useSelector((state) => state.localize);
@@ -51,9 +52,7 @@ const ColorScheme = () => {
     }
   };
 
-  const handleReset = () => {
-    setDirty(false);
-  };
+  const handleCancel = useUnsavedChanges(dirty, () => setDirty(false));
 
   const handleKeyDown = (e) => {
     // Enter on a button already clicks it
@@ -101,7 +100,7 @@ const ColorScheme = () => {
                 <Button
                   className="ms-2"
                   variant="outline-dark"
-                  onClick={handleReset}
+                  onClick={handleCancel}
                   disabled={!dirty || saving}
                 >
                   {translate('common.cancel')}

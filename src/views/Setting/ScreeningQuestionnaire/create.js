@@ -2,14 +2,16 @@ import 'react-datetime/css/react-datetime.css';
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useForm } from 'react-hook-form';
+import Select from 'react-select';
 import { Col, Form, Row } from 'react-bootstrap';
 import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
+import { useAlertDialog } from 'components/V2/AlertDialog';
 import SectionRepeater from './Partials/SectionRepeater';
 import Dialog from '../../../components/Dialog';
 import Input from '../../../components/V2/Form/Input';
-import Select from '../../../components/V2/Form/Select';
 import { DEFAULT_SCREENING_QUESTIONNAIRE_VALUES, SCREENING_QUESTION_TYPE } from '../../../variables/questionnaire';
 import {
   createScreeningQuestionnaire,
@@ -32,7 +34,6 @@ const CreateScreeningQuestionnaire = ({ show, editId, handleClose }) => {
   const { languages } = useSelector(state => state.language);
   const [language, setLanguage] = useState(languages.length ? languages[0].id : null);
   const [isLoading, setIsLoading] = useState(false);
-  const [showUnChangeSave, setShowUnChangeSave] = useState(false);
 
   const languageObj = languages.find(item => item.id === parseInt(language, 10));
   const untranslatable = languageObj && (languageObj.code !== languageObj.fallback || profile.type === USER_GROUPS.TRANSLATOR);
@@ -55,10 +56,6 @@ const CreateScreeningQuestionnaire = ({ show, editId, handleClose }) => {
   useEffect(() => {
     const subscription = watch((value, { name, type }) => {
       // TODO: Reset question logic when question option removed
-      if (name === 'lang' && type === 'change') {
-        setLanguage(value.lang);
-      }
-
       // Reset question logic when question removed
       if (name?.endsWith('.questions')) {
         const questionIds = value?.sections?.flatMap(section => section?.questions?.map(question => question?.id));
@@ -154,108 +151,110 @@ const CreateScreeningQuestionnaire = ({ show, editId, handleClose }) => {
     }
   }, [editId, screeningQuestionnaire]);
 
-  const onCancel = () => {
-    if (isDirty) {
-      setShowUnChangeSave(true);
-    } else {
-      handleClose();
-    }
-  };
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
+  const { showAlert } = useAlertDialog();
 
-  const onConfirmUnChangeSave = () => {
-    setShowUnChangeSave(false);
-    handleClose();
+  const handleLanguageChange = ({ value }) => {
+    if (value === language) return;
+
+    // The questionnaire is loaded again in the new language, which drops the edits
+    const switchLanguage = () => {
+      reset({ ...screeningQuestionnaire, lang: value });
+      setLanguage(value);
+    };
+
+    if (!isDirty) {
+      switchLanguage();
+      return;
+    }
+
+    showAlert({
+      title: translate('common.unsaved_changes'),
+      message: translate('common.unsaved_changes_confirmation_message'),
+      onConfirm: switchLanguage
+    });
   };
 
   const onSubmit = (data) => {
+    // Enter submits the form even when the button is disabled
+    if (!isDirty || isLoading) return;
+
     setIsLoading(true);
 
-    if (editId) {
-      // TODO: Show used questionnaire confirm dialog
-      dispatch(updateScreeningQuestionnaire(editId, data)).then((response) => {
+    // TODO: Show used questionnaire confirm dialog
+    const request = editId
+      ? updateScreeningQuestionnaire(editId, data)
+      : createScreeningQuestionnaire(data);
+
+    dispatch(request)
+      .then((response) => {
         if (response) {
-          setIsLoading(false);
           handleClose();
         }
-      });
-    } else {
-      dispatch(createScreeningQuestionnaire(data)).then((response) => {
-        if (response) {
-          setIsLoading(false);
-          handleClose();
-        }
-      });
-    }
+      })
+      // Also after a failed save, so it can be tried again
+      .finally(() => setIsLoading(false));
   };
 
-  return (
-    <>
-      <Dialog
-        show={show}
-        title={translate(editId ? 'questionnaire.edit' : 'questionnaire.new')}
-        confirmLabel={editId ? translate('common.save') : translate('common.create')}
-        size="xl"
-        scrollable
-        onConfirm={handleSubmit(onSubmit)}
-        onCancel={onCancel}
-        disabled={!isDirty || isLoading}
-      >
-        <Form onSubmit={handleSubmit(onSubmit)}>
-          <Row>
-            <Col lg={6}>
-              <Input
-                control={control}
-                name="title"
-                label={translate('questionnaire.title')}
-                placeholder={translate('questionnaire.title.placeholder')}
-                disabled={!isEditableLanguage}
-                rules={{ required: translate('questionnaire.title.required') }}
-              />
-            </Col>
-            <Col lg={6}>
-              <Select
-                isDisabled={!editId}
-                label={translate('common.language')}
-                placeholder={translate('placeholder.language')}
-                control={control}
-                name="lang"
-                options={languages.map(language => ({
-                  label: language.name,
-                  value: language.id,
-                }))}
-              />
-            </Col>
-            <Col lg={12}>
-              <Input
-                control={control}
-                name="description"
-                label={translate('questionnaire.description')}
-                placeholder={translate('questionnaire.description.placeholder')}
-                disabled={!isEditableLanguage}
-              />
-            </Col>
-          </Row>
-          <SectionRepeater
-            control={control}
-            setValue={setValue}
-            watch={watch}
-            untranslatable={untranslatable}
-            isDraft={screeningQuestionnaire.status === SCREENING_QUESTIONNAIRE_STATUSES.DRAFT}
-          />
-        </Form>
-      </Dialog>
+  const languageOptions = languages.map(({ id, name }) => ({ label: name, value: id }));
 
-      <Dialog
-        show={showUnChangeSave}
-        title={translate('screening_questionnaire.unsave_change')}
-        cancelLabel={translate('common.no')}
-        onCancel={() => setShowUnChangeSave(false)}
-        confirmLabel={translate('common.yes')}
-        onConfirm={onConfirmUnChangeSave}
-      >
-        <p>{translate('screening_questionnaire.unsave_change_confirmation_message')}</p>
-      </Dialog>
-    </>
+  return (
+    <Dialog
+      show={show}
+      title={translate(editId ? 'questionnaire.edit' : 'questionnaire.new')}
+      confirmLabel={editId ? translate('common.save') : translate('common.create')}
+      size="xl"
+      scrollable
+      onConfirm={handleSubmit(onSubmit)}
+      onCancel={handleCancel}
+      disabled={!isDirty || isLoading}
+    >
+      <Form onSubmit={handleSubmit(onSubmit)}>
+        <Row>
+          <Col lg={6}>
+            <Input
+              control={control}
+              name="title"
+              label={translate('questionnaire.title')}
+              placeholder={translate('questionnaire.title.placeholder')}
+              disabled={!isEditableLanguage}
+              rules={{ required: translate('questionnaire.title.required') }}
+            />
+          </Col>
+          <Col lg={6}>
+            <Form.Group controlId="lang" className="mb-3">
+              <Form.Label>{translate('common.language')}</Form.Label>
+              <Select
+                inputId="lang"
+                isDisabled={!editId}
+                placeholder={translate('placeholder.language')}
+                classNamePrefix="select"
+                styles={{ menu: base => ({ ...base, zIndex: 1000 }) }}
+                options={languageOptions}
+                value={languageOptions.find(option => option.value === language) || null}
+                onChange={handleLanguageChange}
+              />
+            </Form.Group>
+          </Col>
+          <Col lg={12}>
+            <Input
+              control={control}
+              name="description"
+              label={translate('questionnaire.description')}
+              placeholder={translate('questionnaire.description.placeholder')}
+              disabled={!isEditableLanguage}
+            />
+          </Col>
+        </Row>
+        <SectionRepeater
+          control={control}
+          setValue={setValue}
+          watch={watch}
+          untranslatable={untranslatable}
+          isDraft={screeningQuestionnaire.status === SCREENING_QUESTIONNAIRE_STATUSES.DRAFT}
+        />
+      </Form>
+    </Dialog>
   );
 };
 

@@ -14,6 +14,8 @@ import {
 import { formatFileSize } from '../../../utils/file';
 import settings from 'settings';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { USER_ROLES } from 'variables/user';
 import keycloak from '../../../utils/keycloak';
 import { useOne } from 'hooks/useOne';
@@ -44,9 +46,12 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
     description: '',
     file: undefined
   });
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (editId && assistiveTechnology) {
+      resetDirty();
       setFormFields({
         code: assistiveTechnology.code ?? '',
         name: assistiveTechnology.name ?? '',
@@ -54,7 +59,7 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
       });
       setFile(assistiveTechnology.file);
     }
-  }, [editId, assistiveTechnology]);
+  }, [editId, assistiveTechnology, resetDirty]);
 
   const renderUploadFileName = () => {
     const file = formFields.file;
@@ -109,7 +114,9 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -129,10 +136,10 @@ const CreateAssistiveTechnology = ({ show, editId, handleClose }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'assistive_technology.edit' : 'assistive_technology.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
-      disabled={!isEditableLanguage}
+      disabled={!isEditableLanguage || !isDirty}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <Select

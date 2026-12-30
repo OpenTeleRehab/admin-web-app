@@ -20,6 +20,8 @@ import moment from 'moment';
 import Questionnaire from './Partials/Questionnaire';
 import { USER_GROUPS } from 'variables/user';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
 import { SURVEY_SERVICE_TYPES, SURVEY_SERVICE_TYPE_OPTIONS } from '../../../variables/survey';
@@ -76,6 +78,11 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
   const [answerThresholdError, setAnswerThresholdError] = useState([]);
   const [questionnaire, setQuestionnaire] = useState({ title: '', questions: [] });
   const [questionnaireId, setQuestionnaireId] = useState();
+  // Tracked separately, as the questionnaire is loaded after the survey
+  const { isDirty: isSurveyDirty, resetDirty: resetSurveyDirty } = useIsDirty(formFields);
+  const { isDirty: isQuestionnaireDirty, resetDirty: resetQuestionnaireDirty } = useIsDirty(questionnaire);
+  const isDirty = isSurveyDirty || isQuestionnaireDirty;
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
   const { control, watch } = useForm({ values: { language: languages[0]?.id } });
   const language = watch('language');
   const isEditableLanguage = useEditableLanguage(language);
@@ -133,6 +140,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
 
   useEffect(() => {
     if (editId && survey.id) {
+      resetSurveyDirty();
       setFormFields({
         organization: survey.organization,
         role: survey.role,
@@ -154,7 +162,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
       setStartDate(survey.start_date ? moment(survey.start_date, 'YYYY-MM-DD').format(settings.date_format) : '');
       setEndDate(survey.end_date ? moment(survey.end_date, 'YYYY-MM-DD').format(settings.date_format) : '');
     }
-  }, [editId, survey]);
+  }, [editId, survey, resetSurveyDirty]);
 
   useEffect(() => {
     if (startDate) {
@@ -409,7 +417,9 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -460,10 +470,10 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'survey.edit' : 'survey.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
-      disabled={!isEditableLanguage}
+      disabled={!isEditableLanguage || !isDirty}
       size="xl"
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
@@ -841,6 +851,7 @@ const CreateSurvey = ({ show, editId, handleClose }) => {
           id={questionnaireId}
           questionnaireData={questionnaire}
           setQuestionnaireData={setQuestionnaire}
+          resetDirty={resetQuestionnaireDirty}
           language={language}
           control={control}
           disabled={!isEditableLanguage}

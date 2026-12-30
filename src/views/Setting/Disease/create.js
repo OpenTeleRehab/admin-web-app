@@ -8,6 +8,8 @@ import { useForm } from 'react-hook-form';
 import Select from 'components/V2/Form/Select';
 import { createDisease, updateDisease, getDisease } from 'store/disease/actions';
 import settings from 'settings';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateDisease = ({ show, editId, handleClose }) => {
   const localize = useSelector((state) => state.localize);
@@ -25,6 +27,8 @@ const CreateDisease = ({ show, editId, handleClose }) => {
   const [formFields, setFormFields] = useState({
     name: ''
   });
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (editId && language) {
@@ -34,6 +38,7 @@ const CreateDisease = ({ show, editId, handleClose }) => {
 
   useEffect(() => {
     if (editId && disease.id) {
+      resetDirty();
       setFormFields({
         name: disease.name ?? ''
       });
@@ -80,7 +85,9 @@ const CreateDisease = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -88,8 +95,9 @@ const CreateDisease = ({ show, editId, handleClose }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'disease.edit' : 'disease.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
+      disabled={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>

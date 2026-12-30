@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useTranslate } from 'hooks/useTranslate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { Button, Form } from 'react-bootstrap';
 import { END_POINTS } from 'variables/endPoint';
 import { useOne } from '../../../hooks/useOne';
@@ -39,9 +40,13 @@ const EditReferralEmailTemplate = ({ id }: { id: string | number }) => {
   } = useForm<IEmailTemplateRequest>({
     defaultValues: {
       id: id,
+      title: '',
+      content_type: '',
+      content: '',
       lang: language,
     }
   });
+  const handleCancel = useUnsavedChanges(isDirty);
 
   useEffect(() => {
     const subscription = watch((value, { name, type }) => {
@@ -130,7 +135,7 @@ const EditReferralEmailTemplate = ({ id }: { id: string | number }) => {
         <Button variant="primary" type='submit' disabled={!canSubmit}>
           {t('common.save')}
         </Button>
-        <Button variant="outline-dark" onClick={closeDialog}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>
