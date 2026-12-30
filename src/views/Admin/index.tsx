@@ -1,17 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useEffect, useState } from 'react';
 import { Button, Tabs, Tab } from 'react-bootstrap';
 import { BsPlus } from 'react-icons/bs';
 import { useKeycloak } from '@react-keycloak/web';
+import { useAppDispatch } from 'hooks/useAppDispatch';
+import { useTranslate } from 'hooks/useTranslate';
+import { IAdminUser } from 'interfaces/IUser';
 import { deleteUser, updateUserStatus } from 'store/user/actions';
 
-import GlobalAdmin from './TabContents/globalAdmin';
+import OrganizationAdmin from './TabContents/organizationAdmin';
 import CountryAdmin from './TabContents/countryAdmin';
 import ClinicAdmin from './TabContents/clinicAdmin';
 import RegionalAdmin from './TabContents/regionalAdmin';
 
 import CreateAdmin from './create';
-import PropTypes from 'prop-types';
 import { USER_GROUPS, USER_ROLES } from 'variables/user';
 import Dialog from 'components/Dialog';
 import PhcServiceAdmin from './TabContents/phcServiceAdmin';
@@ -19,20 +20,19 @@ import CreatePhcServiceAdmin from './_Partials/PhcServiceAdminForm';
 import CreateOrEditRegionalAdmin from './_Partials/RegionalAdminForm';
 import useDialog from 'components/V2/Dialog';
 
-const Admin = ({ translate }) => {
+const Admin = () => {
+  const t = useTranslate();
   const { keycloak } = useKeycloak();
-  const [show, setShow] = useState(false);
-  const [type, setType] = useState(undefined);
-  const [editId, setEditId] = useState('');
+  const [type, setType] = useState<string>();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showSwitchStatusDialog, setShowSwitchStatusDialog] = useState(false);
-  const [id, setId] = useState(null);
-  const [formFields, setFormFields] = useState({
+  const [id, setId] = useState<number | null>(null);
+  const [formFields, setFormFields] = useState<{ enabled: number; type?: string }>({
     enabled: 0,
     type: undefined
   });
   const { openDialog } = useDialog();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     removeTabIndexAttr();
@@ -53,43 +53,44 @@ const Admin = ({ translate }) => {
   const removeTabIndexAttr = () => {
     setTimeout(() => {
       if (keycloak.hasRealmRole(USER_ROLES.MANAGE_ORGANIZATION_ADMIN)) {
-        document.getElementById('amg-tab-tab-' + USER_ROLES.ORGANIZATION_ADMIN).removeAttribute('tabindex');
+        document.getElementById('amg-tab-tab-' + USER_ROLES.ORGANIZATION_ADMIN)?.removeAttribute('tabindex');
       }
       if (keycloak.hasRealmRole(USER_ROLES.MANAGE_COUNTRY_ADMIN)) {
-        document.getElementById('amg-tab-tab-' + USER_ROLES.COUNTRY_ADMIN).removeAttribute('tabindex');
+        document.getElementById('amg-tab-tab-' + USER_ROLES.COUNTRY_ADMIN)?.removeAttribute('tabindex');
       }
       if (keycloak.hasRealmRole(USER_ROLES.MANAGE_CLINIC_ADMIN)) {
-        document.getElementById('amg-tab-tab-' + USER_ROLES.CLINIC_ADMIN).removeAttribute('tabindex');
+        document.getElementById('amg-tab-tab-' + USER_ROLES.CLINIC_ADMIN)?.removeAttribute('tabindex');
       }
     }, 100);
   };
 
-  const handleEdit = (id) => {
-    setEditId(id);
-    setShow(true);
+  const handleEdit = (admin: IAdminUser) => {
+    openDialog({
+      title: t('admin.edit'),
+      content: <CreateAdmin admin={admin} setType={setType} />
+    });
   };
 
-  const handleClose = () => {
-    setEditId('');
-    setShow(false);
-  };
   const handleShow = () => {
     if (type !== USER_GROUPS.PHC_SERVICE_ADMIN && type !== USER_GROUPS.REGIONAL_ADMIN) {
-      setShow(true);
+      openDialog({
+        title: t('admin.new'),
+        content: <CreateAdmin type={type} setType={setType} />
+      });
     } else if (type === USER_GROUPS.REGIONAL_ADMIN) {
       openDialog({
-        title: translate('regional_admin.new'),
+        title: t('regional_admin.new'),
         content: <CreateOrEditRegionalAdmin />
       });
     } else {
       openDialog({
-        title: translate('phc_service_admin.new'),
+        title: t('phc_service_admin.new'),
         content: <CreatePhcServiceAdmin />
       });
     }
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = (id: number) => {
     setId(id);
     setShowDeleteDialog(true);
   };
@@ -107,9 +108,9 @@ const Admin = ({ translate }) => {
     });
   };
 
-  const handleSwitchStatus = (id, enabled, countryId) => {
+  const handleSwitchStatus = (id: number, enabled: number) => {
     setId(id);
-    setFormFields({ ...formFields, enabled: enabled, type: type });
+    setFormFields({ enabled, type });
     setShowSwitchStatusDialog(true);
   };
 
@@ -126,78 +127,73 @@ const Admin = ({ translate }) => {
     });
   };
 
-  const handleSelectTab = (key) => {
-    setType(key);
+  const handleSelectTab = (key: string | null) => {
+    setType(key ?? undefined);
     removeTabIndexAttr();
   };
 
   return (
     <>
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center">
-        <h1>{translate('admin.management')}</h1>
+        <h1>{t('admin.management')}</h1>
         <div className="btn-toolbar mb-2 mb-md-0">
           <Button variant="primary" onClick={handleShow}>
             <BsPlus size={20} className="me-1" />
-            {translate('admin.new')}
+            {t('admin.new')}
           </Button>
         </div>
       </div>
 
       <Tabs id="amg-tab" activeKey={type} onSelect={(key) => handleSelectTab(key)} transition={false} mountOnEnter unmountOnExit>
         { keycloak.hasRealmRole(USER_ROLES.MANAGE_ORGANIZATION_ADMIN) && (
-          <Tab eventKey={USER_GROUPS.ORGANIZATION_ADMIN} title={translate('organization_admin')}>
-            <GlobalAdmin handleEdit={handleEdit} type={type} handleDelete={handleDelete} handleSwitchStatus={handleSwitchStatus} />
+          <Tab eventKey={USER_GROUPS.ORGANIZATION_ADMIN} title={t('organization_admin')}>
+            <OrganizationAdmin type={type} handleSwitchStatus={handleSwitchStatus} handleEdit={handleEdit} handleDelete={handleDelete} />
           </Tab>
         )}
         { keycloak.hasRealmRole(USER_ROLES.MANAGE_COUNTRY_ADMIN) && (
-          <Tab eventKey={USER_GROUPS.COUNTRY_ADMIN} title={translate('country_admin')}>
-            <CountryAdmin handleEdit={handleEdit} type={type} handleDelete={handleDelete} handleSwitchStatus={handleSwitchStatus} />
+          <Tab eventKey={USER_GROUPS.COUNTRY_ADMIN} title={t('country_admin')}>
+            <CountryAdmin type={type} handleSwitchStatus={handleSwitchStatus} handleEdit={handleEdit} handleDelete={handleDelete} />
           </Tab>
         )}
         { keycloak.hasRealmRole(USER_ROLES.MANAGE_CLINIC_ADMIN) && (
-          <Tab eventKey={USER_GROUPS.CLINIC_ADMIN} title={translate('clinic_admin')}>
-            <ClinicAdmin handleEdit={handleEdit} type={type} handleDelete={handleDelete} handleSwitchStatus={handleSwitchStatus} />
+          <Tab eventKey={USER_GROUPS.CLINIC_ADMIN} title={t('clinic_admin')}>
+            <ClinicAdmin type={type} handleSwitchStatus={handleSwitchStatus} handleEdit={handleEdit} handleDelete={handleDelete} />
           </Tab>
         )}
         { keycloak.hasRealmRole(USER_ROLES.MANAGE_PHC_SERVICE_ADMIN) && (
-          <Tab eventKey={USER_GROUPS.PHC_SERVICE_ADMIN} title={translate('common.phc_service_admin')} onSelect={() => setType(USER_GROUPS.PHC_SERVICE_ADMIN)}>
+          <Tab eventKey={USER_GROUPS.PHC_SERVICE_ADMIN} title={t('common.phc_service_admin')} onSelect={() => setType(USER_GROUPS.PHC_SERVICE_ADMIN)}>
             <PhcServiceAdmin />
           </Tab>
         )}
         { keycloak.hasRealmRole(USER_ROLES.MANAGE_REGIONAL_ADMIN) && (
-          <Tab eventKey={USER_GROUPS.REGIONAL_ADMIN} title={translate('common.regional_admin')} onSelect={() => setType(USER_GROUPS.REGIONAL_ADMIN)}>
+          <Tab eventKey={USER_GROUPS.REGIONAL_ADMIN} title={t('common.regional_admin')} onSelect={() => setType(USER_GROUPS.REGIONAL_ADMIN)}>
             <RegionalAdmin />
           </Tab>
         )}
       </Tabs>
 
-      {show && <CreateAdmin show={show} handleClose={handleClose} editId={editId} setType={setType} type={type} />}
       <Dialog
         show={showDeleteDialog}
-        title={translate('user.delete_confirmation_title')}
-        cancelLabel={translate('common.no')}
+        title={t('user.delete_confirmation_title')}
+        cancelLabel={t('common.no')}
         onCancel={handleDeleteDialogClose}
-        confirmLabel={translate('common.yes')}
+        confirmLabel={t('common.yes')}
         onConfirm={handleDeleteDialogConfirm}
       >
-        <p>{translate('common.delete_confirmation_message')}</p>
+        <p>{t('common.delete_confirmation_message')}</p>
       </Dialog>
       <Dialog
         show={showSwitchStatusDialog}
-        title={translate('user.switchStatus_confirmation_title')}
-        cancelLabel={translate('common.no')}
+        title={t('user.switchStatus_confirmation_title')}
+        cancelLabel={t('common.no')}
         onCancel={handleSwitchStatusDialogClose}
-        confirmLabel={translate('common.yes')}
+        confirmLabel={t('common.yes')}
         onConfirm={handleSwitchStatusDialogConfirm}
       >
-        <p>{translate('common.switchStatus_confirmation_message')}</p>
+        <p>{t('common.switchStatus_confirmation_message')}</p>
       </Dialog>
     </>
   );
-};
-
-Admin.propTypes = {
-  translate: PropTypes.func
 };
 
 export default Admin;

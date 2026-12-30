@@ -8,10 +8,12 @@ import { useForm } from 'react-hook-form';
 import Select from 'components/V2/Form/Select';
 import settings from 'settings';
 import { createGuidancePage, getGuidancePage, updateGuidancePage } from 'store/guidancePage/actions';
-import { Editor } from '@tinymce/tinymce-react';
+import Editor from 'components/V2/Form/ContentEditor';
 import { File } from '../../../services/file';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateGuidancePage = ({ show, editId, handleClose }) => {
   const localize = useSelector((state) => state.localize);
@@ -33,6 +35,8 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
     target_role: 'therapist',
     title: ''
   });
+  const { isDirty, resetDirty } = useIsDirty({ formFields, content });
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (editId && language) {
@@ -42,10 +46,11 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
 
   useEffect(() => {
     if (editId && guidancePage.id) {
+      resetDirty();
       setFormFields({ title: guidancePage.title || '', target_role: guidancePage.target_role || 'therapist' });
       setContent(guidancePage.content || '');
     }
-  }, [editId, guidancePage]);
+  }, [editId, guidancePage, resetDirty]);
 
   const handleEditorChange = (value, editor) => {
     setContent(value);
@@ -95,7 +100,9 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -105,10 +112,10 @@ const CreateGuidancePage = ({ show, editId, handleClose }) => {
       size="lg"
       show={show}
       title={translate(editId ? 'guidance_page.edit' : 'guidance_page.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
-      disabled={!isEditableLanguage}
+      disabled={!isEditableLanguage || !isDirty}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <Select

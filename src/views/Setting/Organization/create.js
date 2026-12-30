@@ -11,6 +11,8 @@ import {
   updateOrganization
 } from 'store/organization/actions';
 import validateEmail from '../../../utils/validateEmail';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateOrganization = ({ show, editId, handleClose }) => {
   const localize = useSelector((state) => state.localize);
@@ -40,6 +42,8 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
     max_sms_per_week: 0,
     max_phc_sms_per_week: 0,
   });
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (editId) {
@@ -49,6 +53,7 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
 
   useEffect(() => {
     if (editId && organization.id) {
+      resetDirty();
       setFormFields({
         organization_name: organization.name ?? '',
         type: organization.type,
@@ -183,7 +188,9 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -191,8 +198,9 @@ const CreateOrganization = ({ show, editId, handleClose }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'organization.edit' : 'organization.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
+      disabled={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>

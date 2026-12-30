@@ -8,6 +8,7 @@ import { useCreate } from 'hooks/useCreate';
 import { useInvalidate } from 'hooks/useInvalidate';
 import { useList } from 'hooks/useList';
 import { useTranslate } from 'hooks/useTranslate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { useUpdate } from 'hooks/useUpdate';
 import { IRegionResource } from 'interfaces/IRegion';
 import { IRegionalAdminRequest, IUser } from 'interfaces/IUser';
@@ -17,11 +18,13 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
+import settings from 'settings';
+import { getPersonNameRules } from 'utils/personName';
 import { END_POINTS } from 'variables/endPoint';
 import { USER_GROUPS } from 'variables/user';
 
 type CreateOrEditProps = {
-  regionalAdmin: IUser;
+  regionalAdmin?: IUser;
 };
 
 const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
@@ -31,7 +34,7 @@ const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
   const profile = useSelector((state: any) => state.auth.profile);
-  const { control, setValue, handleSubmit, reset } =
+  const { control, handleSubmit, reset, formState: { isDirty } } =
     useForm<IRegionalAdminRequest>({
       defaultValues: {
         email: '',
@@ -39,9 +42,10 @@ const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
         last_name: '',
         type: USER_GROUPS.REGIONAL_ADMIN,
         region_ids: [],
-        country_name: '',
+        country_name: profile?.country_name || '',
       },
     });
+  const handleCancel = useUnsavedChanges(isDirty);
   const { data: regions } = useList<IRegionResource>(END_POINTS.REGION);
   const { mutate: createRegionalAdmin } = useCreate<IRegionalAdminRequest>(
     END_POINTS.ADMIN
@@ -55,12 +59,6 @@ const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
       (regions?.data || []).map((opt) => ({ label: opt.name, value: opt.id })),
     [regions]
   );
-
-  useEffect(() => {
-    if (profile) {
-      setValue('country_name', profile.country_name);
-    }
-  }, [profile]);
 
   useEffect(() => {
     if (regionalAdmin) {
@@ -168,7 +166,8 @@ const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
               name='last_name'
               label={t('common.last_name')}
               placeholder={t('placeholder.last_name')}
-              rules={{ required: t('error.last_name') }}
+              rules={getPersonNameRules('last_name', t)}
+              maxLength={settings.textMaxLength}
             />
           </Col>
           <Col>
@@ -177,16 +176,17 @@ const CreateOrEdit = ({ regionalAdmin }: CreateOrEditProps) => {
               name='first_name'
               label={t('common.first_name')}
               placeholder={t('placeholder.first_name')}
-              rules={{ required: t('error.first_name') }}
+              rules={getPersonNameRules('first_name', t)}
+              maxLength={settings.textMaxLength}
             />
           </Col>
         </Row>
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={!isDirty}>
           {regionalAdmin ? t('common.save') : t('common.create')}
         </Button>
-        <Button variant="outline-dark" onClick={() => closeDialog()}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>

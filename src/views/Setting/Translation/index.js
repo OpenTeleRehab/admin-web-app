@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Form, Row } from 'react-bootstrap';
 
 import CustomTable from 'components/Table';
+import EditCommandCell from 'components/Table/EditCommandCell';
 import settings from 'settings';
 import { getLocalizations, updateLocalization } from 'store/localization/actions';
 import Spinner from 'react-bootstrap/Spinner';
@@ -72,9 +73,11 @@ const Translation = ({ translate }) => {
   }, [currentPage, pageSize, searchValue, filters, filterPlatform, dispatch]);
 
   const commitChanges = ({ changed }) => {
-    if (changed && editingRowIds) {
+    // Rows are saved one at a time, also when several are being edited
+    const [rowId, change] = Object.entries(changed ?? {})[0] ?? [];
+    if (change) {
       const changedRows = localizations.map((row, index) => (changed[index] ? { ...row, ...changed[index] } : row));
-      const smsRows = _.find(changedRows, { key: TRANSLATION_KEYS.SMS_REMINDER_ALERT, id: changedRows[editingRowIds].id });
+      const smsRows = _.find(changedRows, { key: TRANSLATION_KEYS.SMS_REMINDER_ALERT, id: changedRows[rowId].id });
       const overLengthTranslation = [];
 
       if (smsRows) {
@@ -98,7 +101,7 @@ const Translation = ({ translate }) => {
       if (overLengthTranslation.length) {
         showOverLengthTranslationAlert(overLengthTranslation);
       } else {
-        dispatch(updateLocalization(changedRows[editingRowIds].id, Object.values(changed)[0]));
+        dispatch(updateLocalization(changedRows[rowId].id, change));
       }
     }
   };
@@ -160,6 +163,7 @@ const Translation = ({ translate }) => {
         commitChanges={commitChanges}
         editingRowIds={editingRowIds}
         setEditingRowIds={setEditingRowIds}
+        editCommandCellComponent={EditCommandCell}
         rows={localizations.map(localization => {
           const data = {
             key: localization.key

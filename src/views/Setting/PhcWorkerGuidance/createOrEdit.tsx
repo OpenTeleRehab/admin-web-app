@@ -2,12 +2,13 @@ import DialogBody from 'components/V2/Dialog/DialogBody';
 import Input from 'components/V2/Form/Input';
 import Select from 'components/V2/Form/Select';
 import { useTranslate } from 'hooks/useTranslate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { useEffect, useMemo } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
-import { Editor } from '@tinymce/tinymce-react';
+import Editor from 'components/V2/Form/ContentEditor';
 import settings from 'settings';
 import { File } from '../../../services/file';
 import { IGuidanceRequest } from 'interfaces/IGuidance';
@@ -40,8 +41,11 @@ const CreateEditPhcWorkerGuidance = ({ editId }: CreateEditPhcWorkerGuidanceProp
     defaultValues: {
       lang: profile.language_id ?? defaultLanguage?.id,
       target_role: 'phc_worker',
+      title: '',
+      content: '',
     }
   });
+  const handleCancel = useUnsavedChanges(isDirty);
   const language = watch('lang');
   const isEditableLanguage = useEditableLanguage(language);
   const { data: phcWorkerGuidance } = useOne(END_POINTS.GUIDANCE_PAGE, editId!, { enabled: !!editId, params: { lang: language } });
@@ -181,7 +185,7 @@ const CreateEditPhcWorkerGuidance = ({ editId }: CreateEditPhcWorkerGuidanceProp
         <Button variant="primary" type='submit' disabled={!isEditableLanguage || !isDirty}>
           {editId ? t('common.save') : t('common.create')}
         </Button>
-        <Button variant="outline-dark" onClick={closeDialog}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>

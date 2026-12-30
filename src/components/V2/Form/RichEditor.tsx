@@ -1,5 +1,5 @@
 import React from 'react';
-import { Editor } from '@tinymce/tinymce-react';
+import Editor from './ContentEditor';
 import { Form, FormControlProps } from 'react-bootstrap';
 import { Control, Controller, FieldValues, Path, RegisterOptions } from 'react-hook-form';
 import settings from '../../../settings';

@@ -9,6 +9,8 @@ import settings from 'settings';
 import Select from 'react-select';
 import GoogleTranslationAttribute from '../../../components/GoogleTranslationAttribute';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) => {
   const dispatch = useDispatch();
@@ -29,6 +31,8 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
   const [errorCurrentCategory, setErrorCurrentCategory] = useState(false);
   const [errorCategoryValue, setErrorCategoryValue] = useState(false);
   const isEditableLanguage = useEditableLanguage(language);
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (languages.length) {
@@ -48,6 +52,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
 
   useEffect(() => {
     if (editId && category) {
+      resetDirty();
       setFormFields({ ...formFields, category: category.title ?? '' });
     }
     // eslint-disable-next-line
@@ -61,6 +66,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
 
   useEffect(() => {
     if (!allowNew && !editId && activeCategory) {
+      resetDirty();
       setFormFields({ ...formFields, category: '', current_category: activeCategory });
     }
     // eslint-disable-next-line
@@ -136,7 +142,9 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -144,9 +152,9 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
     <Dialog
       show={show}
       title={translate(editId ? 'category.edit_' + type : 'category.new_' + type)}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
-      disabled={!isEditableLanguage}
+      disabled={!isEditableLanguage || !isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>

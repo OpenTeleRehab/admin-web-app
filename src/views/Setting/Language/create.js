@@ -7,6 +7,8 @@ import PropTypes from 'prop-types';
 import { createLanguage, updateLanguage } from 'store/language/actions';
 import { Language } from 'services/language';
 import settings from 'settings';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateLanguage = ({ show, editId, handleClose }) => {
   const localize = useSelector((state) => state.localize);
@@ -21,6 +23,8 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
     code: '',
     rtl: false
   });
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (!editId) {
@@ -30,6 +34,7 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
     let ignore = false;
     Language.getLanguageById(editId).then(result => {
       if (!ignore && result?.success && result.data) {
+        resetDirty();
         setFormFields({
           name: result.data.name ?? '',
           code: result.data.code ?? '',
@@ -41,7 +46,7 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
     return () => {
       ignore = true;
     };
-  }, [editId]);
+  }, [editId, resetDirty]);
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -90,7 +95,9 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -98,8 +105,9 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'language.edit' : 'language.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
+      disabled={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>

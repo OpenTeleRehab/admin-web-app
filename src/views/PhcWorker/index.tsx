@@ -117,6 +117,7 @@ const PhcWorker = () => {
     { columnName: 'id', wordWrapEnabled: true, width: 250 },
     { columnName: 'last_name', wordWrapEnabled: true },
     { columnName: 'first_name', wordWrapEnabled: true },
+    { columnName: 'email', wordWrapEnabled: true, width: 250 },
     { columnName: 'limit_patient', wordWrapEnabled: true },
     { columnName: 'last_login', wordWrapEnabled: true, width: 250 },
     { columnName: 'total_patient', wordWrapEnabled: true },

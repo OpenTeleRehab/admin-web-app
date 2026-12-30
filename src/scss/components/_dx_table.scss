@@ -15,6 +15,13 @@
 	}
 }
 
+// Columns with editing disabled render a readonly input in the edit row. Bootstrap 5 only
+// greys out :disabled controls, so restore Bootstrap 4's disabled look for readonly ones.
+.dx-g-bs4-table-edit-cell .form-control[readonly] {
+	background-color: $input-disabled-bg;
+	cursor: not-allowed;
+}
+
 .questionnaire-title {
 	white-space: pre-wrap;
 

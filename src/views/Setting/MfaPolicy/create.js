@@ -19,6 +19,7 @@ import { useList } from 'hooks/useList';
 import { END_POINTS } from 'variables/endPoint';
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from 'utils/axios';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateMfaPolicy = ({ show, handleClose, editId }) => {
   const { profile } = useSelector((state) => state.auth);
@@ -32,7 +33,8 @@ const CreateMfaPolicy = ({ show, handleClose, editId }) => {
   const { data: phcServices } = useList(END_POINTS.PHC_SERVICES_OPTION_LIST, null, { enabled: profile.type === USER_GROUPS.REGIONAL_ADMIN });
   const { data: regionalAdminRegions } = useList(END_POINTS.REGION_BY_REGIONAL_ADMIN, null, { enabled: profile.type === USER_GROUPS.REGIONAL_ADMIN });
   const dispatch = useDispatch();
-  const { control, watch, handleSubmit, reset, setValue } = useForm();
+  const { control, watch, handleSubmit, reset, formState: { isDirty } } = useForm();
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
   const role = watch('role');
   const regionId = watch('region_id');
 
@@ -191,7 +193,9 @@ const CreateMfaPolicy = ({ show, handleClose, editId }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      onConfirm();
+      if (isDirty) {
+        onConfirm();
+      }
     }
   };
 
@@ -199,8 +203,9 @@ const CreateMfaPolicy = ({ show, handleClose, editId }) => {
     <Dialog
       show={show}
       title={translate('mfa_policy.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={onConfirm}
+      disabled={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
       size="xl"
     >

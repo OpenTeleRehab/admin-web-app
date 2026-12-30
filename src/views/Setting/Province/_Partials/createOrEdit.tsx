@@ -8,6 +8,7 @@ import { useCreate } from 'hooks/useCreate';
 import { useInvalidate } from 'hooks/useInvalidate';
 import { useOne } from 'hooks/useOne';
 import { useTranslate } from 'hooks/useTranslate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { useUpdate } from 'hooks/useUpdate';
 import { ILimitation } from 'interfaces/ILimitation';
 import { IProvinceResource } from 'interfaces/IProvince';
@@ -30,8 +31,17 @@ const CreateOrEditProvince = ({ provinceId }: CreateOrEditProvinceProps) => {
   const invalidate = useInvalidate();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
-  const { control, reset, handleSubmit, setValue, watch } = useForm<any>();
   const { profile } = useSelector((state: any) => state.auth);
+  const { control, reset, handleSubmit, watch, formState: { isDirty } } = useForm<any>({
+    // Every field is listed, even when empty: a key missing from the default values counts as a change
+    defaultValues: {
+      name: '',
+      region_id: provinceId ? undefined : profile?.region_id,
+      therapist_limit: '',
+      phc_worker_limit: ''
+    }
+  });
+  const handleCancel = useUnsavedChanges(isDirty);
   const t = useTranslate();
 
   const selectedRegionId = watch('region_id');
@@ -57,11 +67,15 @@ const CreateOrEditProvince = ({ provinceId }: CreateOrEditProvinceProps) => {
 
   useEffect(() => {
     if (provinceData) {
-      reset(provinceData);
-    } else if (!provinceId) {
-      setValue('region_id', profile?.region_id);
+      reset({
+        ...provinceData,
+        region_id: provinceData.region_id,
+        // Strings, as that is what the inputs return: retyping the same number is not a change
+        therapist_limit: String(provinceData.therapist_limit ?? ''),
+        phc_worker_limit: String(provinceData.phc_worker_limit ?? '')
+      });
     }
-  }, [reset, provinceData, provinceId]);
+  }, [reset, provinceData]);
 
   const regionOptions = useMemo(() => {
     if (profile?.regions?.length > 0) {
@@ -83,10 +97,15 @@ const CreateOrEditProvince = ({ provinceId }: CreateOrEditProvinceProps) => {
 
   const onSubmit = handleSubmit(async (data) => {
     dispatch(showSpinner(true));
+    const payload = {
+      ...data,
+      therapist_limit: Number(data.therapist_limit),
+      phc_worker_limit: Number(data.phc_worker_limit)
+    };
 
     if (provinceData) {
       updateProvinceMutation(
-        { id: provinceData.id, payload: data },
+        { id: provinceData.id, payload },
         {
           onSuccess: async (res) => {
             dispatch(showSpinner(false));
@@ -111,7 +130,7 @@ const CreateOrEditProvince = ({ provinceId }: CreateOrEditProvinceProps) => {
       return;
     }
 
-    createProvinceMutation(data, {
+    createProvinceMutation(payload, {
       onSuccess: async (res) => {
         dispatch(showSpinner(false));
         invalidate(END_POINTS.REGION_LIMITATION);
@@ -287,10 +306,10 @@ const CreateOrEditProvince = ({ provinceId }: CreateOrEditProvinceProps) => {
         </Row>
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={!isDirty}>
           {provinceData ? t('common.save') : t('common.create')}
         </Button>
-        <Button variant="outline-dark" onClick={closeDialog}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>

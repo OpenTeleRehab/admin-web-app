@@ -9,6 +9,8 @@ import settings from 'settings';
 import Select from 'react-select';
 import GoogleTranslationAttribute from '../../../../components/GoogleTranslationAttribute';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
   const dispatch = useDispatch();
@@ -22,6 +24,8 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
     current_health_condition_group: '',
     health_condition_value: ''
   });
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
   const [language, setLanguage] = useState('');
   const isEditableLanguage = useEditableLanguage(language);
   const [errorHealthConditionGroup, setErrorHealthConditionGroup] = useState(false);
@@ -45,6 +49,7 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
 
   useEffect(() => {
     if (editId && healthConditionGroup) {
+      resetDirty();
       setFormFields({ ...formFields, health_condition_group: healthConditionGroup.title ?? '' });
     }
     // eslint-disable-next-line
@@ -109,7 +114,9 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -117,10 +124,10 @@ const CreateHealthConditionGroup = ({ show, handleClose, editId }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'setting.health_condition_group.edit' : 'setting.health_condition_group.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
-      disabled={!isEditableLanguage}
+      disabled={!isEditableLanguage || !isDirty}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <Form.Group controlId="formLanguage" className="mb-3">

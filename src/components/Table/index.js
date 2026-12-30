@@ -36,7 +36,7 @@ import TotalPatientPanel from './TotalPatientPanel';
 const FilterRow = (props) => <Table.Row className="filter" {...props} />;
 const FixedColumnCell = (props) => <TableFixedColumns.Cell {...props} showLeftDivider={false} />;
 
-const CustomTable = ({ rows, columns, columnExtensions = [], pageSize, setPageSize, currentPage, setCurrentPage, totalCount, setSearchValue, setFilters, filters, showInlineEdited, editingStateColumnExtensions, commitChanges, editingRowIds, setEditingRowIds, hideSearchFilter, hidePagination, onRowClick, hover, showTotalPatient, defaultHiddenColumnNames }) => {
+const CustomTable = ({ rows, columns, columnExtensions = [], pageSize, setPageSize, currentPage, setCurrentPage, totalCount, setSearchValue, setFilters, filters, showInlineEdited, editingStateColumnExtensions, commitChanges, editingRowIds, setEditingRowIds, hideSearchFilter, hidePagination, onRowClick, hover, showTotalPatient, defaultHiddenColumnNames, children, editCommandCellComponent = TableEditColumn.Cell }) => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const [showFilter, setShowFilter] = useState(false);
@@ -84,6 +84,7 @@ const CustomTable = ({ rows, columns, columnExtensions = [], pageSize, setPageSi
     <Grid
       rows={rows}
       columns={columns}>
+      {children}
       <SearchState onValueChange={handleSearchValueChange} />
       <FilteringState filters={filters} defaultFilters={[]} onFiltersChange={handleFiltersChange} columnExtensions={filteringStateColumnExtensions} />
       <PagingState
@@ -107,7 +108,7 @@ const CustomTable = ({ rows, columns, columnExtensions = [], pageSize, setPageSi
       }
       <TableHeaderRow />
       <TableEditRow />
-      {showInlineEdited && <TableEditColumn showEditCommand /> }
+      {showInlineEdited && <TableEditColumn showEditCommand cellComponent={editCommandCellComponent} /> }
       {showFilter && <TableFilterRow rowComponent={FilterRow} cellComponent={FilterCells} messages={{ filterPlaceholder: translate('common.search.placeholder') }} />}
       <TableFixedColumns rightColumns={rightColumns} cellComponent={FixedColumnCell} />
       <TableColumnVisibility columnExtensions={tableColumnVisibilityColumnExtensions} defaultHiddenColumnNames={defaultHiddenColumnNames}/>
@@ -145,6 +146,8 @@ CustomTable.propTypes = {
   hover: PropTypes.string,
   showTotalPatient: PropTypes.bool,
   defaultHiddenColumnNames: PropTypes.array,
+  children: PropTypes.node,
+  editCommandCellComponent: PropTypes.elementType,
 };
 
 export default CustomTable;

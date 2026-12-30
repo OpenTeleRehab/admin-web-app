@@ -12,7 +12,10 @@ import { useSelector } from 'react-redux';
 import useDialog from 'components/V2/Dialog';
 import { useCreate } from 'hooks/useCreate';
 import { useUpdate } from 'hooks/useUpdate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import useToast from 'components/V2/Toast';
+import settings from 'settings';
+import { getPersonNameRules } from 'utils/personName';
 
 type CreateOrEditTranslatorProps = {
   translator: ITranslatorResource;
@@ -23,9 +26,19 @@ const CreateOrEditTranslator = ({ translator }: CreateOrEditTranslatorProps) => 
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
   const languages = useSelector((state: any) => state.language.languages);
-  const { control, handleSubmit, reset } = useForm<ITranslatorRequest>();
   const { mutate: createTranslator } = useCreate('translator');
   const { mutate: updateTranslator } = useUpdate('translator');
+
+  const { control, handleSubmit, reset, formState: { isDirty } } = useForm<ITranslatorRequest>({
+    defaultValues: {
+      email: '',
+      first_name: '',
+      last_name: '',
+      edit_language_ids: [],
+    },
+  });
+
+  const handleCancel = useUnsavedChanges(isDirty);
 
   useEffect(() => {
     if (translator) {
@@ -91,7 +104,8 @@ const CreateOrEditTranslator = ({ translator }: CreateOrEditTranslatorProps) => 
             label={t('common.last_name')}
             name='last_name'
             placeholder={t('placeholder.last_name')}
-            rules={{ required: t('error.last_name') }}
+            rules={getPersonNameRules('last_name', t)}
+            maxLength={settings.textMaxLength}
           />
           <Input
             as={Col}
@@ -99,15 +113,16 @@ const CreateOrEditTranslator = ({ translator }: CreateOrEditTranslatorProps) => 
             label={t('common.first_name')}
             name='first_name'
             placeholder={t('placeholder.first_name')}
-            rules={{ required: t('error.first_name') }}
+            rules={getPersonNameRules('first_name', t)}
+            maxLength={settings.textMaxLength}
           />
         </Row>
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={!isDirty}>
           {translator ? t('common.save') : t('common.create')}
         </Button>
-        <Button variant="outline-dark" onClick={() => closeDialog()}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>

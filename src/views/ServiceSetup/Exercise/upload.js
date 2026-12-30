@@ -4,7 +4,7 @@ import { Button, Col, Form, Row } from 'react-bootstrap';
 import FileInput from 'components/Form/FileInput';
 import { formatFileSize, toMB } from '../../../utils/file';
 import settings from '../../../settings';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import { BsDownload } from 'react-icons/bs';
 import { TEMPLATE_URL } from 'variables/exercises';
@@ -13,9 +13,11 @@ import { useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
 import UploadInfoDialog from './uploadInfo';
 import Spinner from 'react-bootstrap/Spinner';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
-const UploadExercise = ({ translate }) => {
+const UploadExercise = ({ translate, isFormDirty }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { maxFileSize } = settings.educationMaterial;
   const [file, setFile] = useState(undefined);
   const [isLoading, setIsLoading] = useState(false);
@@ -23,10 +25,14 @@ const UploadExercise = ({ translate }) => {
   const [show, setShow] = useState(false);
   const [success, setSuccess] = useState(false);
   const [info, setInfo] = useState([]);
+  // Cancel also leaves the single upload form, which keeps its values while this tab is shown
+  const handleCancel = useUnsavedChanges(!!file || isFormDirty, () => navigate(ROUTES.SERVICE_SETUP));
 
   const handleFileChange = (e) => {
     const { files } = e.target;
     setFile(files[0]);
+    // Clear the input so picking the same file again (e.g. after uploading it) fires onChange.
+    e.target.value = '';
   };
 
   const renderUploadFileName = () => {
@@ -56,6 +62,9 @@ const UploadExercise = ({ translate }) => {
           setSuccess(result.success);
           setInfo(result.info);
           setIsLoading(false);
+          if (result.success) {
+            setFile(undefined);
+          }
         });
     }
   };
@@ -118,15 +127,14 @@ const UploadExercise = ({ translate }) => {
           <Form.Group className="mb-3">
             <Button
               onClick={handleUpload}
-              disabled={isLoading}
+              disabled={!file || isLoading}
             >
               {translate('common.save')}
             </Button>
             <Button
               className="ms-2"
               variant="outline-dark"
-              as={Link}
-              to={ROUTES.SERVICE_SETUP}
+              onClick={handleCancel}
               disabled={isLoading}
             >
               {translate('common.cancel')}
@@ -139,7 +147,8 @@ const UploadExercise = ({ translate }) => {
 };
 
 UploadExercise.propTypes = {
-  translate: PropTypes.func
+  translate: PropTypes.func,
+  isFormDirty: PropTypes.bool
 };
 
 export default withLocalize(UploadExercise);

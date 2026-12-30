@@ -15,18 +15,26 @@ import { useUpdate } from 'hooks/useUpdate';
 import { END_POINTS } from 'variables/endPoint';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import { useInvalidate } from 'hooks/useInvalidate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateCountry = ({ show, editId, handleClose }) => {
   const translate = useTranslate();
   const dispatch = useDispatch();
   const invalidate = useInvalidate();
   const { showToast } = useToast();
-  const { control, handleSubmit, watch, reset, setValue } = useForm({
+  const { control, handleSubmit, watch, reset, setValue, getValues, formState: { isDirty } } = useForm({
+    // Every field is listed, even when empty: a key missing from the default values counts as a change
     defaultValues: {
+      country: '',
       name: '',
+      iso_code: '',
+      phone_code: '',
       language_id: '',
+      therapist_limit: '',
+      phc_worker_limit: '',
     }
   });
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
   const { data: country } = useOne(END_POINTS.COUNTRY, editId);
   const selectedCountry = watch(END_POINTS.COUNTRY);
   const { data: orgLimitation } = useOne(
@@ -54,27 +62,37 @@ const CreateCountry = ({ show, editId, handleClose }) => {
   useEffect(() => {
     const country = definedCountries.find((c) => c.iso_code === selectedCountry);
 
-    if (country) {
+    // Already set when an existing country is loaded
+    if (country && country.iso_code !== getValues('iso_code')) {
       setValue('iso_code', country.iso_code, { shouldValidate: true });
       setValue('phone_code', country.phone_code, { shouldValidate: true });
       setValue('name', country.name, { shouldValidate: true });
     }
-  }, [selectedCountry, definedCountries, setValue]);
+  }, [selectedCountry, definedCountries, setValue, getValues]);
 
   useEffect(() => {
     if (editId && country) {
       reset({
         ...country,
         country: country.iso_code,
-        language: country.language_id
+        language: country.language_id,
+        // Strings, as that is what the inputs return: retyping the same number is not a change
+        therapist_limit: String(country.therapist_limit ?? ''),
+        phc_worker_limit: String(country.phc_worker_limit ?? '')
       });
     }
   }, [editId, country]);
 
   const onSubmit = handleSubmit(async (data) => {
     dispatch(showSpinner(true));
+    const payload = {
+      ...data,
+      therapist_limit: Number(data.therapist_limit),
+      phc_worker_limit: Number(data.phc_worker_limit)
+    };
+
     if (editId) {
-      updateCountry({ id: editId, payload: data }, {
+      updateCountry({ id: editId, payload }, {
         onSuccess: async (res) => {
           dispatch(showSpinner(false));
           invalidate(END_POINTS.ORGANIZATION_LIMITATION);
@@ -96,7 +114,7 @@ const CreateCountry = ({ show, editId, handleClose }) => {
       return;
     }
 
-    createCountry(data, {
+    createCountry(payload, {
       onSuccess: async (res) => {
         dispatch(showSpinner(false));
         invalidate(END_POINTS.ORGANIZATION_LIMITATION);
@@ -119,7 +137,9 @@ const CreateCountry = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      onSubmit();
+      if (isDirty) {
+        onSubmit();
+      }
     }
   };
 
@@ -127,8 +147,9 @@ const CreateCountry = ({ show, editId, handleClose }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'country.edit' : 'country.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={onSubmit}
+      disabled={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyDown={(e) => handleFormSubmit(e)}>

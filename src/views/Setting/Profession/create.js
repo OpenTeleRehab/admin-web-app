@@ -8,6 +8,8 @@ import { createProfession, updateProfession } from 'store/profession/actions';
 import settings from 'settings';
 import { PROFESSION_TYPES } from 'variables/professionTypes';
 import { useInvalidate } from 'hooks/useInvalidate';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { END_POINTS } from 'variables/endPoint';
 
 const CreateProfession = ({ show, editId, handleClose }) => {
@@ -26,9 +28,12 @@ const CreateProfession = ({ show, editId, handleClose }) => {
     country_id: '',
     type: ''
   });
+  const { isDirty, resetDirty } = useIsDirty({ name: formFields.name, type: formFields.type });
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (editId && professions.length) {
+      resetDirty();
       const profession = professions.find(profession => profession.id === editId);
       setFormFields({
         name: profession.name ?? '',
@@ -88,7 +93,9 @@ const CreateProfession = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -96,8 +103,9 @@ const CreateProfession = ({ show, editId, handleClose }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'profession.edit' : 'profession.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
+      disabled={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>

@@ -5,7 +5,7 @@ import { Button, Col, Form, Row, Accordion, Card } from 'react-bootstrap';
 import FileInput from 'components/Form/FileInput';
 import AccordionToggle from 'components/Accordion/AccordionToggle';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   approveTranslation,
@@ -32,6 +32,8 @@ import { USER_ROLES } from '../../../variables/user';
 import SelectLanguage from '../_Partials/SelectLanguage';
 import FallbackText from '../../../components/Form/FallbackText';
 import { useEditableLanguage } from 'hooks/useEditableLanguage';
+import { useIsDirty } from 'hooks/useIsDirty';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 
 const CreateEducationMaterial = ({ translate }) => {
   const dispatch = useDispatch();
@@ -67,6 +69,11 @@ const CreateEducationMaterial = ({ translate }) => {
   const [editTranslationIndex, setEditTranslationIndex] = useState(1);
   const [editTranslation, setEditTranslation] = useState(null);
   const [showFallbackText, setShowFallbackText] = useState(false);
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    categories: _.union(...Object.values(selectedCategories)).sort()
+  });
+  const handleCancel = useUnsavedChanges(isDirty, () => navigate(ROUTES.SERVICE_SETUP_EDUCATION));
 
   useEffect(() => {
     if (id && language) {
@@ -87,6 +94,7 @@ const CreateEducationMaterial = ({ translate }) => {
 
   useEffect(() => {
     if (id && educationMaterial.id) {
+      resetDirty();
       setFormFields({
         title: _.isEmpty(editTranslation) ? educationMaterial.title : editTranslation.title,
         share_to_hi_library: educationMaterial.share_to_hi_library,
@@ -107,7 +115,7 @@ const CreateEducationMaterial = ({ translate }) => {
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [id, educationMaterial, categoryTreeData, editTranslation]);
+  }, [id, educationMaterial, categoryTreeData, editTranslation, resetDirty]);
 
   useEffect(() => {
     if (!_.isEmpty(editTranslations)) {
@@ -208,7 +216,9 @@ const CreateEducationMaterial = ({ translate }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleSave();
+      if (isDirty) {
+        handleSave();
+      }
     }
   };
 
@@ -441,15 +451,14 @@ const CreateEducationMaterial = ({ translate }) => {
                 <Button
                   className="ms-2"
                   onClick={handleSave}
-                  disabled={isLoading || !(isEditableLanguage && !enableRejectApprove())}
+                  disabled={!isDirty || isLoading || !(isEditableLanguage && !enableRejectApprove())}
                 >
                   {translate('common.save')}
                 </Button>
                 <Button
                   className="ms-2"
                   variant="outline-dark"
-                  as={Link}
-                  to={ROUTES.SERVICE_SETUP_EDUCATION}
+                  onClick={handleCancel}
                   disabled={isLoading}
                 >
                   {translate('common.cancel')}

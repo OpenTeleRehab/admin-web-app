@@ -8,6 +8,7 @@ import { useCreate } from 'hooks/useCreate';
 import { useUpdate } from 'hooks/useUpdate';
 import { useList } from 'hooks/useList';
 import { useTranslate } from 'hooks/useTranslate';
+import { useUnsavedChanges } from 'hooks/useUnsavedChanges';
 import { useEffect, useMemo } from 'react';
 import { Button, Form, Row, Col } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -15,6 +16,8 @@ import { useSelector } from 'react-redux';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { showSpinner } from 'store/spinnerOverlay/actions';
 import { USER_GROUPS } from 'variables/user';
+import settings from 'settings';
+import { getPersonNameRules } from 'utils/personName';
 import { END_POINTS } from 'variables/endPoint';
 import { IUser } from 'interfaces/IUser';
 import { IProvinceResource } from 'interfaces/IProvince';
@@ -24,15 +27,32 @@ const createEditPhcServiceAdmin = ({ phcServiceAdmin } : { phcServiceAdmin?: IUs
   const dispatch = useAppDispatch();
   const { closeDialog } = useDialog();
   const { showToast } = useToast();
-  const { control, setValue, reset, handleSubmit, watch, formState } = useForm<any>();
   const t = useTranslate();
   const { profile } = useSelector((state: any) => state.auth);
+  const { control, setValue, resetField, handleSubmit, watch, formState: { isDirty } } = useForm<any>({
+    defaultValues: phcServiceAdmin
+      ? {
+          ...phcServiceAdmin,
+          region_id: null,
+          province_id: phcServiceAdmin.phc_service?.province_id,
+          phc_service_id: phcServiceAdmin.phc_service?.id
+        }
+      : {
+          type: USER_GROUPS.PHC_SERVICE_ADMIN,
+          email: '',
+          first_name: '',
+          last_name: '',
+          country_id: profile?.country_id,
+          region_id: profile?.region_id,
+          province_id: null,
+          phc_service_id: null
+        }
+  });
   const { mutate: createUserMutation } = useCreate(END_POINTS.ADMIN);
   const { mutate: updateUserMutation } = useUpdate(END_POINTS.ADMIN);
   const { data: phcServices } = useList(END_POINTS.PHC_SERVICES_BY_PROVINCE, { province_id: watch('province_id') }, { enabled: !!watch('province_id') });
   const { data: provinces } = useList(END_POINTS.PROVINCE_BY_REGION);
-  const isRegionDirty = formState.dirtyFields.region_id;
-  const isProvinceDirty = formState.dirtyFields.province_id;
+  const handleCancel = useUnsavedChanges(isDirty);
 
   const regionOptions = useMemo(() => {
     if (profile?.regions?.length > 0) {
@@ -71,32 +91,14 @@ const createEditPhcServiceAdmin = ({ phcServiceAdmin } : { phcServiceAdmin?: IUs
     }));
   }, [provinces, watch('region_id')]);
 
+  // The region is only known through the province, so it is filled in once the provinces are loaded
   useEffect(() => {
-    if (phcServiceAdmin) {
-      reset(phcServiceAdmin);
-      const province = provinces?.data.find((province) => province.id === phcServiceAdmin.phc_service?.province_id);
-      setValue('region_id', province?.region_id);
-      setValue('province_id', province?.id);
-      setValue('phc_service_id', phcServiceAdmin.phc_service?.id);
-    } else {
-      setValue('type', USER_GROUPS.PHC_SERVICE_ADMIN);
-      setValue('region_id', profile?.region_id);
-      setValue('country_id', profile?.country_id);
-    }
-  }, [reset, phcServiceAdmin, setValue, profile, provinces]);
+    const province = provinces?.data.find((province) => province.id === phcServiceAdmin?.phc_service?.province_id);
 
-  useEffect(() => {
-    if (isRegionDirty) {
-      setValue('province_id', null);
-      setValue('phc_service_id', null);
+    if (province) {
+      resetField('region_id', { defaultValue: province.region_id });
     }
-  }, [isRegionDirty, setValue]);
-
-  useEffect(() => {
-    if (isProvinceDirty) {
-      setValue('phc_service_id', null);
-    }
-  }, [isProvinceDirty, setValue]);
+  }, [phcServiceAdmin, provinces, resetField]);
 
   const onSubmit = handleSubmit(async (data) => {
     dispatch(showSpinner(true));
@@ -111,6 +113,9 @@ const createEditPhcServiceAdmin = ({ phcServiceAdmin } : { phcServiceAdmin?: IUs
             color: 'success'
           });
           closeDialog();
+        },
+        onError: () => {
+          dispatch(showSpinner(false));
         }
       });
 
@@ -126,6 +131,9 @@ const createEditPhcServiceAdmin = ({ phcServiceAdmin } : { phcServiceAdmin?: IUs
           color: 'success'
         });
         closeDialog();
+      },
+      onError: () => {
+        dispatch(showSpinner(false));
       }
     });
   });
@@ -148,7 +156,13 @@ const createEditPhcServiceAdmin = ({ phcServiceAdmin } : { phcServiceAdmin?: IUs
           options={regionOptions}
           label={t('common.region')}
           placeholder={t('placeholder.region')}
-          rules={{ required: t('region.required') }}
+          rules={{
+            required: t('region.required'),
+            onChange: () => {
+              setValue('province_id', null);
+              setValue('phc_service_id', null);
+            }
+          }}
         />
         <Select
           control={control}
@@ -156,7 +170,10 @@ const createEditPhcServiceAdmin = ({ phcServiceAdmin } : { phcServiceAdmin?: IUs
           options={provinceOptions}
           label={t('common.province')}
           placeholder={t('common.province.placeholder')}
-          rules={{ required: t('province.required') }}
+          rules={{
+            required: t('province.required'),
+            onChange: () => setValue('phc_service_id', null)
+          }}
           isDisabled={!watch('region_id')}
         />
         <Select
@@ -178,7 +195,8 @@ const createEditPhcServiceAdmin = ({ phcServiceAdmin } : { phcServiceAdmin?: IUs
               name='last_name'
               label={t('common.last_name')}
               placeholder={t('placeholder.last_name')}
-              rules={{ required: t('error.last_name') }}
+              rules={getPersonNameRules('last_name', t)}
+              maxLength={settings.textMaxLength}
             />
           </Col>
           <Col>
@@ -187,16 +205,17 @@ const createEditPhcServiceAdmin = ({ phcServiceAdmin } : { phcServiceAdmin?: IUs
               name='first_name'
               label={t('common.first_name')}
               placeholder={t('placeholder.first_name')}
-              rules={{ required: t('error.first_name') }}
+              rules={getPersonNameRules('first_name', t)}
+              maxLength={settings.textMaxLength}
             />
           </Col>
         </Row>
       </DialogBody>
       <DialogFooter>
-        <Button variant="primary" type='submit'>
+        <Button variant="primary" type='submit' disabled={!isDirty}>
           {phcServiceAdmin ? t('common.save') : t('common.create')}
         </Button>
-        <Button variant="outline-dark" onClick={closeDialog}>
+        <Button variant="outline-dark" onClick={handleCancel}>
           {t('common.cancel')}
         </Button>
       </DialogFooter>
