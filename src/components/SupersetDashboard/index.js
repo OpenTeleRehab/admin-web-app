@@ -91,9 +91,7 @@ const Dashboard = () => {
   }, [guestToken, locale, langReady]);
 
   return (
-    <div>
-      <div id="superset-container" ref={containerRef}></div>
-    </div>
+    <div id="superset-container" ref={containerRef}></div>
   );
 };
 
