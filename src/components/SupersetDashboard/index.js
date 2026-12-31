@@ -70,7 +70,7 @@ const Dashboard = () => {
   }, [guestToken]);
 
   useEffect(() => {
-    if (containerRef.current && langReady && !dashboardMountedRef.current) {
+    if (containerRef.current && langReady && guestToken && dashboardId && !dashboardMountedRef.current) {
       dashboardMountedRef.current = true;
 
       embedDashboard({
@@ -88,7 +88,7 @@ const Dashboard = () => {
         iframeSandboxExtras: ['allow-top-navigation', 'allow-popups-to-escape-sandbox']
       });
     }
-  }, [guestToken, locale, langReady]);
+  }, [guestToken, dashboardId, locale, langReady]);
 
   return (
     <div id="superset-container" ref={containerRef}></div>
